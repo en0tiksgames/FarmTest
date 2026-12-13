@@ -669,15 +669,17 @@ let navigationRevision=0;
 function navigationIndex(s){
   let index=navigation.get(s);
   if(!index||index.list!==s.buildings||index.count!==s.buildings.length||index.lands!==s.lands||index.seed!==s.seed){
-    const byId=new Map(),byType=new Map(),roads=[];
+    const byId=new Map(),byType=new Map(),roads=[],workSites=[];
     for(const b of s.buildings){
       if(!byId.has(b.id))byId.set(b.id,b);
       let group=byType.get(b.type);
       if(!group)byType.set(b.type,group=[]);
       group.push(b);
       if(ROAD_BASE.has(b.type))roads.push(b);
+      // Preserve building order for equal-priority jobs.
+      if(b.type==='plot'||b.type==='well'||BUILDINGS[b.type]?.recipes.length||b.queue?.length||sum(b.output)>0)workSites.push(b);
     }
-    index={list:s.buildings,count:s.buildings.length,lands:s.lands,seed:s.seed,byId,byType,roads,revision:++navigationRevision};
+    index={list:s.buildings,count:s.buildings.length,lands:s.lands,seed:s.seed,byId,byType,roads,workSites,revision:++navigationRevision};
     navigation.set(s,index);
   }
   return index;
@@ -926,13 +928,66 @@ function rerouteWorkers(s,obstaclesChanged=true){
     workerVisuals.delete(w);w.waitUntil=s.time;
   }
 }
-function findPath(s,w,b,boost){
-  const destinations=entrancePoints(s,b);
+// One shared grid per layout. Results belong only to the cache that requested them.
+const PATH_PENDING=Symbol('path pending');
+let pathThread,threadGrid,pathId=0;
+const pathJobs=new Map();
+function stopPathThread(){
+  pathThread?.terminate();pathThread=null;threadGrid=null;
+  for(const job of pathJobs.values())clearTimeout(job.timer);
+  pathJobs.clear();
+}
+function queuePath(paths,key,remember,start,destinations,tiles,speed,boosts,maxSpeed){
+  if(pathThread===null||typeof Worker==='undefined')return false;
+  try{
+    if(!pathThread){
+      const code=`const GRID_MIN=${GRID_MIN},GRID_STRIDE=${GRID_STRIDE},PATH_DIRECTIONS=${JSON.stringify(PATH_DIRECTIONS)},FARM_RULES={movementMax:${FARM_RULES.movementMax}};
+      ${cellIndex}
+      ${travelStep}
+      ${solveRoute}
+      let grid;
+      onmessage=({data})=>{
+        if(data.tiles){grid=data;return;}
+        const {id,start,destinations,maxSpeed}=data;
+        const keys=new Set(destinations.map(p=>cellIndex(p.x,p.y)));
+        postMessage({id,path:solveRoute(start,destinations,keys,grid.tiles,grid,(_,__,cell)=>grid.boosts?.[cell]||1,maxSpeed)});
+      };`;
+      const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+      try{pathThread=new Worker(url);}finally{URL.revokeObjectURL(url);}
+      pathThread.onerror=pathThread.onmessageerror=stopPathThread;
+      pathThread.onmessage=({data})=>{
+        const job=pathJobs.get(data.id);if(!job)return;
+        clearTimeout(job.timer);pathJobs.delete(data.id);job.remember(data.path);
+      };
+    }
+    for(const job of pathJobs.values())if(job.paths===paths&&job.key===key)return true;
+    if(pathJobs.size>=12)return false;
+    if(threadGrid?.tiles!==tiles||threadGrid.speedByCell!==speed||threadGrid.boosts!==boosts){
+      threadGrid={tiles,speedByCell:speed,boosts};
+      pathThread.postMessage(threadGrid);
+    }
+    const id=++pathId;
+    pathJobs.set(id,{paths,key,remember,timer:setTimeout(stopPathThread,1500)});
+    pathThread.postMessage({id,start,destinations,maxSpeed});return true;
+  }catch{stopPathThread();return false;}
+}
+function findPath(s,w,b,boost,background=false){
+  const nav=navigationIndex(s);
+  // Routes to the same building share the same approach tiles until the layout changes.
+  const entrances=nav.entrances??=new WeakMap();
+  let approachTiles=entrances.get(b);
+  if(!approachTiles||approachTiles.x!==b.x||approachTiles.y!==b.y||
+     approachTiles.rotation!==b.rotation||approachTiles.w!==b.w||approachTiles.h!==b.h){
+    const points=entrancePoints(s,b);
+    approachTiles={x:b.x,y:b.y,w:b.w,h:b.h,rotation:b.rotation,points,
+      keys:new Set(points.map(p=>cellIndex(p.x,p.y)))};
+    entrances.set(b,approachTiles);
+  }
+  const {points:destinations,keys}=approachTiles;
   if(!destinations.length)return null;
-  const keys=new Set(destinations.map(p=>cellIndex(p.x,p.y)));
   let start={x:Math.round(w.x),y:Math.round(w.y)};
   if(!passableAt(s,start.x,start.y))start=nearestEntrance(s,buildingsOfType(s,'house')[0]||b)||destinations[0];
-  const nav=navigationIndex(s),tiles=walkableGrid(s),roads=roadLayout(s),field=dispatchField(s);
+  const tiles=walkableGrid(s),roads=roadLayout(s),field=dispatchField(s);
   boost??=field.boost;
   if(nav.pathRoads!==roads){nav.paths=new Map();nav.pathRoads=roads;}
   // Orchard entrances depend on orientation even when the footprint is unchanged.
@@ -944,7 +999,9 @@ function findPath(s,w,b,boost){
   const cacheKey=[start.x,start.y,b.x,b.y,b.w,b.h,approach,typeof boost==='function'?field.stamp:boost].join(':');
   const cached=customBoost?undefined:nav.paths.get(cacheKey);
   if(cached!==undefined)return cached?.map(p=>({...p}))??null;
+  const paths=nav.paths;
   const remember=path=>{
+    if(nav.paths!==paths)return path;
     if(!customBoost){
       if(nav.paths.size>=256)nav.paths.delete(nav.paths.keys().next().value);
       nav.paths.set(cacheKey,path?.map(p=>({...p}))??null);
@@ -953,6 +1010,11 @@ function findPath(s,w,b,boost){
   };
   // A* minimizes travel time. Dirt distance breaks equal-time ties in favor of roads.
   const maxSpeed=Math.min(FARM_RULES.movementMax,(typeof boost==='function'?field.maxBoost:boost)*(1+ROAD_LEVELS.at(-1).speed));
+  if(background&&boost===field.boost&&destinations.every(p=>Math.abs(p.x-start.x)+Math.abs(p.y-start.y)>=12)
+     &&queuePath(paths,cacheKey,remember,start,destinations,tiles,roads.speedByCell,sectorBoosts,maxSpeed))return PATH_PENDING;
+  return remember(solveRoute(start,destinations,keys,tiles,roads,boostAt,maxSpeed));
+}
+function solveRoute(start,destinations,keys,tiles,roads,boostAt,maxSpeed){
   const heuristic=(x,y)=>{
     let distance=Infinity;
     for(const p of destinations)distance=Math.min(distance,Math.abs(p.x-x)+Math.abs(p.y-y));
@@ -995,7 +1057,7 @@ function findPath(s,w,b,boost){
     if(keys.has(node.cell)){
       const path=[];
       for(let at=node;at;at=at.parent)path.push({x:at.x,y:at.y});
-      return remember(path.reverse());
+      return path.reverse();
     }
     const leftSpeed=roads.speedByCell[node.cell]||1,leftBoost=boostAt(node.x,node.y,node.cell);
     for(const offset of PATH_DIRECTIONS){
@@ -1009,7 +1071,7 @@ function findPath(s,w,b,boost){
       best.set(cell,next);push(next);
     }
   }
-  return remember(null);
+  return null;
 }
 
 function taskFor(s,w,b,room){if(!built(s,b)||b.incident||workOrderIndex(s).byTarget.has(b.id))return null;let task=w.task;if(b.type==='plot'){if(ripePlot(s,b)&&(room??freeSpace(s))>0&&['all','harvest'].includes(task))return 'harvest';if(b.plant&&!b.plant.watered&&(s.items.water||0)>=TUNING.waterCost&&['all','water'].includes(task))return 'water';if(weedStage(b)&&w.weeding!==false&&['all','weed'].includes(task))return 'weed';if(!b.plant&&b.settings.auto&&['all','harvest'].includes(task)&&CROPS[b.settings.crop]&&s.coins>=CROPS[b.settings.crop].cost)return 'plant';}if(b.type!=='market'&&sum(b.output)>0&&(room??freeSpace(s))>0&&['all','transport'].includes(task))return 'collect';if(BUILDINGS[b.type].recipes.length&&b.queue.length===0&&['all','feed'].includes(task)&&b.settings.auto){let r=batchFor(s,b,b.settings.recipe||BUILDINGS[b.type].recipes[0]);if(r?.available&&s.coins>=r.coins&&Object.entries(r.inputs).every(([k,n])=>(s.items[k]||0)>=n))return 'enqueue';}if(b.type==='well'&&(s.items.water||0)<TUNING.workerWaterThreshold&&(room??freeSpace(s))>0&&['all','water'].includes(task))return 'well';return null;}
@@ -1020,8 +1082,8 @@ function neighborBonus(){return Math.min(TUNING.neighborGrowthMax,Math.max(0,SOC
 function dispatchBonus(s,where){const field=dispatchField(s);if(where)return field.values.get(landKey(Math.floor(where.x/CHUNK),Math.floor(where.y/CHUNK)))||0;return field.maxBoost-1;}
 function marketStats(b){return {capacity:safe(TUNING.marketCapacity*b.level),carry:TUNING.marketCarry,price:Math.min(1,TUNING.marketPriceBase+(b.level-1)*TUNING.marketPriceStep),interval:TUNING.marketInterval,batch:safe(TUNING.marketSaleBatch*b.level)};}
 function marketRoom(s,b){return Math.max(0,marketStats(b).capacity-sum(b.output)-s.workers.filter(w=>w.marketId===b.id).reduce((n,w)=>n+sum(w.cargo),0));}
-function marketJob(s,w){if(!['all','transport','market'].includes(w.task))return null;for(const market of s.buildings){if(market.type!=='market'||!built(s,market)||market.settings.auto===false||w.buildingId&&w.buildingId!==market.id)continue;const room=marketRoom(s,market);if(room<1)continue;for(const[item,keep]of Object.entries(market.settings.limits||{})){const available=(s.items[item]||0)-keep;if(available>0&&ITEMS[item]?.price>0)return {market,item,qty:Math.min(available,room,TUNING.marketCarry)};}}return null;}
-function marketTick(s){for(const b of s.buildings){if(b.type!=='market'||!built(s,b)||!sum(b.output))continue;const st=marketStats(b);if(!Number.isFinite(b.marketNextAt)){b.marketNextAt=s.time+st.interval;continue;}if(s.time<b.marketNextAt)continue;const cycles=1+Math.floor((s.time-b.marketNextAt)/st.interval);b.marketNextAt+=cycles*st.interval;let budget=Math.min(sum(b.output),st.batch*cycles);for(const[item,stored]of Object.entries(b.output)){if(budget<=0)break;const price=ITEMS[item].price*st.price*(s.event.type==='trader'?TUNING.traderSale:1);if(price<=0)continue;const n=Math.min(stored,budget,Math.floor((SAFE-s.coins)/price));if(n<=0)continue;const value=safe(n*price);b.output[item]-=n;if(!b.output[item])delete b.output[item];budget-=n;addCoins(s,value);s.stats.earned=safe(s.stats.earned+value);addXp(s,Math.floor(value/TUNING.saleXpDivisor));}}}
+function marketJob(s,w){if(!['all','transport','market'].includes(w.task))return null;for(const market of buildingsOfType(s,'market')){if(!built(s,market)||market.settings.auto===false||w.buildingId&&w.buildingId!==market.id)continue;const room=marketRoom(s,market);if(room<1)continue;for(const[item,keep]of Object.entries(market.settings.limits||{})){const available=(s.items[item]||0)-keep;if(available>0&&ITEMS[item]?.price>0)return {market,item,qty:Math.min(available,room,TUNING.marketCarry)};}}return null;}
+function marketTick(s){for(const b of buildingsOfType(s,'market')){if(!built(s,b)||!sum(b.output))continue;const st=marketStats(b);if(!Number.isFinite(b.marketNextAt)){b.marketNextAt=s.time+st.interval;continue;}if(s.time<b.marketNextAt)continue;const cycles=1+Math.floor((s.time-b.marketNextAt)/st.interval);b.marketNextAt+=cycles*st.interval;let budget=Math.min(sum(b.output),st.batch*cycles);for(const[item,stored]of Object.entries(b.output)){if(budget<=0)break;const price=ITEMS[item].price*st.price*(s.event.type==='trader'?TUNING.traderSale:1);if(price<=0)continue;const n=Math.min(stored,budget,Math.floor((SAFE-s.coins)/price));if(n<=0)continue;const value=safe(n*price);b.output[item]-=n;if(!b.output[item])delete b.output[item];budget-=n;addCoins(s,value);s.stats.earned=safe(s.stats.earned+value);addXp(s,Math.floor(value/TUNING.saleXpDivisor));}}}
 function nearestHarvestWarehouse(s,w,boost){
   const slots=warehouseSlots(s),reserved=new Map();
   for(const other of s.workers){
@@ -1051,7 +1113,7 @@ function workerTick(s,dt){
  const batch=new Set((s.harvestBatch||[]).filter(id=>ripePlot(s,buildingById(s,id))));
  const reserved=new Set(s.workers.filter(w=>w.target&&w.action!=='home'&&w.action!=='marketReturn').map(w=>w.target+':'+w.action));
  const clear=w=>{reserved.delete(w.target+':'+w.action);w.target=null;w.action=null;w.path=[];delete w.workUntil;};
- const route=(w,b,action,path=findPath(s,w,b,boost))=>{if(!path)return false;w.target=b.id;w.action=action;w.path=path;w.atHome=false;delete w.workUntil;w.status=action==='home'?'Идёт домой':action==='marketReturn'?'Несёт груз на склад':action==='marketDeliver'?'Несёт товары на рынок':action==='marketPickup'?'Идёт за излишками':(WORK_LABELS[action]||'Работа')+' · идёт к объекту';const j=workOrderIndex(s).byId.get(w.orderId);if(j)j.status=w.name+': '+w.status;return true;};
+ const route=(w,b,action,path=findPath(s,w,b,boost,!w.target&&action!=='home'&&!sum(w.cargo)))=>{if(path===PATH_PENDING)throw PATH_PENDING;if(!path)return false;w.target=b.id;w.action=action;w.path=path;w.atHome=false;delete w.workUntil;w.status=action==='home'?'Идёт домой':action==='marketReturn'?'Несёт груз на склад':action==='marketDeliver'?'Несёт товары на рынок':action==='marketPickup'?'Идёт за излишками':(WORK_LABELS[action]||'Работа')+' · идёт к объекту';const j=workOrderIndex(s).byId.get(w.orderId);if(j)j.status=w.name+': '+w.status;return true;};
  const sendCargo=w=>{const warehouse=nearestHarvestWarehouse(s,w,boost);if(!warehouse){w.status='Ждёт места на доступном складе · груз сохранён';const j=workOrderIndex(s).byId.get(w.orderId);if(j)j.status=w.name+': '+w.status;w.waitUntil=s.time+TUNING.workerIdleSeconds;return false;}return route(w,warehouse.b,'marketReturn',warehouse.path);};
  const finishOrder=w=>{const j=workOrderIndex(s).byId.get(w.orderId);if(j&&!sum(j.remaining))cancelWork(s,j,false);delete w.orderId;};
  const schedule=w=>{
@@ -1071,7 +1133,7 @@ function workerTick(s,dt){
   const job=marketJob(s,w);if(job)for(const warehouse of buildingsOfType(s,'warehouse').filter(b=>built(s,b)))if(route(w,warehouse,'marketPickup')){w.marketId=job.market.id;return true;}
   const rank={water:0,harvest:1,well:2,weed:3};
   const candidates=[];
-  for(const b of s.buildings){
+  for(const b of navigationIndex(s).workSites){
     if(w.buildingId&&b.id!==w.buildingId&&b.type!=='well')continue;
     const action=taskFor(s,w,b,room);
     if(action&&(storageReady||!['harvest','collect','well'].includes(action))&&!reserved.has(b.id+':'+action))candidates.push({b,action});
@@ -1080,6 +1142,7 @@ function workerTick(s,dt){
   for(const {b,action}of candidates)if(route(w,b,action)){reserved.add(b.id+':'+action);return true;}
   return false;
  };
+ const baseSpeed=TUNING.workerSpeed+Math.min(TUNING.workerMaxBonus,(s.tech||0)*TUNING.workerTechSpeed);
  for(const w of [...s.workers].sort((a,b)=>(b.priority||1)-(a.priority||1))){
   const movement=[{x:w.x,y:w.y}];workerMovements.set(w,movement);
   if(w.resident){w.unpaid=false;w.paidUntil=s.time;}
@@ -1094,7 +1157,10 @@ function workerTick(s,dt){
   }
   if(!w.target){
    if((w.waitUntil||0)>s.time)continue;
-   if(!schedule(w)){
+   // No assignment is committed until a route exists. Check the task again next tick.
+   let scheduled;
+   try{scheduled=schedule(w);}catch(e){if(e!==PATH_PENDING)throw e;continue;}
+   if(!scheduled){
     if(sum(w.cargo))continue;
     const homes=w.resident?[mainHouse(s)]:s.buildings.filter(b=>['house','cottage'].includes(b.type)&&built(s,b)).sort((a,b)=>Math.hypot(a.x-w.x,a.y-w.y)-Math.hypot(b.x-w.x,b.y-w.y));
     if(!w.atHome)homes.filter(Boolean).some(b=>route(w,b,'home'));
@@ -1102,7 +1168,6 @@ function workerTick(s,dt){
    }
   }
   const b=buildingById(s,w.target);if(!b){clear(w);continue;}
-  const baseSpeed=TUNING.workerSpeed+Math.min(TUNING.workerMaxBonus,(s.tech||0)*TUNING.workerTechSpeed);
   walkRoadAware(w,dt,roadMap(s),movement,baseSpeed,boost);
   if(w.path.length)continue;
   const action=w.action,j=workOrderIndex(s).byId.get(w.orderId),site=j?.site||b,workBoost=1+dispatchBonus(s,site);
@@ -1149,7 +1214,7 @@ function workerTick(s,dt){
 function processProduction(s){for(let b of s.buildings){if(b.incident){const delta=Math.max(0,s.time-b.incident.lastPauseAt);for(const q of b.queue){q.start+=delta;q.end+=delta;}b.incident.lastPauseAt=s.time;}if(b.upgrade&&b.upgrade.end<=s.time){b.level=b.upgrade.toLevel;b.upgrade=null;s.stats.upgrades++;if(roadLevel(b)||b.type==='automation')rerouteWorkers(s,false);}if(b.incident||!b.queue.length||b.queue[0].end>s.time||!built(s,b))continue;let room=statsFor(s,b).storage-sum(b.output);while(b.queue.length&&b.queue[0].end<=s.time){let q=b.queue[0],total=sum(q.outputs);if(total>room)break;for(let[k,n]of Object.entries(q.outputs))b.output[k]=(b.output[k]||0)+n;room-=total;b.queue.shift();addXp(s,q.xp||0);s.stats.produced=safe(s.stats.produced+total);}}}
 function eventsTick(s){if(s.time<s.event.until)return;let index=(s.event.index||0)+1;const types=['calm','rain','trader','supply','pests'];s.event={type:types[index%types.length],until:s.time+TUNING.eventSeconds,index};if(s.event.type==='rain')for(let b of s.buildings)if(b.plant&&!b.plant.watered)startGrowth(s,b.plant);}
 function step(s,seconds){migrateCare(s);if(!Number.isFinite(seconds)||seconds<=0)return s;let remaining=Math.min(seconds,86400*365); // one call is bounded; there is no offline time credit
-while(remaining>1e-8){let active=s.workers.length||s.buildings.some(b=>b.settings.auto||b.type==='plot');let dt=active?Math.min(1,remaining):Math.min(remaining,Math.max(.01,s.event.until-s.time));s.time=Math.min(SAFE,s.time+dt);remaining-=dt;for(const b of s.buildings){if(b.plant&&!b.plant.watered){b.plant.start=s.time;b.plant.end=s.time+b.plant.duration;}weedTick(s,b,dt);}incidentTick(s);processProduction(s);marketTick(s);eventsTick(s);if(s.workers.length)workerTick(s,dt);if(s.time-s.lastAutomation>=ECONOMY.automationInterval){s.lastAutomation=s.time;}}return s;}
+while(remaining>1e-8){let active=s.workers.length||s.buildings.some(b=>b.settings.auto||b.type==='plot');let dt=active?Math.min(1,remaining):Math.min(remaining,Math.max(.01,s.event.until-s.time));s.time=Math.min(SAFE,s.time+dt);remaining-=dt;for(const b of buildingsOfType(s,'plot')){if(b.plant&&!b.plant.watered){b.plant.start=s.time;b.plant.end=s.time+b.plant.duration;}weedTick(s,b,dt);}incidentTick(s);processProduction(s);marketTick(s);eventsTick(s);if(s.workers.length)workerTick(s,dt);if(s.time-s.lastAutomation>=ECONOMY.automationInterval){s.lastAutomation=s.time;}}return s;}
 function actNow(s,action,p={}){if(!s||!p||typeof p!=='object')return fail('Некорректное действие');let b=p.id?buildingById(s,p.id):null;switch(action){
 case'marketLimit':{if(b?.type!=='market'||!ITEMS[p.item]||ITEMS[p.item].price<=0)return fail('Выберите товар и рынок');b.settings.limits=b.settings.limits||{};if(p.keep===null){delete b.settings.limits[p.item];return okay('Автопродажа товара отключена');}const keep=Number(p.keep);if(p.keep===''||!Number.isSafeInteger(keep)||keep<0||keep>SAFE)return fail('Запас должен быть целым неотрицательным числом');b.settings.limits[p.item]=keep;if(!b.settings.autoInitialized){b.settings.auto=true;b.settings.autoInitialized=true;}return okay('Запас на складе: '+keep+'. Излишки доставят помощники.');}
 case'feedDog':{if(b?.type!=='kennel'||!built(s,b))return fail('Сначала постройте будку');if(!Number.isSafeInteger(p.now)||p.now<0)return fail('Не удалось определить время кормления');if((s.items.feed||0)<TUNING.dogFeedCost)return fail('Нужен корм: '+TUNING.dogFeedCost);s.items.feed-=TUNING.dogFeedCost;b.dogFedUntil=p.now+TUNING.dogFeedHours*3600000;return okay('Собака накормлена и охраняет участок');}
@@ -1540,7 +1605,7 @@ const balance={spec,consume,get stamp(){return receivedBalance?current.revision+
 })(globalThis);
 
 </script>
-<script src="assets/buildings-config.js?v=porch-alpha-2"></script>
+<script src="assets/buildings-config.js?v=lossless-1"></script>
 <script>
 /* Луговая долина · модуль мира. Canvas-мир: готовые спрайты загружаются из assets, модели и анимации рисуются кодом. */
 (function (G) {
@@ -2229,12 +2294,12 @@ function roadImage(art,scale,done){
   // Optional external buildings: cached probes with level and view fallback.
   // A missing or invalid PNG is a normal cache miss, never a fatal load error.
   const SPRITE_MILL_ROTORS=[{x:447,y:335,axis:.86,slope:.44,radius:268},{x:469,y:330,axis:.86,slope:-.44,radius:268},{x:547,y:350,axis:.86,slope:.44,radius:268},{x:560,y:315,axis:.86,slope:-.44,radius:268}];
-  const SPRITE_CHIMNEYS={"bakery-L1-R0.png":[0.753333,0.193333],"bakery-L1-R1.png":[0.486667,0.313333],"bakery-L1-R2.png":[0.256667,0.18],"bakery-L1-R3.png":[0.523333,0.123333],"bakery-L3-R0.png":[0.753333,0.193333],"bakery-L3-R1.png":[0.49,0.313333],"bakery-L3-R2.png":[0.256667,0.18],"bakery-L3-R3.png":[0.523333,0.123333],"cheese-L1-R0.png":[0.743333,0.21],"cheese-L1-R1.png":[0.49,0.313333],"cheese-L1-R2.png":[0.37,0.17],"cheese-L1-R3.png":[0.516667,0.14],"cheese-L5-R0.png":[0.743333,0.196667],"cheese-L5-R1.png":[0.493333,0.303333],"cheese-L5-R2.png":[0.656667,0.223333],"cheese-L5-R3.png":[0.556667,0.176667],"cheese-L8-R0.png":[0.743333,0.19],"cheese-L8-R1.png":[0.493333,0.303333],"cheese-L8-R2.png":[0.27,0.17],"cheese-L8-R3.png":[0.52,0.113333],"cottage-L1-R0.png":[0.75,0.213333],"cottage-L1-R1.png":[0.486667,0.32],"cottage-L1-R2.png":[0.256667,0.206667],"cottage-L1-R3.png":[0.523333,0.113333],"cottage-L3-R0.png":[0.75,0.213333],"cottage-L3-R1.png":[0.486667,0.313333],"cottage-L3-R2.png":[0.256667,0.2],"cottage-L3-R3.png":[0.523333,0.113333],"cottage-L5-R0.png":[0.75,0.213333],"cottage-L5-R1.png":[0.486667,0.313333],"cottage-L5-R2.png":[0.256667,0.2],"cottage-L5-R3.png":[0.523333,0.113333],"cottage-L8-R0.png":[0.75,0.206667],"cottage-L8-R1.png":[0.486667,0.306667],"cottage-L8-R2.png":[0.256667,0.196667],"cottage-L8-R3.png":[0.523333,0.12],"house-L1-R0.png":[0.783333,0.313333],"house-L1-R1.png":[0.403333,0.403333],"house-L1-R2.png":[0.22,0.213333],"house-L1-R3.png":[0.606667,0.163333],"house-L3-R0.png":[0.783333,0.313333],"house-L3-R1.png":[0.403333,0.396667],"house-L3-R2.png":[0.22,0.213333],"house-L3-R3.png":[0.606667,0.163333],"house-L5-R0.png":[0.783333,0.306667],"house-L5-R1.png":[0.403333,0.393333],"house-L5-R2.png":[0.22,0.21],"house-L5-R3.png":[0.606667,0.146667],"house-L8-R0.png":[0.783333,0.293333],"house-L8-R1.png":[0.403333,0.386667],"house-L8-R2.png":[0.22,0.21],"house-L8-R3.png":[0.606667,0.146667],"jam-L1-R0.png":[0.743333,0.21],"jam-L1-R1.png":[0.49,0.313333],"jam-L1-R2.png":[0.356667,0.173333],"jam-L1-R3.png":[0.523333,0.14],"jam-L5-R0.png":[0.743333,0.213333],"jam-L5-R1.png":[0.493333,0.306667],"jam-L5-R2.png":[0.37,0.163333],"jam-L5-R3.png":[0.523333,0.123333],"jam-L8-R0.png":[0.743333,0.213333],"jam-L8-R1.png":[0.49,0.3],"jam-L8-R2.png":[0.416667,0.156667],"jam-L8-R3.png":[0.523333,0.113333]};
+  const SPRITE_CHIMNEYS={"bakery-L1-R0.webp":[0.753333,0.193333],"bakery-L1-R1.webp":[0.486667,0.313333],"bakery-L1-R2.webp":[0.256667,0.18],"bakery-L1-R3.webp":[0.523333,0.123333],"bakery-L3-R0.webp":[0.753333,0.193333],"bakery-L3-R1.webp":[0.49,0.313333],"bakery-L3-R2.webp":[0.256667,0.18],"bakery-L3-R3.webp":[0.523333,0.123333],"cheese-L1-R0.webp":[0.743333,0.21],"cheese-L1-R1.webp":[0.49,0.313333],"cheese-L1-R2.webp":[0.37,0.17],"cheese-L1-R3.webp":[0.516667,0.14],"cheese-L5-R0.webp":[0.743333,0.196667],"cheese-L5-R1.webp":[0.493333,0.303333],"cheese-L5-R2.webp":[0.656667,0.223333],"cheese-L5-R3.webp":[0.556667,0.176667],"cheese-L8-R0.webp":[0.743333,0.19],"cheese-L8-R1.webp":[0.493333,0.303333],"cheese-L8-R2.webp":[0.27,0.17],"cheese-L8-R3.webp":[0.52,0.113333],"cottage-L1-R0.webp":[0.75,0.213333],"cottage-L1-R1.webp":[0.486667,0.32],"cottage-L1-R2.webp":[0.256667,0.206667],"cottage-L1-R3.webp":[0.523333,0.113333],"cottage-L3-R0.webp":[0.75,0.213333],"cottage-L3-R1.webp":[0.486667,0.313333],"cottage-L3-R2.webp":[0.256667,0.2],"cottage-L3-R3.webp":[0.523333,0.113333],"cottage-L5-R0.webp":[0.75,0.213333],"cottage-L5-R1.webp":[0.486667,0.313333],"cottage-L5-R2.webp":[0.256667,0.2],"cottage-L5-R3.webp":[0.523333,0.113333],"cottage-L8-R0.webp":[0.75,0.206667],"cottage-L8-R1.webp":[0.486667,0.306667],"cottage-L8-R2.webp":[0.256667,0.196667],"cottage-L8-R3.webp":[0.523333,0.12],"house-L1-R0.webp":[0.783333,0.313333],"house-L1-R1.webp":[0.403333,0.403333],"house-L1-R2.webp":[0.22,0.213333],"house-L1-R3.webp":[0.606667,0.163333],"house-L3-R0.webp":[0.783333,0.313333],"house-L3-R1.webp":[0.403333,0.396667],"house-L3-R2.webp":[0.22,0.213333],"house-L3-R3.webp":[0.606667,0.163333],"house-L5-R0.webp":[0.783333,0.306667],"house-L5-R1.webp":[0.403333,0.393333],"house-L5-R2.webp":[0.22,0.21],"house-L5-R3.webp":[0.606667,0.146667],"house-L8-R0.webp":[0.783333,0.293333],"house-L8-R1.webp":[0.403333,0.386667],"house-L8-R2.webp":[0.22,0.21],"house-L8-R3.webp":[0.606667,0.146667],"jam-L1-R0.webp":[0.743333,0.21],"jam-L1-R1.webp":[0.49,0.313333],"jam-L1-R2.webp":[0.356667,0.173333],"jam-L1-R3.webp":[0.523333,0.14],"jam-L5-R0.webp":[0.743333,0.213333],"jam-L5-R1.webp":[0.493333,0.306667],"jam-L5-R2.webp":[0.37,0.163333],"jam-L5-R3.webp":[0.523333,0.123333],"jam-L8-R0.webp":[0.743333,0.213333],"jam-L8-R1.webp":[0.49,0.3],"jam-L8-R2.webp":[0.416667,0.156667],"jam-L8-R3.webp":[0.523333,0.113333]};
   const BUILDING_IMAGES=new Map();
   function buildingImageName(b){
     const level=Math.max(1,Math.floor(Number(b.level)||1));
     const rotation=((Math.floor(Number(b.rotation)||0)%4)+4)%4;
-    return `${b.type}-L${level}-R${rotation}.png`;
+    return `${b.type}-L${level}-R${rotation}.webp`;
   }
   const BUILDING_SPRITE_DEFAULTS={};
   const BUILDING_RESOLUTIONS=new Map();
@@ -2244,7 +2309,7 @@ function roadImage(art,scale,done){
     if(upper)return upper;
     const levels=new Set((cfg.levels||[]).filter(n=>Number.isInteger(n)&&n>0));
     for(const name of Object.keys(cfg.placements||{})){
-      const match=name.match(/^(.*)-L(\d+)-R[0-3]\.png$/);
+      const match=name.match(/^(.*)-L(\d+)-R[0-3]\.webp$/);
       if(match&&match[1]===type)levels.add(Number(match[2]));
     }
     upper=[...levels].sort((a,b)=>a-b);knownSpriteLevels.set(type,upper);
@@ -2254,19 +2319,19 @@ function roadImage(art,scale,done){
     for(const r of [rotation,(rotation+1)%4,(rotation+3)%4,(rotation+2)%4]){
       // Keep custom levels discoverable without probing every integer in a high-level save.
       const limit=Math.min(level,32);
-      if(level>limit)yield `${type}-L${level}-R${r}.png`;
+      if(level>limit)yield `${type}-L${level}-R${r}.webp`;
       for(let i=upper.length-1;i>=0;i--){
-        const n=upper[i];if(n>limit&&n<level)yield `${type}-L${n}-R${r}.png`;
+        const n=upper[i];if(n>limit&&n<level)yield `${type}-L${n}-R${r}.webp`;
       }
-      for(let n=limit;n>=1;n--)yield `${type}-L${n}-R${r}.png`;
-      for(const n of upper)if(n>level)yield `${type}-L${n}-R${r}.png`;
+      for(let n=limit;n>=1;n--)yield `${type}-L${n}-R${r}.webp`;
+      for(const n of upper)if(n>level)yield `${type}-L${n}-R${r}.webp`;
     }
   }
   function cachedBuildingFallback(type,level,rotation,upper){
     const order=[rotation,(rotation+1)%4,(rotation+3)%4,(rotation+2)%4];
     const prefix=type+'-L';let available=null,bestView=4,bestLevel=0;
     for(const record of BUILDING_IMAGES.values()){
-      if(record.status!=='ready'||!record.name.startsWith(prefix)||!/-R[0-3]\.png$/.test(record.name))continue;
+      if(record.status!=='ready'||!record.name.startsWith(prefix)||!/-R[0-3]\.webp$/.test(record.name))continue;
       const r=Number(record.name.at(-5)),n=Number(record.name.slice(prefix.length,-7)),view=order.indexOf(r);
       if(n>level&&!upper.includes(n))continue;
       if(view<bestView||view===bestView&&(bestLevel>level?n<bestLevel:n<=level&&n>bestLevel)){
@@ -2275,16 +2340,18 @@ function roadImage(art,scale,done){
     }
     return available;
   }
-  function requestBuildingImage(name,world){
+  function requestBuildingImage(name,world,tier=''){
+    const file=tier+name;
     const cfg=G.FarmBuildingSprites||BUILDING_SPRITE_DEFAULTS;
-    let record=BUILDING_IMAGES.get(name);
+    let record=BUILDING_IMAGES.get(file);
     if(record){if(record.status==='loading')record.watchers.add(world);return record;}
     const image=new Image();image.decoding='async';
     let settle;
     const settled=new Promise(resolve=>{settle=resolve;});
-    record={image,name,status:'loading',watchers:new Set([world]),settled};BUILDING_IMAGES.set(name,record);
+    record={image,name,small:!!tier,status:'loading',watchers:new Set([world]),settled};BUILDING_IMAGES.set(file,record);
     const finish=status=>{
       if(record.status!=='loading')return;
+      image.onload=image.onerror=null;
       clearTimeout(record.timer);record.status=status;if(status==='ready')buildingImageVersion++;
       // Also repaint a failed probe so the next fallback can be tried.
       for(const target of record.watchers)target._needsDraw=true;
@@ -2299,7 +2366,7 @@ function roadImage(art,scale,done){
     };
     image.onerror=()=>finish('missing');
     record.timer=setTimeout(()=>finish('missing'),15000);
-    image.src=(cfg.folder||'assets/buildings').replace(/\/$/,'')+'/'+name+(cfg.assetVersion?'?v='+encodeURIComponent(cfg.assetVersion):'');
+    image.src=(cfg.folder||'assets/buildings').replace(/\/$/,'')+'/'+file+(cfg.assetVersion?'?v='+encodeURIComponent(cfg.assetVersion):'');
     return record;
   }
   let buildingImageVersion=0;
@@ -2308,7 +2375,8 @@ function roadImage(art,scale,done){
     if(cfg.enabled===false||G.FC.fenceLevel(b)||b.type==='orchard')return null;
     if(cfg!==spriteConfig){spriteConfig=cfg;knownSpriteLevels=new Map();BUILDING_RESOLUTIONS.clear();}
     const level=Math.min(Number.MAX_SAFE_INTEGER,Math.max(1,Math.floor(Number(b.level)||1)));
-    const rotation=((Math.floor(Number(b.rotation)||0)%4)+4)%4,key=b.type+'|'+level+'|'+rotation;
+    const tier=world.camera.zoom*world.dpr<=1.35?'small/':'';
+    const rotation=((Math.floor(Number(b.rotation)||0)%4)+4)%4,key=tier+b.type+'|'+level+'|'+rotation;
     let state=BUILDING_RESOLUTIONS.get(key);
     if(!state){
       const upper=spriteLevels(cfg,b.type);
@@ -2317,8 +2385,16 @@ function roadImage(art,scale,done){
       BUILDING_RESOLUTIONS.set(key,state);
     }
     while(!state.record||state.record.status==='missing'){
-      const next=state.queue.next();if(next.done)return null;
-      state.record=requestBuildingImage(next.value,world);
+      if(tier&&state.record?.small){
+        state.record=requestBuildingImage(state.record.name,world);continue;
+      }
+      let next;
+      // Only request views included in the published sprite inventory.
+      do {
+        next=state.queue.next();
+        if(next.done)return null;
+      } while(cfg.placements && !Object.hasOwn(cfg.placements,next.value));
+      state.record=requestBuildingImage(next.value,world,tier);
     }
     if(state.record.status==='ready')return state.record;
     state.record.watchers.add(world);
@@ -2468,22 +2544,19 @@ function roadImage(art,scale,done){
       this._workerIndex.clear();
       for(const w of s.workers||[]){const key=`${Math.floor((Number.isFinite(w.x)?w.x:7.5)/CHUNK)},${Math.floor((Number.isFinite(w.y)?w.y:5.5)/CHUNK)}`;if(!this._workerIndex.has(key))this._workerIndex.set(key,[]);this._workerIndex.get(key).push(w);}
     }
-    captureWorkers(s){
-      const motion=new Map();
-      for(const w of s.workers||[]){
-        const path=[];
-        for(let i=0;i<Math.min(4,w.path?.length||0);i++)path.push({...w.path[i]});
-        motion.set(w.id,{worker:w,x:w.x,y:w.y,path,pathLength:w.path?.length||0});
-      }
-      this._workerMotion=motion;
-      if(this._gaits)for(const id of this._gaits.keys())if(!motion.has(id))this._gaits.delete(id);
-    }
     finishWorkers(s){
-      for(const w of s.workers||[]){const m=this._workerMotion?.get(w.id);if(!m||m.worker!==w)continue;
-        const consumed=Math.max(0,m.pathLength-(w.path?.length||0));
-        m.points=G.FC.workerMovement(w)||[{x:m.x,y:m.y},...m.path.slice(0,Math.min(consumed,4)),{x:w.x,y:w.y}];
-        m.distance=0;for(let i=1;i<m.points.length;i++)m.distance+=Math.hypot(m.points[i].x-m.points[i-1].x,m.points[i].y-m.points[i-1].y);
+      // workerTick already records the exact waypoints traversed during this step.
+      const motion=this._workerMotion??=new Map();
+      motion.clear();
+      for(const worker of s.workers||[]){
+        const points=G.FC.workerMovement(worker);
+        let distance=0;
+        for(let i=1;i<(points?.length||0);i++){
+          distance+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);
+        }
+        motion.set(worker.id,{worker,points,distance});
       }
+      if(this._gaits)for(const id of this._gaits.keys())if(!motion.has(id))this._gaits.delete(id);
     }
     _displayWorker(w,alpha){
       const m=this._workerMotion?.get(w.id);if(!m?.points||m.worker!==w||!m.distance)return w;
@@ -2503,16 +2576,42 @@ function roadImage(art,scale,done){
       minX=Math.max(WORLD_MIN,minX,Math.floor(this.camera.x/CHUNK)-4);maxX=Math.min(WORLD_MAX,maxX,Math.floor(this.camera.x/CHUNK)+4);
       minY=Math.max(WORLD_MIN,minY,Math.floor(this.camera.y/CHUNK)-4);maxY=Math.min(WORLD_MAX,maxY,Math.floor(this.camera.y/CHUNK)+4);
       this._drawBounds=this._viewportBounds(center);
-      const lands=[],objects=[],people=[],buildings=[],groundPaths=[];this._terrainVisible=[];
+      const sceneKey=[layoutRevision,this.camera.x,this.camera.y,this.camera.zoom,this.width,this.height].join('|');
+      const roadLayout=G.FC.roadLayout(s);
+      // Rebuild visible geometry when the layout or camera changes.
+      if(this._sceneryKey!==sceneKey||this._viewGeometry?.roads!==roadLayout){
+        const lands=[],objects=[],buildings=[],groundPaths=[];
+        this._wilderness(objects,corners);
+        for(let cy=minY;cy<=maxY;cy++)for(let cx=minX;cx<=maxX;cx++){
+          const land=this._land(s,cx,cy);
+          lands.push(land);
+          for(const o of land.objects||[]){
+            if(this._inViewport(o.x,o.y,o.w||1,o.h||1))objects.push({kind:'nature',data:o,depth:o.x+o.y+(o.w||1)+(o.h||1)-.2});
+          }
+          for(const b of this._index.get(cx+','+cy)||[]){
+            const def=G.FC.BUILDINGS[b.type]||{},w=b.w||def.w||1,h=b.h||def.h||1;
+            if(!this._inViewport(b.x,b.y,w,h))continue;
+            buildings.push(b);
+            if(this._isPath(b))groundPaths.push(b);
+            else if(b.type==='orchard')objects.push(...this._orchardParts(b));
+            else if(b.type==='gate')objects.push(...this._gateParts(b));
+            else objects.push({kind:'building',data:b,depth:b.x+b.y+w+h});
+          }
+        }
+        for(const b of roadLayout.gardenPaths)if(this._inViewport(b.x,b.y,1,1))groundPaths.push(b);
+        buildings.sort((a,b)=>(a.x+a.y+(a.w||1)+(a.h||1))-(b.x+b.y+(b.w||1)+(b.h||1)));
+        this._viewGeometry={lands,objects,buildings,groundPaths,roads:roadLayout};
+        this._sceneryKey=null;
+      }
+      const {lands,objects,buildings,groundPaths}=this._viewGeometry,people=[];
+      this._visibleBuildings=buildings;
+      this._terrainVisible=[];
       const gx0=Math.floor(Math.min(...corners.map(p=>p.x))/16)-1,gx1=Math.ceil(Math.max(...corners.map(p=>p.x))/16)+1;
       const gy0=Math.floor(Math.min(...corners.map(p=>p.y))/16)-1,gy1=Math.ceil(Math.max(...corners.map(p=>p.y))/16)+1;
       for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++)if(!G.FC.inWorld(gx,gy))this._recordTerrain(gx,gy);
-      this._wilderness(objects,corners);
-      for(let cy=minY;cy<=maxY;cy++)for(let cx=minX;cx<=maxX;cx++){const land=this._land(s,cx,cy);lands.push(land);this._ground(c,land);for(const o of land.objects||[])if(this._inViewport(o.x,o.y,o.w||1,o.h||1))objects.push({kind:'nature',data:o,depth:o.x+o.y+(o.w||1)+(o.h||1)-.2});for(const b of this._index.get(`${cx},${cy}`)||[]){const def=G.FC.BUILDINGS[b.type]||{};if(!this._inViewport(b.x,b.y,b.w||def.w||1,b.h||def.h||1))continue;buildings.push(b);if(this._isPath(b))groundPaths.push(b);else if(b.type==='orchard')objects.push(...this._orchardParts(b));else if(b.type==='gate')objects.push(...this._gateParts(b));else objects.push({kind:'building',data:b,depth:b.x+b.y+(b.w||def.w||1)+(b.h||def.h||1)});}}
+      for(const land of lands)this._ground(c,land);
       if(this.camera.zoom>=.5)for(const land of this._terrainVisible)this._terrainDetails(c,land.cx,land.cy);
       this._coast(c,corners);
-      const roadLayout=G.FC.roadLayout(s);
-      for(const b of roadLayout.gardenPaths)if(this._inViewport(b.x,b.y,1,1))groundPaths.push(b);
       this._roads(c,groundPaths,roadLayout);this._ownershipBoundary(c,s);const dispatcher=buildings.find(b=>b.id===this.selectedId&&b.type==='automation');if(dispatcher){const cx=Math.floor(dispatcher.x/16),cy=Math.floor(dispatcher.y/16);tile(c,cx*16,cy*16,16,16,'#d9e8a421','#dce4a3',1);}
       const selectedRoad=groundPaths.find(b=>b.id===this.selectedId);
       if(selectedRoad)tile(c,selectedRoad.x,selectedRoad.y,1,1,'#fae56d24','#fae681',2);
@@ -2520,7 +2619,6 @@ function roadImage(art,scale,done){
       if(selectedGate)tile(c,selectedGate.x-.09,selectedGate.y-.09,1.18,1.18,'#faf2a93d','#faee90',2.8);
       if(this.placement||this.options.getMode?.()==='arrange')this._grid(c,lands,pal);
       for(const land of lands)for(const w of this._workerIndex.get(land.key||`${land.cx},${land.cy}`)||[]){const b=this._byId.get(w.buildingId),display=this._displayWorker(w,workerAlpha),wx=Number.isFinite(display.x)?display.x+.5:(b?b.x+.5:7.5),wy=Number.isFinite(display.y)?display.y+.5:(b?b.y+1:5.5);if(w.atHome&&!display.moving)continue;people.push({kind:'worker',data:{...display,x:wx,y:wy,visual:G.FC.workerVisual(w)},depth:wx+wy+.3});}
-      this._visibleBuildings=buildings.sort((a,b)=>(a.x+a.y+(a.w||1)+(a.h||1))-(b.x+b.y+(b.w||1)+(b.h||1)));
       // Water is part of the ground, not a tall object: paint ponds before
       // trees and buildings regardless of the pond footprint/depth value.
       // Keep all non-water objects depth-sorted as before.
@@ -2529,16 +2627,10 @@ function roadImage(art,scale,done){
       // Plots and their badges belong below people; tall scenery keeps depth sorting.
       for(const o of objects)if(o.kind==='building'&&o.data.type==='plot'){this._building(c,o.data);this._watch(o.data);}
       for(const b of buildings)if(b.type==='plot')this._status(c,b,pal);
-      const sceneKey=[layoutRevision,this.camera.x,this.camera.y,this.camera.zoom,this.width,this.height].join('|');
       const ordered=this._orderPeople(objects,people,sceneKey);
-      for(const o of ordered){
-        if(o.kind==='orchardTree'){const d=o.data;this._tree(c,d.x,d.y,d.n,true,d.scale+Math.min(d.orchard.level||1,8)*.012);}
-        else if(o.kind==='wilderness'){const d=o.data;this._tree(c,d.x,d.y,d.variant,false,d.scale);}
-        else if(o.kind==='nature'){if(o.data.type!=='pond')this._nature(c,o.data,s.seed);}
-        else if(o.kind==='worker')this._worker(c,o.data);
-        else if(o.kind==='gatePart')this._gatePart(c,o.data.gate,o.data.part);
-        else if(o.data.type!=='plot'){this._building(c,o.data);this._watch(o.data);}
-      }
+      this._activeMotion=people.some(p=>p.data.moving||p.data.visual?.until>this._time)||this._effects.length>0;
+      this._ambientMotion=people.length>0||/rain|дожд/.test(s.event?.type)||buildings.some(b=>['mill','kennel','barn','coop','sheep','fountain','bakery','cheese','jam','house','cottage'].includes(b.type)||b.incident);
+      this._paintScenery(c,ordered,s);
       for(const land of lands)if(!land.owned)this._landBadge(c,land,pal);
       for(const b of buildings)if(b.type!=='plot'){if(b.type==='orchard')this._watch(b);this._incident(c,b);this._status(c,b,pal);}
       this._selectionLabel(c,buildings.find(b=>b.id===this.selectedId),pal);
@@ -2552,6 +2644,76 @@ function roadImage(art,scale,done){
         gradient.addColorStop(0,pal.vig0);gradient.addColorStop(1,pal.vig1);this._vignette=gradient;
       }
       c.fillStyle=this._vignette;c.fillRect(0,0,this.width,this.height);
+    }
+    _paintObject(c,o,s){
+        if(o.kind==='orchardTree'){const d=o.data;this._tree(c,d.x,d.y,d.n,true,d.scale+Math.min(d.orchard.level||1,8)*.012);}
+        else if(o.kind==='wilderness'){const d=o.data;this._tree(c,d.x,d.y,d.variant,false,d.scale);}
+        else if(o.kind==='nature'){if(o.data.type!=='pond')this._nature(c,o.data,s.seed);}
+        else if(o.kind==='worker')this._worker(c,o.data);
+        else if(o.kind==='gatePart')this._gatePart(c,o.data.gate,o.data.part);
+        else if(o.data.type!=='plot'){this._building(c,o.data);}
+      }
+
+    _staticObject(o){
+      if(o.kind==='nature'||o.kind==='wilderness')return true;
+      if(o.kind!=='building')return false;
+      const b=o.data;
+      if(b.type==='plot')return true; // Already painted at ground depth.
+      if(b.id===this.selectedId||['mill','kennel','barn','coop','sheep'].includes(b.type))return false;
+      const record=optionalBuildingImage(b,this);
+      return record?.status==='ready'&&!SPRITE_CHIMNEYS[record.name];
+    }
+    _paintScenery(c,list,s){
+      // A layer covers only consecutive objects. A worker inside it splits the run.
+      const view=this._viewGeometry,stamp=[this.dpr,this.theme,buildingImageVersion,this.selectedId].join('|');
+      const width=c.canvas.width,height=c.canvas.height;
+      const limit=Math.min(3,Math.floor(2400000/(width*height)));
+      if(this._layerView!==view||this._layerStamp!==stamp){
+        this._layerView=view;this._layerStamp=stamp;this._runs=new Map();
+      }
+      const prev=this._runs,next=new Map(),pool=this._layerPool??=[];
+      let slot=0;
+      for(let i=0;i<list.length;){
+        const first=list[i];
+        let j=i,levels='';
+        if(slot<limit)while(j<list.length&&this._staticObject(list[j])){
+          const o=list[j++];
+          if(o.kind==='building')levels+=o.data.level+','+o.data.rotation+'|';
+        }
+        if(j===i)j++;
+        let layer=null;
+        if(j-i>=8){
+          const old=prev.get(first),last=list[j-1],length=j-i;
+          const same=old&&old.last===last&&old.length===length&&old.levels===levels;
+          const run={last,length,levels,age:same?old.age+1:1};
+          next.set(first,run);
+          if(run.age>=3){
+            layer=pool[slot]??=document.createElement('canvas');
+            slot++;
+            if(!same||old.layer!==layer||layer.width!==width||layer.height!==height){
+              if(layer.width!==width)layer.width=width;
+              if(layer.height!==height)layer.height=height;
+              const ctx=layer.getContext('2d');
+              if(!ctx){layer=null;}
+              else{
+                ctx.resetTransform();ctx.clearRect(0,0,width,height);
+                const m=c.getTransform();ctx.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);
+                ctx.lineCap=c.lineCap;ctx.lineJoin=c.lineJoin;
+                for(let k=i;k<j;k++)this._paintObject(ctx,list[k],s);
+              }
+            }
+            run.layer=layer;
+          }
+        }
+        if(layer){c.save();c.resetTransform();c.drawImage(layer,0,0);c.restore();}
+        for(;i<j;i++){
+          const o=list[i];
+          if(!layer)this._paintObject(c,o,s);
+          if(o.kind==='building'&&o.data.type!=='plot')this._watch(o.data);
+        }
+      }
+      this._runs=next;
+      if(pool.length>limit)pool.length=limit;
     }
     _ownershipBoundary(c,s){
       const stamp=Object.keys(s.lands||{}).filter(k=>{const l=s.lands[k];return G.FC.inWorld(l.cx,l.cy);}).sort().join('|');
@@ -2630,7 +2792,6 @@ function roadImage(art,scale,done){
         for(const [y,dir]of [[roadY+1.1,1],[roadY+3.3,1],[roadY+5.9,-1],[roadY+8.1,-1]])arrow(lotX-5,y,dir);
         arrow(high-20,high+18.2,1);arrow(high-9,high+21.2,-1);
         this._parkingSpaces=spaces;
-        this._coastLayout={laneCount:4,spaces:30,lot:{x:lotX,y:lotTop,w:lotRight-lotX,h:lotBottom-lotTop},road:{y:roadY,w:roadWidth,end:lotX+3}};
         this._coastPaths={sea,sand,transition,wet:strip(-1.3,.45),shallow:strip(-.3,4.5),surge:strip(-.45,.9),foam:strip(-.5,-.45),gravel,road,lotApron,parking,laneDashes,centerLines,edgeLines,bayLines,stops,arrows,curbs,waves,shells,dunes,grass};
         this._coastKey=key;
       }
@@ -2648,7 +2809,7 @@ function roadImage(art,scale,done){
       c.fillStyle=dark?'#8c8d70':'#b5baa0';c.fill(p.wet);
       // A gentle 9.5-second wash, at most 0.22 of a tile in either direction.
       // Neither the beach, parking nor their cached geometry changes per frame.
-      const phase=Math.sin(this._time*Math.PI*2/9.5),wash=.22*phase;this._coastTide=wash;
+      const phase=Math.sin(this._time*Math.PI*2/9.5),wash=.22*phase;
       c.save();c.translate(wash*29,wash*15);c.fillStyle=dark?'#458d91':'#73bbb7';c.fill(p.surge);c.globalAlpha=.48+.09*phase;c.fillStyle='#edf3de';c.fill(p.foam);c.restore();
       c.strokeStyle=dark?'#8ec4c044':'#d4eee55c';c.lineWidth=.7;c.stroke(p.waves);
       c.fillStyle=dark?'#6a6956':'#a4a58b';c.fill(p.gravel);c.fillStyle=dark?'#8a8872':'#c2c2a9';c.fill(p.lotApron);
@@ -2990,7 +3151,7 @@ function roadImage(art,scale,done){
 
     _orderPeople(objects,people,sceneKey){
       if(this._sceneryKey!==sceneKey||!this._sortedScenery){
-        this._sortedScenery=objects.sort((a,b)=>a.depth-b.depth);
+        this._sortedScenery=objects.slice().sort((a,b)=>a.depth-b.depth);
         this._sceneryKey=sceneKey;
         this._occluders=[];
         for(const [index,o] of this._sortedScenery.entries()){
@@ -3115,7 +3276,7 @@ function roadImage(art,scale,done){
       const cfg=G.FarmBuildingSprites||{},d=G.FC.BUILDINGS[b.type]||{},q=this._spriteRect(b,record),{x,y}=q,sw=q.width,sh=q.height;
       if(b.id===this.selectedId&&!ghost)tile(c,b.x-.09,b.y-.09,(b.w||d.w||1)+.18,(b.h||d.h||1)+.18,'#faf2a93d','#faee90',2.8);
       // Rotor plane lies behind the tower in the rear views, in front in the front views.
-      const rotor=b.type==='mill'&&record.name.match(/^mill-L1-R([0-3])\.png$/);
+      const rotor=b.type==='mill'&&record.name.match(/^mill-L1-R([0-3])\.webp$/);
       const rear=rotor&&[1,2].includes(Number(rotor[1]));
       if(rear)this._spriteMillRotor(c,b,Number(rotor[1]),x,y,sw,sh,ghost);
       const dog=cfg.animals!==false&&b.type==='kennel'?new BuildingMesh(c,b,d.w,d.h):null;
@@ -3484,7 +3645,7 @@ function roadImage(art,scale,done){
 
       }
       },'decor');
-      if(b.type==='lamp'&&(this.theme==='dark'||this._previewDark)){
+      if(b.type==='lamp'&&this.theme==='dark'){
         const q=pt(b.x+.5,b.y+.5,35),g=c.createRadialGradient(q.x,q.y,0,q.x,q.y,13);
         g.addColorStop(0,'#ffe7a15c');g.addColorStop(1,'#ffe7a100');c.fillStyle=g;c.fillRect(q.x-13,q.y-13,26,26);
         const foot=pt(b.x+.5,b.y+.5,0);ellipse(c,foot.x,foot.y,12,4,'#f8dc7933');
@@ -4284,11 +4445,16 @@ function roadImage(art,scale,done){
     }
     _roads(c,visible,roadLayout){
       const span=CHUNK,halo=2;
-      const chunks=new Map();
-      for(const b of visible){
-        const key=Math.floor(b.x/span)+','+Math.floor(b.y/span);
-        let group=chunks.get(key);if(!group)chunks.set(key,group=[]);
-        group.push(b);
+      let chunks=this._roadChunks;
+      if(this._roadList!==visible){
+        this._roadList=visible;
+        this._roadChunks=chunks=new Map();
+        for(const b of visible){
+          const key=Math.floor(b.x/span)+','+Math.floor(b.y/span);
+          let group=chunks.get(key);
+          if(!group)chunks.set(key,group=[]);
+          group.push(b);
+        }
       }
       const layers=this._roadImages??=new Map();
       // Each raster is large enough for the current zoom and device scale.
@@ -4614,6 +4780,30 @@ loaded=true;
 }catch(error){if(local){revision=local.baseRevision||null;loaded=true;emit('warning','Облако недоступно. Открыта локальная копия этого Telegram-аккаунта; изменения ждут синхронизации.');return clone(local.state);}throw error;}
 if(local?.dirty){if(local.baseRevision===revision){emit('warning','Восстановлены изменения этого аккаунта, ещё не отправленные в облако.');return clone(local.state);}rememberRecovery(local);emit('warning','Загружен прогресс из облака. Несинхронизированную локальную копию можно скачать в настройках.');}
 if(remote){cache(remote,false);if(active===head.current&&!local?.dirty)emit('saved','Прогресс загружен из Telegram.');}else emit('saved','Новая ферма Telegram.');void cleanOldOrphans();return remote||null;}
+let acknowledged=null;
+function acceptSnapshot(data){
+ acknowledged=data.deltaVersion===1?{revision:data.revision,state:copy(data.state)}:null;
+}
+function saveDelta(before,after){
+ const set=Object.create(null),rows=Object.create(null);
+ for(const [key,value] of Object.entries(after)){
+  const prev=before[key];
+  if(value===prev)continue;
+  if((key==='buildings'||key==='workers')&&Array.isArray(prev)&&Array.isArray(value)&&value.length===prev.length){
+   const changes=[];
+   for(let i=0;i<value.length;i++){
+    const a=prev[i],b=value[i];
+    if(JSON.stringify(a)===JSON.stringify(b))continue;
+    if(!a||!b||a.id!==b.id){changes.push([i,b]);continue;}
+    const fields=Object.create(null);
+    for(const [k,v] of Object.entries(b))if(a[k]!==v&&JSON.stringify(a[k])!==JSON.stringify(v))fields[k]=v;
+    changes.push([i,fields,Object.keys(a).filter(k=>!Object.hasOwn(b,k))]);
+   }
+   if(changes.length)rows[key]=changes;
+  }else if(JSON.stringify(value)!==JSON.stringify(prev))set[key]=value;
+ }
+ return {version:1,set,rows,remove:Object.keys(before).filter(k=>!Object.hasOwn(after,k))};
+}
 async function write(snapshot,sequence){const valid=FC.validate(snapshot);if(!valid.ok)throw new Error(valid.msg);if(!loaded)throw new Error('Сначала загрузите облачную ферму.');if(conflict)throw new Error('Прогресс изменён на другом устройстве. Скачайте JSON и откройте приложение заново.');const latest=parseHead(await cloud('getItem',HEAD));if((latest?.revision||null)!==revision){conflict=true;throw new Error('На другом устройстве сохранена другая версия. Скачайте JSON и откройте игру заново.');}
 const {payload,meta}=await encode(snapshot),written=[],previous=active||latest?.current||null;let commitAttempted=false;
 try{const chunkKeys=keys(meta);await batches(chunkKeys.map((key,i)=>({key,i})),async({key,i})=>{await cloud('setItem',key,payload.slice(i*CHUNK,(i+1)*CHUNK));written.push(key);});
@@ -4690,8 +4880,15 @@ async function request(path,body){
 function remember(s){const snapshot=JSON.stringify(s);recovery=JSON.parse(snapshot);try{localStorage.setItem(sessionKey+'_recovery',snapshot);}catch(_){} }
 function enqueue(fn){const task=queue.catch(()=>{}).then(fn);queue=task.catch(()=>{});return task;}
 async function write(snapshot,key=crypto.randomUUID(),base=revision){
- const payload={session,revision:base,key,state:snapshot};failedWrite=payload;
- const data=await request('/api/session/save',payload);revision=data.revision;network.id=data.id;failedWrite=null;leaseAt=performance.now();
+ const payload={session,revision:base,key};
+ if(acknowledged?.revision===base){
+  const patch=saveDelta(acknowledged.state,snapshot);
+  if(JSON.stringify(patch).length<JSON.stringify(snapshot).length)payload.patch=patch;
+ }
+ if(!payload.patch)payload.state=snapshot;
+ failedWrite=payload;
+ const data=await request('/api/session/save',payload);revision=data.revision;network.id=data.id;failedWrite=null;
+ acknowledged=acknowledged&&revision===base+1?{revision,state:snapshot}:null;leaseAt=performance.now();
  if(nativeSave&&performance.now()-lastBackup>30000){lastBackup=performance.now();void nativeSave(snapshot);}
  status('saved','Прогресс сохранён на сервере.');return true;
 }
@@ -4710,7 +4907,7 @@ network.bootstrap=async(local,allowCreate=true,takeover=false)=>{
  enabled=true;ready=false;
  try{session=sessionStorage.getItem(sessionKey)||crypto.randomUUID();sessionStorage.setItem(sessionKey,session);recovery=JSON.parse(localStorage.getItem(sessionKey+'_recovery')||'null');}catch(_){session=session||crypto.randomUUID();}
  const data=await openSession(takeover?null:local||(allowCreate?FC.create():null),takeover);const valid=FC.validateLoaded(data.state);if(!valid.ok)throw new Error('Серверное сохранение не прошло проверку: '+valid.msg);
- revision=data.revision;network.id=data.id;network.rules=data.rules;ready=true;leaseAt=performance.now();try{localStorage.setItem(sessionKey+'_primary','1');}catch(_){}return data.state;
+ acceptSnapshot(data);revision=data.revision;network.id=data.id;network.rules=data.rules;ready=true;leaseAt=performance.now();try{localStorage.setItem(sessionKey+'_primary','1');}catch(_){}return data.state;
 };
 network.install=(getState,setState,onStatus)=>{
  if(!enabled)return;provider=getState;replace=setState;status=onStatus||status;nativeSave=FarmSaves.save.bind(FarmSaves);
@@ -4744,7 +4941,7 @@ network.reconnect=(takeover=false)=>enqueue(async()=>{
    try{const d=await request('/api/session/save',failedWrite);revision=d.revision;failedWrite=null;}
    catch(e){if(!['STALE_STATE','SESSION_REPLACED'].includes(e.code))throw e;remember(provider());failedWrite=null;if(e.code==='SESSION_REPLACED')throw e;}
   }
-  const data=await openSession(null,takeover);const valid=FC.validateLoaded(data.state);if(!valid.ok)throw new Error(valid.msg);revision=data.revision;network.id=data.id;replace(data.state);ready=true;errorCode='';network.error='';leaseAt=performance.now();status('saved','Загружен актуальный прогресс.');
+  const data=await openSession(null,takeover);const valid=FC.validateLoaded(data.state);if(!valid.ok)throw new Error(valid.msg);acceptSnapshot(data);revision=data.revision;network.id=data.id;replace(data.state);ready=true;errorCode='';network.error='';leaseAt=performance.now();status('saved','Загружен актуальный прогресс.');
  }catch(e){offline(e);}finally{busy=false;emit();}
 });
 network.balanceRequest=request;
@@ -5048,12 +5245,15 @@ document.addEventListener('focusout',event=>{
 const hudFmt=n=>fmt(n).replace(/\s/g,'');
 function updateHUD(){
   $('harvestAllBtn').hidden=!state.workers.length;
-  if(visitState){$('settingsBtn').disabled=true;updateMarkup($('hud'),'<div class="visit-hud"><b>В гостях · '+h(visitState.farmName)+'</b><span>Уровень '+fmt(visitState.level)+'</span></div>');return;}
+  if(visitState){previousHud='';$('settingsBtn').disabled=true;updateMarkup($('hud'),'<div class="visit-hud"><b>В гостях · '+h(visitState.farmName)+'</b><span>Уровень '+fmt(visitState.level)+'</span></div>');return;}
   $('settingsBtn').disabled=false;
   const used=FC.used(state),cap=FC.capacity(state),need=FC.levelNeed(state.level);
-  const rs=[['coins','🪙','Монеты',state.coins],['wood','🪵','Дерево',state.items.wood||0],['stone','🪨','Камень',state.items.stone||0],['water','💧','Вода',state.items.water||0],['storage','📦','Склад',fmt(used)+' / '+fmt(cap)]];
-  const markup=rs.map(([id,icon,label,n])=>'<button class="resource" data-action="inventory" title="'+label+': '+(id==='storage'?used.toLocaleString('ru-RU')+' / '+cap.toLocaleString('ru-RU'):Number(n).toLocaleString('ru-RU'))+' — открыть склад"><span class="resource-ico '+(id==='coins'?'coin-ico':'')+'">'+icon+'</span><span><span class="resource-value '+(id==='coins'?'coin-value':'')+'">'+(id==='storage'?'<span class="hud-used">'+hudFmt(used)+'</span><span class="hud-cap"> / '+hudFmt(cap)+'</span>':hudFmt(n))+'</span><span class="resource-label">'+label+'</span></span></button>').join('')+'<div class="level-chip"><div class="level-medal" title="Уровень игрока">'+fmt(state.level)+'</div><div class="grow"><div class="small" style="font-weight:600">Уровень '+fmt(state.level)+'</div><div class="xp-track"><div class="xp-fill" style="width:'+Math.min(100,state.xp/need*100)+'%"></div></div><div class="tiny muted" style="margin-top:3px">'+fmt(state.xp)+' / '+fmt(need)+' опыта</div></div></div>';
-  if(previousHud!==markup){updateMarkup($('hud'),markup);previousHud=markup;}
+  const hudKey=[state.coins,state.items.wood,state.items.stone,state.items.water,used,cap,state.level,state.xp,need].join('|');
+  if(previousHud!==hudKey){
+    const rs=[['coins','🪙','Монеты',state.coins],['wood','🪵','Дерево',state.items.wood||0],['stone','🪨','Камень',state.items.stone||0],['water','💧','Вода',state.items.water||0],['storage','📦','Склад',fmt(used)+' / '+fmt(cap)]];
+    const markup=rs.map(([id,icon,label,n])=>'<button class="resource" data-action="inventory" title="'+label+': '+(id==='storage'?used.toLocaleString('ru-RU')+' / '+cap.toLocaleString('ru-RU'):Number(n).toLocaleString('ru-RU'))+' — открыть склад"><span class="resource-ico '+(id==='coins'?'coin-ico':'')+'">'+icon+'</span><span><span class="resource-value '+(id==='coins'?'coin-value':'')+'">'+(id==='storage'?'<span class="hud-used">'+hudFmt(used)+'</span><span class="hud-cap"> / '+hudFmt(cap)+'</span>':hudFmt(n))+'</span><span class="resource-label">'+label+'</span></span></button>').join('')+'<div class="level-chip"><div class="level-medal" title="Уровень игрока">'+fmt(state.level)+'</div><div class="grow"><div class="small" style="font-weight:600">Уровень '+fmt(state.level)+'</div><div class="xp-track"><div class="xp-fill" style="width:'+Math.min(100,state.xp/need*100)+'%"></div></div><div class="tiny muted" style="margin-top:3px">'+fmt(state.xp)+' / '+fmt(need)+' опыта</div></div></div>';
+    updateMarkup($('hud'),markup);previousHud=hudKey;
+  }
   const events={rain:['🌦','Тёплый дождь','Полив от природы'],trader:['🛒','Приехал торговец','Выгодные продажи'],pests:['🐛','Садовые вредители','Новые посевы медленнее'],supply:['📦','Выгодные поставки','Бонус к заказам'],festival:['🎉','Ярмарка','Выгодные заказы']};
   const ev=state.event&&state.event.until>state.time?events[state.event.type]:null;const w=ev||['☀️','Ясный день','Растём без спешки'];
   updateMarkup($('weather'),'<span class="weather-ico">'+w[0]+'</span><div><b class="small" style="display:block">'+w[1]+'</b><span class="small muted">'+(ev?secs(state.event.until-state.time):w[2])+'</span></div>');
@@ -5522,7 +5722,8 @@ let lastFrame=0,accumulator=0,saveElapsed=0,lastPanelTime=0,animationTime=0,anim
 let lastFrameErrorAt=-Infinity;
 let frameTimer=null,frameRequest=null,lastPaint=0,lastPaintKey='',lastPaintState=null;
 function queueFrame(delay){clearTimeout(frameTimer);frameTimer=setTimeout(()=>{frameTimer=null;frameRequest=requestAnimationFrame(frame);},Math.max(0,delay));}
-function wakeFrame(){if($('loading'))return;clearTimeout(frameTimer);frameTimer=null;if(frameRequest===null)frameRequest=requestAnimationFrame(frame);}
+let responsiveUntil=0;
+function wakeFrame(){responsiveUntil=performance.now()+700;if($('loading'))return;clearTimeout(frameTimer);frameTimer=null;if(frameRequest===null)frameRequest=requestAnimationFrame(frame);}
 function frame(now){
   frameRequest=null;const started=performance.now();
   let renderFailed=false;
@@ -5530,7 +5731,7 @@ function frame(now){
   if(state!==animationState){animationState=state;animationTime=state?.time||0;accumulator=0;}
   if(state&&!visitState&&!document.hidden&&!modalOpen&&(!FarmNet.enabled||FarmNet.ready&&!FarmNet.busy)){
     animationTime+=dt;accumulator+=dt;
-    while(accumulator>=.25){world.captureWorkers(state);FC.step(state,.25);world.finishWorkers(state);accumulator-=.25;saveElapsed+=.25;if(saveElapsed>=30){saveElapsed=0;if(!FarmNet.enabled)FarmSaves.save(state);}}
+    while(accumulator>=.25){FC.step(state,.25);world.finishWorkers(state);accumulator-=.25;saveElapsed+=.25;if(saveElapsed>=30){saveElapsed=0;if(!FarmNet.enabled)FarmSaves.save(state);}}
   }
   const frozen=!!(modalOpen||visitState),dragging=!!world?._pointers.size;
   const covered=innerWidth<981&&!$('panel').classList.contains('mobile-hidden');
@@ -5544,7 +5745,9 @@ function frame(now){
   }
   if(state&&!document.hidden&&now-lastRender>=250){lastRender=now;updateHUD();}
   if(state&&!document.hidden&&now-lastPanelTime>=1250&&!modalOpen){lastPanelTime=now;render(false,false);}
-  const interval=renderFailed?250:document.hidden?1000:frozen&&!dragging?250:covered&&!dragging?100:1000/(economyMode?20:30);
+  const active=dragging||now<responsiveUntil||world?._activeMotion;
+  const fps=active?(economyMode?20:30):world?._ambientMotion?(economyMode?12:16):(economyMode?6:8);
+  const interval=renderFailed?250:document.hidden?1000:frozen&&!dragging?250:covered&&!dragging?100:1000/fps;
   queueFrame(interval-(performance.now()-started));
 }
 for(const event of ['pointerdown','pointerup','wheel','resize','visibilitychange'])window.addEventListener(event,wakeFrame,{passive:true});
