@@ -4780,30 +4780,6 @@ loaded=true;
 }catch(error){if(local){revision=local.baseRevision||null;loaded=true;emit('warning','Облако недоступно. Открыта локальная копия этого Telegram-аккаунта; изменения ждут синхронизации.');return clone(local.state);}throw error;}
 if(local?.dirty){if(local.baseRevision===revision){emit('warning','Восстановлены изменения этого аккаунта, ещё не отправленные в облако.');return clone(local.state);}rememberRecovery(local);emit('warning','Загружен прогресс из облака. Несинхронизированную локальную копию можно скачать в настройках.');}
 if(remote){cache(remote,false);if(active===head.current&&!local?.dirty)emit('saved','Прогресс загружен из Telegram.');}else emit('saved','Новая ферма Telegram.');void cleanOldOrphans();return remote||null;}
-let acknowledged=null;
-function acceptSnapshot(data){
- acknowledged=data.deltaVersion===1?{revision:data.revision,state:copy(data.state)}:null;
-}
-function saveDelta(before,after){
- const set=Object.create(null),rows=Object.create(null);
- for(const [key,value] of Object.entries(after)){
-  const prev=before[key];
-  if(value===prev)continue;
-  if((key==='buildings'||key==='workers')&&Array.isArray(prev)&&Array.isArray(value)&&value.length===prev.length){
-   const changes=[];
-   for(let i=0;i<value.length;i++){
-    const a=prev[i],b=value[i];
-    if(JSON.stringify(a)===JSON.stringify(b))continue;
-    if(!a||!b||a.id!==b.id){changes.push([i,b]);continue;}
-    const fields=Object.create(null);
-    for(const [k,v] of Object.entries(b))if(a[k]!==v&&JSON.stringify(a[k])!==JSON.stringify(v))fields[k]=v;
-    changes.push([i,fields,Object.keys(a).filter(k=>!Object.hasOwn(b,k))]);
-   }
-   if(changes.length)rows[key]=changes;
-  }else if(JSON.stringify(value)!==JSON.stringify(prev))set[key]=value;
- }
- return {version:1,set,rows,remove:Object.keys(before).filter(k=>!Object.hasOwn(after,k))};
-}
 async function write(snapshot,sequence){const valid=FC.validate(snapshot);if(!valid.ok)throw new Error(valid.msg);if(!loaded)throw new Error('Сначала загрузите облачную ферму.');if(conflict)throw new Error('Прогресс изменён на другом устройстве. Скачайте JSON и откройте приложение заново.');const latest=parseHead(await cloud('getItem',HEAD));if((latest?.revision||null)!==revision){conflict=true;throw new Error('На другом устройстве сохранена другая версия. Скачайте JSON и откройте игру заново.');}
 const {payload,meta}=await encode(snapshot),written=[],previous=active||latest?.current||null;let commitAttempted=false;
 try{const chunkKeys=keys(meta);await batches(chunkKeys.map((key,i)=>({key,i})),async({key,i})=>{await cloud('setItem',key,payload.slice(i*CHUNK,(i+1)*CHUNK));written.push(key);});
@@ -4879,6 +4855,30 @@ async function request(path,body){
 }
 function remember(s){const snapshot=JSON.stringify(s);recovery=JSON.parse(snapshot);try{localStorage.setItem(sessionKey+'_recovery',snapshot);}catch(_){} }
 function enqueue(fn){const task=queue.catch(()=>{}).then(fn);queue=task.catch(()=>{});return task;}
+let acknowledged=null;
+function acceptSnapshot(data){
+ acknowledged=data.deltaVersion===1?{revision:data.revision,state:copy(data.state)}:null;
+}
+function saveDelta(before,after){
+ const set=Object.create(null),rows=Object.create(null);
+ for(const [key,value] of Object.entries(after)){
+  const prev=before[key];
+  if(value===prev)continue;
+  if((key==='buildings'||key==='workers')&&Array.isArray(prev)&&Array.isArray(value)&&value.length===prev.length){
+   const changes=[];
+   for(let i=0;i<value.length;i++){
+    const a=prev[i],b=value[i];
+    if(JSON.stringify(a)===JSON.stringify(b))continue;
+    if(!a||!b||a.id!==b.id){changes.push([i,b]);continue;}
+    const fields=Object.create(null);
+    for(const [k,v] of Object.entries(b))if(a[k]!==v&&JSON.stringify(a[k])!==JSON.stringify(v))fields[k]=v;
+    changes.push([i,fields,Object.keys(a).filter(k=>!Object.hasOwn(b,k))]);
+   }
+   if(changes.length)rows[key]=changes;
+  }else if(JSON.stringify(value)!==JSON.stringify(prev))set[key]=value;
+ }
+ return {version:1,set,rows,remove:Object.keys(before).filter(k=>!Object.hasOwn(after,k))};
+}
 async function write(snapshot,key=crypto.randomUUID(),base=revision){
  const payload={session,revision:base,key};
  if(acknowledged?.revision===base){
