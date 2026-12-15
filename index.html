@@ -312,7 +312,7 @@ html body #dock .uxRow:last-child{margin-bottom:0}
 [data-count=orders]{background:#327239}[data-count=production]{background:#ffcf56;color:#512511}
 .uxBack{background:none;color:inherit;font-weight:bold;font-size:13px;padding:0 0 6px}
 @media(min-width:981px){html body.wideMap .workspace{grid-template-columns:142px minmax(0,1fr)}html body.wideMap .panel{display:none!important}}
-@media(max-width:980px){html body:not(.visiting) #panel{top:auto;height:auto}html body #panelHead:before{content:'';display:block;background:#4f291566;width:39px;height:4px;border-radius:5px;margin:0 auto 6px}html body #nav .nav-btn[data-p*=production] span{font-size:8px}}
+@media(max-width:980px){html body #panelHead:before{content:'';display:block;background:#4f291566;width:39px;height:4px;border-radius:5px;margin:0 auto 6px}html body #nav .nav-btn[data-p*=production] span{font-size:8px}}
 html body .uxInner,html body .uxSell{background-color:var(--wood-inset);color:var(--wood-text);border-color:var(--wood-edge)}
 html body #panel .uxTabs .uxOn,html body #panel .uxGrid .uxOn{outline:2px solid #ffc96c;outline-offset:-3px;box-shadow:inset 0 0 9px #1c0c05!important}
 html body #panel .uxGrid .uxBuild img[hidden],html body #panel .uxGrid strong[hidden]{display:none}
@@ -383,7 +383,7 @@ html body.visiting #stage .world-heading{pointer-events:none}
  html body #nav .nav-btn{min-height:50px;height:100%;padding:2px 2px!important;align-content:center;grid-template-rows:21px 12px;gap:4px}
  html body #nav .nav-btn span{font-size:clamp(9px,2.55vw,11px);line-height:12px;letter-spacing:-.12px}
  html body .stage{height:calc(100% - 65px - env(safe-area-inset-bottom))}
- html body:not(.visiting) #panel{bottom:calc(74px + env(safe-area-inset-bottom));max-height:calc(100% - 83px - env(safe-area-inset-bottom))}
+ html body:not(.visiting) #panel{bottom:calc(74px + env(safe-area-inset-bottom));top:9px;height:auto;max-height:none}
  html body #uxToast{bottom:calc(79px + env(safe-area-inset-bottom))}
  html body .stage-top{top:9px;left:9px;right:9px;gap:6px}
  html body .world-heading h2{font-size:clamp(14px,4vw,18px)}
@@ -532,8 +532,6 @@ html body #hud .resource-value{color:var(--wood-text)!important}
  html body #hud .res-storage:has(.split) .farmArt{width:14px;height:14px}
  html body #hud .res-storage:has(.split) .resource-ico{height:14px;flex-basis:14px}
  html body #hud .res-storage:has(.split){gap:0}
- html body:not(.visiting) #panel[data-layout=overview]{height:min(646px,calc(100% - 83px - env(safe-area-inset-bottom)))}
- html body:not(.visiting) #panel:is([data-layout=production],[data-layout=inventory],[data-layout=build]){min-height:min(350px,calc(100% - 83px - env(safe-area-inset-bottom)))}
  html body #panel[data-layout=overview] .section-title{margin:7px 0 5px}
  html body #panel[data-layout=overview] .section-title:first-child{margin-top:0}
 }
@@ -704,6 +702,25 @@ html body #panel .compactBuild .buildLocked .btn:first-child{filter:saturate(.6)
 html body #panel .compactBuild .buildLocked :is(img,.landMini){opacity:.65}
 html body #panel[data-layout=build] #panelBody{scroll-padding-top:0}
 #panel[data-layout=build] .sheetPage button{scroll-margin-top:46px}
+@media(max-width:980px){
+ .workspace:has(>#panel:not(.mobile-hidden)) #stage :is(.stage-top,.stage-controls){visibility:hidden!important;pointer-events:none}
+}
+@media(min-height:780px){
+ html body #panel[data-layout=more] .moreGrid+.section-title{margin-top:20px}
+}
+html body #panel #stockSummary:not([hidden]){flex:none;color:var(--wood-text);border:1px solid #68371096;box-shadow:inset 0 1px 3px #37190328;background:#6734090c;border-radius:8px;margin:7px 13px 0;padding:2px 9px 6px}
+#stockSummary .stockLine{display:flex;align-items:center;font-size:12px;line-height:1.12;white-space:nowrap}
+#stockSummary .stockLine span{margin-left:auto;font-variant-numeric:tabular-nums}
+#stockSummary .stockLine button{background:none;border:none;box-shadow:none;padding:0;width:31px;height:28px;color:inherit;font:17px/1 system-ui;cursor:pointer}
+html body #panel #stockSummary .progress-track{height:5px;margin:0}
+html body #panel[data-layout=inventory] #panelBody{margin-top:2px}
+html body #panel .stockFilters{container-type:inline-size}
+html body #panel .sheetPage .stockFilters .uxTabs{overflow:hidden;gap:0;touch-action:pan-y;padding:2px}
+html body #panel .sheetPage .stockFilters .uxTabs .btn{flex:1 0 auto;padding:2px 1px;letter-spacing:-.15px;font-size:clamp(10px,3.8cqw,12px);min-height:34px}
+@container(max-width:270px){html body #panel .sheetPage .stockFilters .uxTabs .btn{letter-spacing:-.32px;font-size:10px}}
+html body #panel #stockSummary .stockLine button{min-height:28px;min-width:32px;position:relative}
+#stockSummary .stockLine button:before{content:"";position:absolute;inset:-5px -2px}
+html body #panel .folio .sheetTabs{top:0}
 </style>
 <script>
 /* Browser toolbars can leave the layout viewport taller than the visible area. */
@@ -738,7 +755,7 @@ html body #panel[data-layout=build] #panelBody{scroll-padding-top:0}
       <div id="visitBanner" class="visit-banner tool-pill hide"><span>В гостях: <b id="visitName"></b></span><button class="btn secondary sm" data-action="leaveVisit">На свою ферму</button></div>
       <div id="placementBar" class="placement-bar hide"></div>
 <div id="dock" class="placement-bar" hidden></div></section><div role="status" id="uxToast" hidden></div>
-    <aside id="panel" class="panel mobile-hidden" aria-label="Управление фермой"><div id="panelHead" class="panel-head"></div><div id="panelBody" class="panel-body"></div></aside>
+    <aside id="panel" class="panel mobile-hidden" aria-label="Управление фермой"><div id="panelHead" class="panel-head"></div><div id="stockSummary" hidden></div><div id="panelBody" class="panel-body"></div></aside>
   </main>
 </div>
 <div id="modalRoot" class="modal-root hide"></div>
@@ -6238,7 +6255,7 @@ function stockList(){
  const key='stock'+ux.kind;if(!lists.has(key))lists.set(key,new Set());
  const order=lists.get(key);for(const [id]of goodsNow)order.add(id);
  const entries=[...order].map(id=>[id,state.items[id]||0]);
- let out=tabs('kind',{all:'Все',crop:'Урожай',animals:'От животных',prod:'Продукция',mat:'Материалы'});
+ let out='<div class="stockFilters">'+tabs('kind',{all:'Все',crop:'Урожай',animals:'Животные',prod:'Товары',mat:'Ресурсы'})+'</div>';
  out+='<div class="uxGrid">'+entries.map(([id,n])=>{
  const key=[n,id===ux.item,FC.ITEMS[id].name].join('|'),old=stockCards.get(id);
  if(old?.key===key)return old.html;
@@ -6496,8 +6513,8 @@ if(FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy)){reportAction('Дождите
  if(action==='order')toast(r.completed?r.msg:'Часть заказа принята');
  else if(['skipOrder','sell','buy','hire','normalize','research'].includes(action))toast(r.msg||'Готово');
  }else{reportAction(r.msg||'Действие сейчас недоступно.',true);chirp(false);}render(true);return r;}
-function showPanel(){if(!visible()&&previousPanelScope.startsWith('build::'))previousPanelScope='';const entering=!visible();layoutPending=true;clearTimeout(settleTimer);settleTimer=setTimeout(measureLater,220);clearActionFeedback();$('dock').hidden=true;document.body.classList.remove('wideMap');$('panel').classList.remove('mobile-hidden');$('panel').inert=false;panelLeave?.cancel();if(entering)enterUI($('panel'));syncBack(); }
-function hidePanel(){if(visible()&&previousPanelScope.startsWith('build::')){ux.scroll.set(previousPanelScope,$('panelBody').scrollTop);storeBuildOffsets()}if(visible()&&innerWidth<981)exitUI($('panel'));layoutPending=true;clearActionFeedback();document.body.classList.add('wideMap');if($('panel').contains(document.activeElement))document.activeElement.blur();$('panel').classList.add('mobile-hidden');$('panel').inert=true;syncBack(); }
+function showPanel(){if(!visible())previousPanelScope='';const entering=!visible();layoutPending=true;clearTimeout(settleTimer);settleTimer=setTimeout(measureLater,220);clearActionFeedback();$('dock').hidden=true;document.body.classList.remove('wideMap');$('panel').classList.remove('mobile-hidden');$('panel').inert=false;panelLeave?.cancel();if(entering)enterUI($('panel'));syncBack(); }
+function hidePanel(){if(visible()&&previousPanelScope){ux.scroll.set(previousPanelScope,$('panelBody').scrollTop);if(previousPanelScope.startsWith('build::'))storeBuildOffsets()}if(visible()&&innerWidth<981)exitUI($('panel'));layoutPending=true;clearActionFeedback();document.body.classList.add('wideMap');if($('panel').contains(document.activeElement))document.activeElement.blur();$('panel').classList.add('mobile-hidden');$('panel').inert=true;syncBack(); }
 function setSection(value){resetMode();if(value==='development')savePreferences({seenLevel:state.level});clearActionFeedback();section=value;selectedNature=null;selectedId=null;if(world)world.selectedId=null;if(value!=='build')cancelPlacement();showPanel();render(true);}
 function cancelPlacement(){stopGesture();clearActionFeedback();placement=null;if(world)world.setPlacement(null);$('placementBar').classList.add('hide');$('stage').classList.remove('tools');}
 function startPlacement(type,moveId){stopGesture();ux.follow=null;ux.multi=false;clearActionFeedback();const b=moveId?state.buildings.find(b=>b.id===moveId):null;placement={type,moveId:moveId||null,rotation:b?.rotation||0};world.setPlacement(placement);renderPlacement();hidePanel();ux.quick=false;
@@ -6693,6 +6710,9 @@ function bindTabs(html){
  return html.slice(0,match.index)+'<div class="folio"><div class="sheetTabs">'+html.slice(match.index+match[0].length,end)+'<div class="sheetPage">'+html.slice(end)+'</div></div>'
 }
 function renderPanel(){
+ const summary=$('stockSummary');
+ if(section==='inventory'){summary.hidden=false;updateMarkup(summary,renderStockSummary())}
+ else if(!summary.hidden)summary.hidden=true;
  const layout=section==='farm'&&!selectedId&&!selectedNature?'overview':section;
  if($('panel').dataset.layout!==layout)$('panel').dataset.layout=layout;
   if(selectedNature&&!FC.landInfo(state,selectedNature.cx,selectedNature.cy).objects.some(n=>n.id===selectedNature.id))selectedNature=null;
@@ -6712,7 +6732,7 @@ function renderPanel(){
   else if(section==='development'){head=header('Развитие');body=renderDevelopment();}
   else if(section==='inventory'){head=header('Склад и рынок');body=renderInventory();}
   if(['build','production','inventory'].includes(section)||section==='farm'&&selectedId)body=bindTabs(body);
-  const scope=section+':'+(section==='farm'?(selectedId||selectedNature?.id||'overview'):section==='production'?String(workerTab):section==='visit'?(visitProfile?.id+':'+visitSelectedId):'')+':'+(section==='farm'?ux.tab:section==='build'?category:section==='inventory'?ux.stock+ux.kind:section==='production'?workerTab?ux.team:ux.prod:'');
+  const scope=section+':'+(section==='farm'?(selectedId||selectedNature?.id||'overview'):section==='production'?String(workerTab):section==='visit'?(visitProfile?.id+':'+visitSelectedId):'')+':'+(section==='farm'?ux.tab:section==='build'?category:section==='inventory'?ux.stock+':'+(ux.stock==='items'?ux.kind:ux.stock==='market'?ux.market||'':''):section==='production'?workerTab?ux.team:ux.prod:'');
  if(ux.from)head=head.replace('<h2>','<button class="uxBack" data-action="uxBack">‹ Назад</button><h2>');
 
   const root=$('panelBody'),sc=root.scrollTop,changed=scope!==previousPanelScope;
@@ -6937,9 +6957,12 @@ out+=tabs('team',{all:'Все '+state.workers.length,free:'Свободны '+st
 out+=(ux.team==='all'?state.workers:displayed('crew'+ux.team,state.workers,ux.team==='free'?free:problem)).map(w=>cardHTML(w,JSON.stringify([w.id,w.name,w.status,w.task,w.priority,w.weeding,w.buildingId,w.unpaid,w.resident,w.completed,ux.workers.has(w.id),ux.fold.has('w'+w.id),FC.layoutRevision(state),FarmBalance.stamp]),()=>'<div class="uxPerson"> '+btn(ux.workers.has(w.id)?'✓':'○','uxWorker',{id:w.id},'ghost')+fold('w'+w.id,h(w.name)+'<small>'+h(w.status||'Ожидает')+'</small>',()=>btn('Показать на карте','uxLocate',{id:w.id},'ghost full')+'<div><label class="form-label">Основная задача</label><select data-change="worker" data-id="'+h(w.id)+'" data-key="task">'+tasks.map(([id,label])=>'<option value="'+id+'"'+(w.task===id?' selected':'')+'>'+label+'</option>').join('')+'</select><label class="form-label">Рабочая зона</label><select data-change="worker" data-id="'+h(w.id)+'" data-key="buildingId"><option value="">Всё хозяйство</option>'+workBuildings.map(b=>'<option value="'+h(b.id)+'"'+(w.buildingId===b.id?' selected':'')+'>'+h(FC.BUILDINGS[b.type].name)+' · '+b.x+'/'+b.y+'</option>').join('')+'</select><label class="form-label">Приоритет работника</label><select data-change="worker" data-id="'+h(w.id)+'" data-key="priority">'+[[1,'Обычный'],[2,'Высокий'],[3,'Первоочередной']].map(([n,t])=>'<option value="'+n+'"'+(w.priority===n?' selected':'')+'>'+t+'</option>').join('')+'</select><div class="toggle-line"><div><b class="small">Прополка</b><p class="tiny muted">Для режима «Любая работа»</p></div><button class="toggle '+(w.weeding!==false?'on':'')+'" data-action="workerWeeding" data-p="'+h(JSON.stringify({id:w.id}))+'" aria-label="Прополка помощником" aria-pressed="'+(w.weeding!==false)+'"></button></div><p class="note">'+(w.resident?'Постоянный житель · без зарплаты':'1 монета / игровую минуту')+(w.unpaid?' · работа приостановлена: нет монет':'')+'</p>'+(w.resident?'':btn('Отпустить помощника','fireWorker',{id:w.id},'ghost full topgap'))+'<p class="note topgap">Завершено задач: '+fmt(w.completed||0)+'</p></div>')+'</div>')).join('');
   return out+fold('workHelp','Как работают помощники',()=>note('Ручные поручения имеют приоритет; задача и рабочая зона задают автоматическую работу. Дорожки ускоряют ходьбу: дерево +20%, камень +35%, кирпич +50%. При наличии пути помощник выбирает более быстрый маршрут. С диспетчерской суммарное ускорение передвижения ограничено ×3.'));
 }
+function renderStockSummary(){
+ const cap=FC.capacity(state),used=FC.used(state);
+ return '<div class="stockLine"><b>Общий склад</b><button type="button" aria-label="Что учитывается на складе" data-action="stockInfo">ⓘ</button><span>'+fmt(used)+' / '+fmt(cap)+'</span></div><div class="progress-track"><div class="progress-bar '+(used>=cap?'gold':'')+'" style="width:'+Math.min(100,used/cap*100)+'%"></div></div>'
+}
 function renderInventory(){
-  const cap=FC.capacity(state),used=FC.used(state);
-  let out='<div class="card soft"><div class="row spread"><b class="small">Общий склад</b><span>'+fmt(used)+' / '+fmt(cap)+'</span></div><div class="progress-track"><div class="progress-bar '+(used>=cap?'gold':'')+'" style="width:'+Math.min(100,used/cap*100)+'%"></div></div>'+note('Учитываются только доставленные товары.')+'</div>';
+ let out='';
 out+=tabs('stock',{items:'Запасы',buy:'Купить',market:'Автопродажа'});
 if(ux.stock==='items')return out+stockList();
 if(ux.stock==='market'){
@@ -7128,6 +7151,7 @@ if(action==='hidePanel'){if(visitState)hidePanel();else dismiss();return}
  if(!closed.delete(p.key))closed.add(p.key);
  savePreferences({buildClosed:[...closed]});renderPanel();return
  }
+ if(action==='stockInfo'){return openModal('Общий склад','<p>Здесь учитываются только доставленные товары. Урожай на грядках и продукция в цехах займут место после доставки на склад.</p>')}
  if(action==='category'){chooseBuildTab(p.category);render(true);return;}
   if(action==='goProductionCatalog'){chooseBuildTab('production');setSection('build');return;}
   if(action==='buildingCard'){showBuildingCard(p.type);return;}
