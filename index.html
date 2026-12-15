@@ -766,7 +766,7 @@ html body #stage #placementBar .uxRow{margin-bottom:0}
 html body #stage #dock .multiTitle{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .multiTitle b{margin-right:auto}.multiOps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:5px}
 html body #stage #dock .multiOps+.uxRow button{font-size:11px;padding:4px}
-html body #stage:has(#dock .trackStatus) .stage-controls{display:flex!important;bottom:140px}
+html body #stage:has(#dock:not([hidden]) .trackStatus) .stage-controls{display:flex!important;bottom:140px}
 html body #stage .quotes .farmArt{width:16px;height:16px}
 @media(max-width:370px){html body #panel .folio .sheetTabs>button:is(.btn,.tab){font-size:11px;padding-inline:6px}html body #panel .sheetPage{padding-inline:6px}html body #panel .sheetPage .uxBuild b{font-size:10.5px}}
 @media(max-height:520px){html body #stage #dock,html body #stage #placementBar{max-height:46%;overflow-y:auto}}
