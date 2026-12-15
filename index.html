@@ -6752,13 +6752,21 @@ function watchScroll(el){
   const end=max-pos>1?'#000 '+(height-foot-fade)+'px,transparent '+(height-foot)+'px'+(foot?',#000 '+(height-foot)+'px':''):'#000';
   const gradient='linear-gradient(to bottom,'+start+','+end+')';
   el.style.webkitMaskImage=gradient;el.style.maskImage=gradient;
-  const track=Math.max(1,height-6),size=Math.min(track,Math.max(24,Math.round(track*height/total)));
+  // Centre the visible strip in the gap between the content and the frame.
+  const floating=el.id==='dock'||el.id==='placementBar';
+  const css=getComputedStyle(el);
+  const left=el.offsetLeft-(floating?el.offsetWidth/2:0)+el.clientLeft;
+  const inner=left+el.clientWidth-parseFloat(css.paddingRight);
+  const outer=floating?left+el.clientWidth:host.clientWidth;
+  const y=el.offsetTop+el.clientTop;
+  // Corner studs are centred 7px from the frame, with a radius under 4px.
+  const inset=floating?12:0;
+  const bottom=floating?y+height-inset:Math.min(y+height,host.clientHeight-12);
+  const track=Math.max(1,bottom-y-inset),size=Math.min(track,Math.max(24,Math.round(track*height/total)));
   ratio=max/Math.max(1,track-size);
-  const centered=el.id==='dock'||el.id==='placementBar';
-  const x=el.offsetLeft+(centered?el.offsetWidth/2:el.offsetWidth);
   thumb.hidden=false;thumb.style.height=size+'px';
-  thumb.style.left=(x-(el===pane?9:11))+'px';
-  thumb.style.top=(el.offsetTop+el.clientTop+3+Math.round(pos/ratio))+'px';
+  thumb.style.left=((inner+outer)/2-thumb.offsetWidth/2)+'px';
+  thumb.style.top=(y+inset+Math.round(pos/ratio))+'px';
  }
  function refresh(){if(!frame)frame=requestAnimationFrame(paint)}
  scrollViews.set(el,{refresh,paint});
