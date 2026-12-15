@@ -606,7 +606,7 @@ html body #panel .favStar[aria-pressed=true]{color:#ffe067;text-shadow:0 1px 3px
 html body #panel .favStar:active{scale:.86}
 html body #panel .compactBuild{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:570px) and (max-width:980px){html body #panel .compactBuild{grid-template-columns:repeat(3,minmax(0,1fr))}}
-html body #panel .uxSell{bottom:-2px;z-index:5;padding:7px 9px;box-shadow:0 -4px 14px #2e140a61}
+html body #panel .uxSell{bottom:0;z-index:5;padding:7px 9px;box-shadow:0 -1px 0 var(--wood-edge),inset 0 1px #fff3}
 html body #panel .uxSell>b{display:block;line-height:26px;padding-right:30px}
 html body #panel .sellX{position:absolute;right:2px;top:0;color:var(--ink);border:0;background:transparent;cursor:pointer;width:38px;height:35px;font-size:18px}
 html body #panel .uxSell .uxRow{margin:1px 0 5px}
@@ -749,6 +749,15 @@ html body :is(.toggle-line button.toggle,.uxCheck input[type=checkbox]):after{
 }
 html body :is(.toggle-line button.toggle.on,.uxCheck input[type=checkbox]:checked):after{transform:translateX(26px)}
 @media(prefers-reduced-motion:reduce){html body :is(.toggle-line button.toggle,.uxCheck input[type=checkbox]):after,.woodScroll:before{transition:none}}
+html body #panel .sheetPage .card.buyLine{display:grid;grid-template-columns:minmax(0,1fr) clamp(58px,16vw,76px) minmax(64px,26%);align-items:center;gap:6px;padding:6px 7px;margin:6px 0 0}
+html body #panel .buyLine label{display:grid;grid-template-columns:20px auto;align-items:center;column-gap:5px;line-height:1.2;font-size:12px;min-width:0}
+html body #panel .buyLine label>svg{grid-row:1/3;width:20px;height:20px}
+html body #panel .buyLine label span{font-size:11px;display:flex;align-items:center;gap:3px;margin-top:2px;white-space:nowrap}
+html body #panel .buyLine label span svg{width:14px;height:14px}
+html body #panel .buyLine :is(.number,.btn){box-sizing:border-box;width:100%;min-width:0;min-height:40px;height:40px;font-size:12px;padding:3px 2px;text-align:center}
+html body #panel .buyLine .number{appearance:textfield;font-variant-numeric:tabular-nums}
+.buyLine .number::-webkit-inner-spin-button,.buyLine .number::-webkit-outer-spin-button{appearance:none;margin:0}
+@media(max-width:355px){html body #panel .buyLine label{font-size:11px;column-gap:3px}html body #panel .sheetPage .card.buyLine{gap:4px;padding-inline:5px}}
 </style>
 <script>
 /* Browser toolbars can leave the layout viewport taller than the visible area. */
@@ -6749,7 +6758,7 @@ function watchScroll(el){
   const foot=sell?sell.offsetHeight:0;
   const fade=Math.min(13,Math.max(0,(height-top-foot)/4));
   const start=pos>1?(top?'#000 '+top+'px,transparent '+top+'px,':'transparent,')+'#000 '+(top+fade)+'px':'#000';
-  const end=max-pos>1?'#000 '+(height-foot-fade)+'px,transparent '+(height-foot)+'px'+(foot?',#000 '+(height-foot)+'px':''):'#000';
+  const end=!sell&&max-pos>1?'#000 '+(height-fade)+'px,transparent '+height+'px':'#000';
   const gradient='linear-gradient(to bottom,'+start+','+end+')';
   el.style.webkitMaskImage=gradient;el.style.maskImage=gradient;
   // Centre the visible strip in the gap between the content and the frame.
@@ -7062,7 +7071,11 @@ return out+(markets.length>1?tabs('market',Object.fromEntries(markets.map(b=>[b.
 
 
   out+=sectionTitle('Материалы у торговца');
-  for(const id of ['wood','stone','fertilizer']){const d=FC.ITEMS[id];out+='<div class="card white topgap"><div class="row spread"><b class="small">'+productArt(id)+' '+h(d.name)+'</b><span class="tiny muted">'+d.buyPrice+' '+mark('coins')+' / шт.</span></div><div class="row topgap"><input class="number" id="buyQty-'+id+'" type="number" min="1" max="999999" value="10" aria-label="Купить '+h(d.name)+'">'+btn('Купить','buyQty',{item:id},'secondary grow')+'</div></div>';}
+  for(const id of ['wood','stone','fertilizer']){
+   const d=FC.ITEMS[id];
+   out+='<div class="card buyLine"><label for="buyQty-'+id+'">'+productArt(id)+'<b>'+h(d.name)+'</b><span>'+fmt(d.buyPrice)+' '+mark('coins')+' / шт.</span></label>'+
+    '<input class="number" id="buyQty-'+id+'" type="number" inputmode="numeric" min="1" max="999999" value="10" aria-label="Количество для покупки · '+h(d.name)+'">'+btn('Купить','buyQty',{item:id},'secondary')+'</div>';
+  }
   out+=btn(''+mark('water')+' Набрать воды в колодце','getWater',{},'ghost full topgap')+btn(''+mark('herbs')+' Собрать дары природы','forage',{cx:selectedLand.cx,cy:selectedLand.cy},'ghost full topgap');
   return out;
 }
