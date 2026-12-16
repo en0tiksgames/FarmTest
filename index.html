@@ -815,7 +815,15 @@ html body #panel .sheetPage .ingredients:empty{display:none}
 })();
 </script>
 
-</head>
+<style>.officeBody{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font-size:.86rem;padding:4px 0}
+.officeBody .card,.officeSummary{padding:9px}
+.officeBody .toggle-line{padding:6px 0;margin:0;gap:6px}
+.officeBody .toggle{flex-shrink:0}
+.officeBody label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.officeBody select{width:100%;min-width:0;font:inherit;min-height:40px;padding-block:6px}
+.sheetTabs:has([data-p*="batch"]) .btn{font-size:clamp(10px,2.95vw,14px);padding-inline:2px;min-width:0}
+html body #panel .folio .sheetTabs:has([data-p*="batch"])>button.btn{font-size:clamp(10px,2.95vw,14px);padding-inline:2px;min-width:0}
+</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="art-plant" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M12 9V20M4 21Q12 16 20 21"/></symbol><symbol id="art-wheat" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="none" d="M12 5V22"/><ellipse fill="#ffbf38" cx="12" cy="5" rx="2" ry="4"/><path fill="#ffbf38" d="M12 13q-7 0 -7 -6q7 1 7 6q7 0 7 -6q-7 1 -7 6"/><path fill="#ffbf38" d="M12 18q-7 0 -7 -6q7 1 7 6q7 0 7 -6q-7 1 -7 6"/></symbol><symbol id="art-carrot" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ff872d" d="M3 22Q5 3 14 8Q23 15 3 22Z"/><path fill="none" d="M7 13L10 15M6 17L7 18"/><path fill="#72ae43" d="M14 9L13 2L17 5L22 2L20 8L22 11L16 12Z"/></symbol><symbol id="art-corn" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="12" cy="11" rx="6" ry="10"/><path fill="none" d="M10 4V15M14 4V15M7 7H17M7 11H17"/><path fill="#72ae43" d="M12 22Q3 22 2 9Q10 13 12 18Q15 12 22 10Q20 22 12 22Z"/></symbol><symbol id="art-potato" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#dba451" d="M3 12C9 -1 23 3 21 12S6 24 3 18Z"/><path fill="none" d="M8 12H9M14 8H15M15 15H16M6 16H7"/></symbol><symbol id="art-strawberry" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ed513d" d="M3 10Q3 3 12 6Q22 4 21 10Q18 20 12 22Q5 19 3 10"/><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M7 12H8M13 11H14M12 16H13M17 13H18"/></symbol><symbol id="art-tomato" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ed513d" cx="12" cy="13" rx="10" ry="8"/><path fill="#72ae43" d="M12 2L14 6 20 6 15 9 13 12 10 9 4 8 9 5Z"/></symbol><symbol id="art-pumpkin" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M10 9L9 2H13L15 9Z"/><ellipse fill="#de6725" cx="12" cy="14" rx="11" ry="7"/><ellipse fill="#ff9824" cx="12" cy="14" rx="6" ry="8"/><ellipse fill="#ffbf38" cx="12" cy="14" rx="2" ry="7"/></symbol><symbol id="art-herbs" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M12 9V22"/><path fill="#72ae43" d="M12 18Q3 18 2 11Q10 10 12 18Q14 10 22 11Q21 18 12 18"/></symbol><symbol id="art-fertilizer" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><path fill="#72ae43" d="M12 19Q5 12 16 11Q17 18 12 19Z"/></symbol><symbol id="art-flour" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><ellipse fill="#fff0c8" cx="12" cy="15" rx="5" ry="4"/></symbol><symbol id="art-feed" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><ellipse fill="#ffbf38" cx="10" cy="15" rx="2" ry="2"/><ellipse fill="#ffbf38" cx="14" cy="16" rx="2" ry="2"/><ellipse fill="#ffbf38" cx="13" cy="13" rx="2" ry="2"/></symbol><symbol id="art-egg" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M5 15C5 9 9 2 12 2S19 9 19 15A7 7 0 1 1 5 15"/><path fill="none" d="M8 14L9 10"/></symbol><symbol id="art-bread" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#eb9d36" d="M2 14Q4 5 15 5C28 6 22 19 9 20Q1 21 2 14Z"/><path fill="none" d="M6 9L9 13M11 6L14 10M16 5L19 8"/></symbol><symbol id="art-pastry" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 19Q1 3 12 5Q23 3 22 19L16 14H8Z"/><path fill="#ea8e2c" d="M6 5Q12 2 18 5L15 15H9Z"/><path fill="none" d="M2 12L7 10M17 10L22 12"/></symbol><symbol id="art-milk" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#f7f5da" d="M9 3H15V8L18 11V21H6V11L9 8Z"/><path fill="#77bed1" d="M6 12H18V18H6Z"/><path fill="#ed513d" d="M8 2H16V5H8Z"/></symbol><symbol id="art-cream" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#fff0c8" cx="12" cy="11" rx="9" ry="5"/><path fill="#77bed1" d="M2 11H22Q20 21 12 21Q4 21 2 11"/></symbol><symbol id="art-cheese" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 12L15 4L22 10V19H2Z"/><path fill="#ffe77d" d="M2 12L15 4L22 10Z"/><ellipse fill="#da7d24" cx="8" cy="16" rx="1.5" ry="1.5"/><ellipse fill="#da7d24" cx="16" cy="14" rx="2" ry="2"/></symbol><symbol id="art-apple" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ed513d" d="M12 7C-2 0 2 26 12 21C22 26 26 0 12 7Z"/><path fill="none" d="M12 7L10 2"/><path fill="#72ae43" d="M12 6Q15 1 20 2Q19 7 12 6"/></symbol><symbol id="art-honey" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M6 4H18L17 8Q23 21 17 21H7Q1 21 7 8Z"/><path fill="#ffbf38" d="M6 10H18L19 18H5Z"/><path fill="#b9703b" d="M5 3H19V6H5Z"/></symbol><symbol id="art-jam" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M6 4H18L17 8Q23 21 17 21H7Q1 21 7 8Z"/><path fill="#c93659" d="M6 10H18L19 18H5Z"/><path fill="#ed513d" d="M5 3H19L21 8L16 7L13 9L10 7L4 8Z"/></symbol><symbol id="art-wool" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#fff0c8" cx="12" cy="12" rx="9" ry="9"/><path fill="none" d="M5 7Q16 10 17 19M3 11Q11 13 13 21M10 8L15 4M14 11L19 6M16 15L21 11"/></symbol><symbol id="art-cloth" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#6bafa8" d="M2 7L16 3 22 8 20 18 6 22 2 18Z"/><path fill="none" d="M2 7L7 12 22 8M7 12L6 22M4 15L7 17 20 13"/></symbol><symbol id="art-fish" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#77bed1" d="M2 12Q8 1 18 10L22 6V18L18 14Q8 23 2 12Z"/><path fill="none" d="M7 11H8M10 8Q14 12 10 16"/></symbol><symbol id="art-tools" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 6L10 2L22 7V18H2Z"/><path fill="none" d="M2 10H22M10 9V13H14V9M7 4L16 7"/></symbol><symbol id="art-map" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fce0a7" d="M2 5L9 2L16 5L22 2V19L16 22L9 19L2 22Z"/><path fill="#72ae43" d="M9 2L16 5V22L9 19Z"/><ellipse fill="#ed513d" cx="13" cy="10" rx="3" ry="3"/></symbol><symbol id="art-cup" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M6 3H18Q18 15 12 15Q6 15 6 3M12 15V19H17V22H7V19H12"/><path fill="none" d="M6 5H2Q2 12 8 12M18 5H22Q22 12 16 12"/></symbol><symbol id="art-book" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M2 4Q8 2 12 6Q16 2 22 4V20Q16 18 12 22Q8 18 2 20Z"/><path fill="none" d="M12 6V22M5 8L9 9M5 12L9 13M15 9L19 8M15 13L19 12"/></symbol><symbol id="art-village" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="7" cy="8" rx="4" ry="4"/><ellipse fill="#fff0c8" cx="17" cy="8" rx="4" ry="4"/><path fill="#72ae43" d="M1 21Q1 12 7 12Q13 12 13 21Z"/><path fill="#77bed1" d="M11 21Q11 12 17 12Q23 12 23 21Z"/></symbol><symbol id="art-growth" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M2 21V15H7V21M10 21V11H15V21M18 21V7H22V21"/><path fill="none" d="M2 11L9 5L12 7L19 2H14"/></symbol><symbol id="art-factory" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#dfa763" d="M2 21V10L9 6V10L16 6V10H17V2H21V21Z"/><path fill="none" d="M5 15H7M11 15H13M17 15H19"/></symbol><symbol id="art-lock" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="none" d="M7 10V6A5 5 0 0 1 17 6V10"/><path fill="#ffbf38" d="M4 10H20V21H4Z"/><path fill="none" d="M12 14V17"/></symbol><symbol id="art-hand" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffc987" d="M6 13V5Q8 2 10 5V11V3Q12 0 14 3V11V5Q17 2 17 6V12V8Q20 6 20 10V16Q18 23 12 22Q7 22 2 12Q2 9 6 13Z"/></symbol><symbol id="art-sun" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="12" cy="12" rx="6" ry="6"/><path fill="none" d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4"/></symbol><symbol id="art-wave" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#77bed1" d="M1 16Q6 17 10 8Q16 0 23 10Q12 8 22 17V21H1Z"/></symbol><symbol id="art-pine" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#b9703b" d="M10 15H14V23H10Z"/><path fill="#72ae43" d="M12 1L4 11H7L2 18H22L17 11H20Z"/></symbol><symbol id="art-flower" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fa927a" d="M8 8C5 0 19 0 16 8C25 4 25 18 16 15C21 24 11 24 11 18C6 25 0 17 6 14C0 13 1 4 8 8Z"/><ellipse fill="#ffbf38" cx="12" cy="12" rx="4" ry="4"/></symbol><symbol id="art-coins" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="#ffb628"/><circle cx="12" cy="12" r="7" stroke="#b65a14" fill="#e88a18"/><path d="M12 5.8l1.9 3.9 4.2.6-3 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3-3 4.2-.6Z" fill="#fff394" stroke="none"/><path d="M4.6 10A8 8 0 0 1 11 4" stroke="#fffacc" fill="none"/></symbol><symbol id="art-wood" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path fill="#985127" d="M2 14L14 3Q21 2 22 10L10 21Z"/><path d="M5 14L16 5M10 17l10-9" stroke="#e49548"/><ellipse cx="7" cy="17" rx="5" ry="5" fill="#ffcd7b"/><circle cx="7" cy="17" r="2" fill="#da8348" stroke="#a25127"/><path d="M9 10Q14 9 15 16" stroke="#fff0b0" fill="none"/></symbol><symbol id="art-stone" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M1 16l5-9 10-4 6 8 1 7-6 3H6Z" fill="#9198a3"/><path d="M2 16l7-1 6-10-9 3Z" fill="#e5e9ef" stroke="none"/><path d="M9 15l8 5 5-3-1-6-4-1Z" fill="#596577" stroke="none"/><path d="M6 9l5-2" stroke="white"/></symbol><symbol id="art-water" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1C9 7 4 10 4 15a8 8 0 0 0 16 0c0-5-5-8-8-14Z" fill="#4fc9f7" stroke="#155381"/><path d="M6 16q9 6 12-4Q20 21 12 21Q7 21 6 16" fill="#2882d6" stroke="none"/><path d="M8 14l3-5" stroke="white" stroke-width="2.4"/></symbol><symbol id="art-storage" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l10-5 10 5v11l-10 5-10-5Z" fill="#dc873a"/><path d="M2 7l10-5 10 5-10 5Z" fill="#ffda87"/><path d="M12 12v11l10-5V7Z" fill="#a95427"/><path d="M6 5l10 5v5l3-1V9L9 4Z" fill="#ffe5ae" stroke-width=".8"/><path d="M5 13l4 2" stroke="#ffe0a2"/></symbol><symbol id="art-fire" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8Q0 21 12 22Q23 21 21 11L17 14Q19 6 10 1Q12 8 8 12Z" fill="#f35d29"/><path d="M8 17l4-7 4 7q0 4-4 4t-4-4" stroke="none" fill="#ffd34a"/></symbol><symbol id="art-breakdown" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M19 3a6 6 0 0 0-8 7L2 18l4 4 9-9q8 1 7-8l-5 5-3-3Z" fill="#d0dbe1"/><path d="M5 19l7-7" stroke="#617687"/></symbol><symbol id="art-harvest" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11q2-9 8-2 2-9 7-4 6 2 3 8" fill="#93b739"/><circle cx="8" cy="10" r="4" fill="#f96838"/><circle cx="16" cy="11" r="4" fill="#ffbc24"/><path d="M2 12h20l-3 9H5Z" fill="#d58b39"/><path d="M5 15h14M7 18h10" stroke="#ffda80"/></symbol><symbol id="art-weed" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20Q1 19 2 6q11 1 10 14Q9 4 22 3q0 16-10 17Z" fill="#92c549"/><path d="M12 22v-5l6-9M11 17l-5-6" fill="none" stroke="#45652a"/></symbol><symbol id="art-idle" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9l7 1 3 12H5Z" fill="#ffda89"/><path d="M11 22v-4h3v4" fill="#835236"/><path d="M12 10L3 6l3-4ZM12 10l5-9 4 3ZM12 10l10 4-3 4ZM12 10l-6 9-4-4Z" fill="#fff4cc"/><circle cx="12" cy="10" r="2.2" fill="#c56c33"/></symbol><symbol id="art-crew" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22q0-9 8-9t8 9Z" fill="#32918c"/><circle cx="12" cy="11" r="6.5" fill="#ffc187"/><path d="M2 9l4-2 2-5h8l2 5 4 2Z" fill="#ffd264"/><path d="M7 6h10" stroke="#237366"/><path d="M9 12h.3m5 0h.3m-4.4 2q2 2 4 0" fill="none"/></symbol><symbol id="art-house" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v12H4Z" fill="#ffe39c"/><path d="M1 11L12 2l11 9-3 2-8-6-8 6Z" fill="#df5726"/><path d="M9 22v-8h6v8" fill="#ab6234"/></symbol><symbol id="art-orders" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="18" rx="2" fill="#d18747"/><path d="M7 6h10v13H7Z" fill="#fff3c0"/><rect x="9" y="2" width="6" height="5" rx="1" fill="#ffcf56"/><path d="M9 13l2 2 4-5" fill="none" stroke="#42814d" stroke-width="2"/></symbol></svg>
 <div class="app">
@@ -898,6 +906,9 @@ building('sheep','Овчарня','🐑','animals',32,3,2,3900,60,35,'Шерст
 building('loom','Ткацкая мастерская','🧵','production',35,2,2,4300,65,45,'Ткань из шерсти для продажи и крупных поставок.');
 building('cheese','Сыроварня','🧀','production',40,2,2,6200,80,60,'Сыр из молока и сливок: прибыльная цепочка с двумя ингредиентами.');
 building('greenhouse','Развитая теплица','🌿','crops',40,3,2,6400,70,75,'Выращивает ценные культуры крупными защищёнными партиями.');
+building('office','Строительная контора','🏗','infrastructure',20,2,2,5000,150,100,'Улучшает выбранные постройки до своего уровня. Вызывает помощников при пожарах и поломках. Одна на участок.');
+const officeSector=b=>landKey(Math.floor(b.x/CHUNK),Math.floor(b.y/CHUNK));
+const serviceKeys=['extinguish','repair','outside','interrupt'];
 building('automation','Диспетчерская','⚙️','infrastructure',45,2,2,8200,85,70,'Ускоряет передвижение и работу помощников. Не заменяет работников.');
 building('fishery','Рыбное хозяйство','🐟','animals',55,3,2,10500,90,65,'Размещается в природном пруду с доступом с берега. Требует корм.',{});
 building('sawmill','Лесопилка','🪵','production',60,3,2,14000,100,80,'Возобновляемая древесина. Саженцы включены в стоимость партии.');
@@ -1209,7 +1220,7 @@ function batchFor(s,b,recipeId){let r=recipesFor(s,b).find(x=>x.id===recipeId);i
 let sp=b.settings.specialization||'balanced',spGeneration=b.settings.specializationGeneration||0;if(sp==='volume')yieldBonus*=TUNING.volumeYield+Math.min(TUNING.volumeTechMax,spGeneration*TUNING.volumeTechBonus);
 let inputs={},outputs={};for(let[k,n]of Object.entries(r.inputs)){inputs[k]=safe(Math.max(1,Math.ceil(n*st.batch*(1-st.efficiency*(sp==='thrift'?TUNING.thriftEfficiency:1)))));}
 for(let[k,n]of Object.entries(r.outputs))outputs[k]=safe(Math.max(1,Math.floor(n*st.batch*yieldBonus)));let coins=safe((r.coins||0)*st.batch);let duration=Math.max(ECONOMY.minCycle,r.time/st.speed*(sp==='volume'?TUNING.volumeTime:1)*(sp==='speed'?TUNING.speedTime:1));let profit=itemValue(outputs)-itemValue(inputs)-coins;return {id:r.id,recipe:r.id,name:r.name,inputs,outputs,coins,duration,profit,profitPerMinute:profit/duration*60,available:r.available,reason:r.reason,xp:safe(Math.max(TUNING.batchXpMin,profit/TUNING.batchXpProfitDivisor+sum(outputs))),generation:r.generation||1};}
-function upgradePreview(s,b){if(!b||!BUILDINGS[b.type])return {available:false,reason:'Постройка не найдена'};let d=BUILDINGS[b.type],toLevel=b.level+1;let requiredTech=toLevel>=10?1+Math.floor((toLevel-10)/5):0;let requiredLevel=Math.max(d.unlock+(toLevel-1)*TUNING.upgradeLevelStep,requiredTech?100+25*(requiredTech-1):1);let cost={coins:safe(Math.max(TUNING.upgradeGoldMin,d.cost.coins*TUNING.upgradeGoldRate)*power(toLevel,TUNING.upgradeGoldExponent)),wood:safe(Math.max(TUNING.upgradeWoodMin,d.cost.wood*TUNING.upgradeWoodRate)*power(toLevel,TUNING.upgradeResourceExponent)),stone:safe(Math.max(TUNING.upgradeStoneMin,d.cost.stone*TUNING.upgradeStoneRate)*power(toLevel,TUNING.upgradeResourceExponent))};let seconds=Math.min(TUNING.upgradeSecondsMax,TUNING.upgradeSecondsBase+toLevel*TUNING.upgradeSecondsLevel);let now=statsFor(s,b),after=statsFor(s,b,toLevel);let reason=!built(s,b)?'Дождитесь окончания строительства':b.upgrade?'Модернизация уже оплачена':s.level<requiredLevel?'Нужен уровень игрока '+requiredLevel:s.tech<requiredTech?'Нужна технология поколения '+requiredTech:costReason(s,cost);return {cost,seconds,requiredLevel,requiredTech,now,after,available:!reason,reason,toLevel,newRecipes:after.newRecipes.filter(v=>!now.newRecipes.includes(v)),name:toLevel<3?'Механизированная постройка':toLevel<6?'Автоматизированная постройка':'Технологическое поколение '+(Math.floor((toLevel-1)/3)+1)};}
+function upgradePreview(s,b,quoteOnly=false){if(!b||!BUILDINGS[b.type])return {available:false,reason:'Постройка не найдена'};let d=BUILDINGS[b.type],toLevel=b.level+1;let requiredTech=toLevel>=10?1+Math.floor((toLevel-10)/5):0;let requiredLevel=Math.max(d.unlock+(toLevel-1)*TUNING.upgradeLevelStep,requiredTech?100+25*(requiredTech-1):1);let cost={coins:safe(Math.max(TUNING.upgradeGoldMin,d.cost.coins*TUNING.upgradeGoldRate)*power(toLevel,TUNING.upgradeGoldExponent)),wood:safe(Math.max(TUNING.upgradeWoodMin,d.cost.wood*TUNING.upgradeWoodRate)*power(toLevel,TUNING.upgradeResourceExponent)),stone:safe(Math.max(TUNING.upgradeStoneMin,d.cost.stone*TUNING.upgradeStoneRate)*power(toLevel,TUNING.upgradeResourceExponent))};let seconds=Math.min(TUNING.upgradeSecondsMax,TUNING.upgradeSecondsBase+toLevel*TUNING.upgradeSecondsLevel);if(quoteOnly)return {cost,seconds,requiredLevel,requiredTech};let now=statsFor(s,b),after=statsFor(s,b,toLevel);let reason=!built(s,b)?'Дождитесь окончания строительства':b.upgrade?'Модернизация уже оплачена':s.level<requiredLevel?'Нужен уровень игрока '+requiredLevel:s.tech<requiredTech?'Нужна технология поколения '+requiredTech:costReason(s,cost);return {cost,seconds,requiredLevel,requiredTech,now,after,available:!reason,reason,toLevel,newRecipes:after.newRecipes.filter(v=>!now.newRecipes.includes(v)),name:toLevel<3?'Механизированная постройка':toLevel<6?'Автоматизированная постройка':'Технологическое поколение '+(Math.floor((toLevel-1)/3)+1)};}
 function specializePreview(s,b,value){if(!b||!BUILDINGS[b.type].recipes.length)return {cost:0,available:false,reason:'Выберите производственное здание',now:{},after:{}};let generation=Math.max(1,s.tech||0),cost=value==='balanced'?0:safe(TUNING.specializeGold*power(b.level,TUNING.specializeExponent)*generation);let newBuilding={...b,settings:{...b.settings,specialization:value,specializationGeneration:generation}};let currentRecipe=b.settings.recipe||BUILDINGS[b.type].recipes[0];let nowTerms=batchFor(s,b,currentRecipe),afterTerms=batchFor(s,newBuilding,currentRecipe);let stats=terms=>({...statsFor(s,b),duration:terms?.duration||0,inputs:terms?.inputs||{},outputs:terms?.outputs||{},profitPerMinute:terms?.profitPerMinute||0,batch:sum(terms?.outputs||{})});let reason=!['balanced','volume','speed','thrift'].includes(value)?'Неизвестная специализация':s.level<TUNING.specializeUnlock?'Специализации открываются на уровне '+TUNING.specializeUnlock:b.settings.specialization===value&&(value==='balanced'||b.settings.specializationGeneration===generation)?'Эта специализация уже применяется':s.coins<cost?'Не хватает монет: '+fmt(cost):'';return {cost,available:!reason,reason,now:stats(nowTerms),after:stats(afterTerms),generation,value};}
 /* Размещение и проходы. Трава, дороги и ворота проходимы; для работающих
    объектов всегда остаётся выход к открытой границе принадлежащего участка. */
@@ -1283,6 +1294,10 @@ function checkPlace(s,p,row=null){
   if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||Math.abs(x)>SAFE/32||Math.abs(y)>SAFE/32||![0,1,2,3].includes(rotation))return {ok:false,reason:'Выберите клетку земли'};
   const candidate={id:p.moveId||'preview',type:p.type,x,y,rotation,...dimensions(p.type,rotation)};
   const chunks=occupiedChunks(candidate);
+  if(p.type==='office'){
+   if(chunks.length!==1)return {ok:false,reason:'Разместите контору целиком на одном участке'};
+   if(s.buildings.some(b=>b.type==='office'&&b.id!==p.moveId&&officeSector(b)===officeSector(candidate)))return {ok:false,reason:'На участке уже есть контора'};
+  }
   for(const {cx,cy} of chunks)if(!inWorld(cx,cy))return {ok:false,reason:'За границей карты строить нельзя'};
   for(const {cx,cy} of chunks)if(!s.lands[landKey(cx,cy)])return {ok:false,reason:'Сначала купите эту землю'};
   if(d.biome&&biomeAt(s,chunks[0].cx,chunks[0].cy)!==d.biome)return {ok:false,reason:'Нужен участок «'+BIOMES[d.biome].name+'»'};
@@ -1722,7 +1737,7 @@ function workerTick(s,dt){
  const route=(w,b,action,path=findPath(s,w,b,boost,!w.target&&action!=='home'&&!sum(w.cargo)?(action==='repair'||action==='extinguish'?10:w.priority||1):false))=>{if(path===PATH_PENDING)throw PATH_PENDING;if(!path)return false;w.target=b.id;w.action=action;w.path=path;w.atHome=false;delete w.workUntil;w.status=action==='home'?'Идёт домой':action==='marketReturn'?'Несёт груз на склад':action==='marketDeliver'?'Несёт товары на рынок':action==='marketPickup'?'Идёт за излишками':(WORK_LABELS[action]||'Работа')+' · идёт к объекту';const j=workOrderIndex(s).byId.get(w.orderId);if(j)j.status=w.name+': '+w.status;return true;};
  const sendCargo=w=>{const warehouse=nearestHarvestWarehouse(s,w,boost);if(!warehouse){w.status='Ждёт места на доступном складе · груз сохранён';const j=workOrderIndex(s).byId.get(w.orderId);if(j)j.status=w.name+': '+w.status;w.waitUntil=s.time+TUNING.workerIdleSeconds;return false;}return route(w,warehouse.b,'marketReturn',warehouse.path);};
  const finishOrder=w=>{const j=workOrderIndex(s).byId.get(w.orderId);if(j&&!sum(j.remaining))cancelWork(s,j,false);delete w.orderId;};
- const pendingOrders=new Set();
+ const pendingOrders=new Set(),preferred=serviceAssignments(s,clear);
  const schedule=w=>{
   if(sum(w.cargo)){
    if(!w.harvestCargo&&w.marketId){const m=buildingById(s,w.marketId);if(m?.type==='market'&&built(s,m)&&marketStats(m).capacity>sum(m.output)&&route(w,m,'marketDeliver'))return true;}
@@ -1731,8 +1746,8 @@ function workerTick(s,dt){
   const {room,storageReady,tasks,markets}=availability();
   const assigned=s.workOrders.length?new Set(s.workers.filter(v=>v!==w&&v.orderId).map(v=>v.orderId)):null;
   const index=workOrderIndex(s);
-  const jobs=index.byPriority??=[...s.workOrders].sort((a,b)=>Number(['repair','extinguish'].includes(b.action))-Number(['repair','extinguish'].includes(a.action))||a.created-b.created);
-  const assignOrders=emergency=>{for(const j of jobs){if(['repair','extinguish'].includes(j.action)!==emergency)continue;if(assigned.has(j.id)||pendingOrders.has(j.id))continue;if(['harvest','collect','well','forage','clear'].includes(j.action)&&!storageReady){j.status='Ждёт места на доступном складе';continue;}const b=buildingById(s,j.target);if(!b)continue;const site=j.site?{...j.site,id:b.id}:b;pendingOrders.add(j.id);if(route(w,site,j.action)){w.orderId=j.id;j.status=w.name+': '+w.status;return true;}pendingOrders.delete(j.id);j.status='Нет прохода к месту работы';}return false;};
+  const jobs=index.byPriority??=[...s.workOrders].sort((a,b)=>Number(b.action==='extinguish')-Number(a.action==='extinguish')||Number(['repair','extinguish'].includes(b.action))-Number(['repair','extinguish'].includes(a.action))||a.created-b.created);
+  const assignOrders=emergency=>{for(const j of jobs){if(['repair','extinguish'].includes(j.action)!==emergency)continue;if(j.office&&preferred.get(j.id)!==w)continue;if(assigned.has(j.id)||pendingOrders.has(j.id))continue;if(['harvest','collect','well','forage','clear'].includes(j.action)&&!storageReady){j.status='Ждёт места на доступном складе';continue;}const b=buildingById(s,j.target);if(!b)continue;const site=j.site?{...j.site,id:b.id}:b;pendingOrders.add(j.id);if(route(w,site,j.action)){w.orderId=j.id;j.status=w.name+': '+w.status;return true;}pendingOrders.delete(j.id);j.status='Нет прохода к месту работы';}return false;};
   if(assignOrders(true))return true;
   if(w.unpaid)return false;
   for(const id of batch){const b=buildingById(s,id);if(storageReady&&b&&!index.byTarget.has(id)&&!reserved.has(id+':harvest')&&canApproach(s,w,b)){
@@ -1815,7 +1830,8 @@ function workerTick(s,dt){
   if(w.path.length)continue;
   const action=w.action,j=workOrderIndex(s).byId.get(w.orderId),site=j?.site||b,workBoost=1+dispatchBonus(s,site);
   if(action==='home'){w.atHome=true;clear(w);w.waitUntil=s.time+TUNING.workerIdleSeconds;continue;}
-  const duration=(action==='repair'?12:action==='extinguish'?8:TUNING.workerWorkSeconds)/workBoost;
+  const office=['repair','extinguish'].includes(action)&&serviceOffice(s,b);
+  const duration=(action==='repair'?12:action==='extinguish'?8:TUNING.workerWorkSeconds)/workBoost/(office?officeSpeed(office):1);
   if(!Number.isFinite(w.workUntil)){w.workUntil=s.time+duration;workerVisuals.set(w,{action,start:s.time,until:w.workUntil,x:site.x+site.w/2,y:site.y+site.h/2});}
   if(!workerVisuals.has(w))workerVisuals.set(w,{action,start:Math.max(0,w.workUntil-duration),until:w.workUntil,x:site.x+site.w/2,y:site.y+site.h/2});
   if(w.workUntil>s.time){w.status=(WORK_LABELS[action]||'Доставка')+' · выполняет';if(j)j.status=w.name+': '+w.status;continue;}
@@ -1872,7 +1888,7 @@ function processProduction(s){
  for(const b of nav.active){if(!producing(b)){nav.active.delete(b);continue}if(b.incident){const delta=Math.max(0,s.time-b.incident.lastPauseAt);for(const q of b.queue){q.start+=delta;q.end+=delta;}b.incident.lastPauseAt=s.time;}if(b.upgrade&&b.upgrade.end<=s.time){b.level=b.upgrade.toLevel;b.upgrade=null;s.stats.upgrades++;if(roadLevel(b))invalidateRoadSpeeds(s);else if(b.type==='automation')rerouteWorkers(s,false);}if(b.incident||!b.queue.length||b.queue[0].end>s.time||!built(s,b))continue;let room=statsFor(s,b).storage-sum(b.output);while(b.queue.length&&b.queue[0].end<=s.time){let q=b.queue[0],total=sum(q.outputs);if(total>room)break;for(let[k,n]of Object.entries(q.outputs))b.output[k]=(b.output[k]||0)+n;room-=total;b.queue.shift();addXp(s,q.xp||0);s.stats.produced=safe(s.stats.produced+total);}}}
 function eventsTick(s){if(s.time<s.event.until)return;let index=(s.event.index||0)+1;const types=['calm','rain','trader','supply','pests'];s.event={type:types[index%types.length],until:s.time+TUNING.eventSeconds,index};if(s.event.type==='rain')for(let b of buildingsOfType(s,'plot'))if(b.plant&&!b.plant.watered)startGrowth(s,b.plant);}
 function step(s,seconds){migrateCare(s);if(!Number.isFinite(seconds)||seconds<=0)return s;let remaining=Math.min(seconds,86400*365); // one call is bounded; there is no offline time credit
-while(remaining>1e-8){let active=s.workers.length||s.buildings.some(b=>b.settings.auto||b.type==='plot');let dt=active?Math.min(1,remaining):Math.min(remaining,Math.max(.01,s.event.until-s.time));s.time=Math.min(SAFE,s.time+dt);remaining-=dt;for(const b of buildingsOfType(s,'plot')){if(b.plant&&!b.plant.watered){b.plant.start=s.time;b.plant.end=s.time+b.plant.duration;}weedTick(s,b,dt);}incidentTick(s);processProduction(s);marketTick(s);eventsTick(s);if(s.workers.length)workerTick(s,dt);}return s;}
+while(remaining>1e-8){let active=s.workers.length||s.buildings.some(b=>b.settings.auto||b.type==='plot');let dt=active?Math.min(1,remaining):Math.min(remaining,Math.max(.01,s.event.until-s.time));s.time=Math.min(SAFE,s.time+dt);remaining-=dt;for(const b of buildingsOfType(s,'plot')){if(b.plant&&!b.plant.watered){b.plant.start=s.time;b.plant.end=s.time+b.plant.duration;}weedTick(s,b,dt);}incidentTick(s);processProduction(s);officeTick(s);marketTick(s);eventsTick(s);if(s.workers.length)workerTick(s,dt);}return s;}
 function actNow(s,action,p={}){if(!s||!p||typeof p!=='object')return fail('Некорректное действие');let b=p.id?buildingById(s,p.id):null;switch(action){
 case'marketLimit':{if(b?.type!=='market'||!ITEMS[p.item]||ITEMS[p.item].price<=0)return fail('Выберите товар и рынок');b.settings.limits=b.settings.limits||{};if(p.keep===null){delete b.settings.limits[p.item];return okay('Автопродажа товара отключена');}const keep=Number(p.keep);if(p.keep===''||!Number.isSafeInteger(keep)||keep<0||keep>SAFE)return fail('Запас должен быть целым неотрицательным числом');b.settings.limits[p.item]=keep;if(!b.settings.autoInitialized){b.settings.auto=true;b.settings.autoInitialized=true;}return okay('Запас на складе: '+keep+'. Излишки доставят помощники.');}
 case'feedDog':{if(b?.type!=='kennel'||!built(s,b))return fail('Сначала постройте будку');if(!Number.isSafeInteger(p.now)||p.now<0)return fail('Не удалось определить время кормления');if((s.items.feed||0)<TUNING.dogFeedCost)return fail('Нужен корм: '+TUNING.dogFeedCost);s.items.feed-=TUNING.dogFeedCost;b.dogFedUntil=p.now+TUNING.dogFeedHours*3600000;return okay('Собака накормлена и охраняет участок');}
@@ -1902,7 +1918,10 @@ case'upgrade':{const road=roadLevel(b),fence=fenceLevel(b);if(road||fence){
   if(road)invalidateRoadSpeeds(s);
   return okay(road?'Дорожка улучшена: '+ROAD_LEVELS[up.toLevel-1].name:'Материал улучшен: '+FENCE_LEVELS[up.toLevel-1]);
 }let pre=upgradePreview(s,b);if(!pre.available)return fail(pre.reason);pay(s,pre.cost);for(let k of ['coins','wood','stone'])b.investment[k]=safe((b.investment[k]||0)+(pre.cost[k]||0));b.upgrade={duration:pre.seconds,end:s.time+pre.seconds,toLevel:pre.toLevel,cost:clone(pre.cost)};activateProduction(s,b);return okay('Модернизация оплачена. Текущие партии сохраняют свои условия.');}
-case'move':{if(!b)return fail('Постройка не найдена');let place=checkPlace(s,{type:b.type,x:p.x,y:p.y,rotation:p.rotation??b.rotation,moveId:b.id});if(!place.ok)return fail(place.reason);b.x=p.x;b.y=p.y;b.rotation=p.rotation??b.rotation;Object.assign(b,dimensions(b.type,b.rotation));if(b.id===s.mainHouseId)for(const w of s.workers)if(w.resident)w.atHome=false;rerouteWorkers(s,changesAccess(b.type),b.id);return okay('Объект перенесён. Уровень, содержимое и очереди сохранены.',{id:b.id});}
+case'move':{if(!b)return fail('Постройка не найдена');let place=checkPlace(s,{type:b.type,x:p.x,y:p.y,rotation:p.rotation??b.rotation,moveId:b.id});if(!place.ok)return fail(place.reason);if(officeSector(b)!==officeSector(p)){
+ if(b.type==='office'&&(b.plan?.length||officeRunning(s,b).length))return fail('Сначала завершите работы или отмените очередь');
+ for(const o of buildingsOfType(s,'office'))if(o.plan)o.plan=o.plan.filter(j=>j.id!==b.id);
+}b.x=p.x;b.y=p.y;b.rotation=p.rotation??b.rotation;Object.assign(b,dimensions(b.type,b.rotation));if(b.id===s.mainHouseId)for(const w of s.workers)if(w.resident)w.atHome=false;rerouteWorkers(s,changesAccess(b.type),b.id);return okay('Объект перенесён. Уровень, содержимое и очереди сохранены.',{id:b.id});}
 case'land':{let {cx,cy}=p;if(!Number.isSafeInteger(cx)||!Number.isSafeInteger(cy))return fail('Выберите соседний участок');if(!inWorld(cx,cy))return fail('Это край карты. Все '+WORLD_SECTORS+' участков ограничены координатами от −'+WORLD_RADIUS+' до +'+WORLD_RADIUS+'.');let key=landKey(cx,cy);if(s.lands[key])return fail('Эта земля уже ваша');if(![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>s.lands[landKey(cx+dx,cy+dy)]))return fail('Можно покупать только соседнюю землю');if(Object.values(s.lands).filter(l=>inWorld(l.cx,l.cy)).length>=landLimit(s))return fail('Улучшите дом фермера: лимит '+landLimit(s)+' участков');let info=landInfo(s,cx,cy);if(!canPay(s,info.cost))return fail(costReason(s,info.cost));pay(s,info.cost);s.lands[key]={cx,cy,cleared:[],forageAt:s.time};navigation.delete(s);addXp(s,TUNING.landXp+Math.floor(info.cost.coins/TUNING.landGoldXpDivisor));return okay('Куплен участок «'+info.name+'». За ним доступны новые земли.',{key});}
 case'forage':{let cx=Number.isInteger(p.cx)?p.cx:0,cy=Number.isInteger(p.cy)?p.cy:0,l=s.lands[landKey(cx,cy)];if(!l)return fail('Сначала купите этот участок');if(l.forageAt>s.time)return fail('Новые материалы появятся через '+Math.ceil(l.forageAt-s.time)+' с');if(freeSpace(s)<1)return fail('Склад заполнен');let given=addItems(s,{wood:TUNING.forageWood,stone:TUNING.forageStone,wheat:TUNING.forageWheat},true);if(!sum(given))return fail('Освободите склад');l.forageAt=s.time+TUNING.forageSeconds;addXp(s,TUNING.forageXp);return okay('Собраны дикорастущие растения и материалы',{items:given});}
 case'clear':{let l=s.lands[landKey(p.cx,p.cy)];if(!l)return fail('Это чужая земля');let n=landInfo(s,p.cx,p.cy).objects.find(o=>o.id===p.natureId);if(!n)return fail('Этот объект уже убран');if(n.type==='pond')return fail('Природный водоём сохраняется; стройте на берегу');let goods=n.type==='tree'?{wood:TUNING.clearWood}:n.type==='rock'?{stone:TUNING.clearStone}:{wheat:TUNING.clearWheat};let price=n.type==='flowers'?0:n.type==='tree'?TUNING.clearTreeGold:TUNING.clearRockGold;if(s.coins<price)return fail('Для расчистки нужно '+price+' монет. Бесплатные материалы можно собрать рядом.');if(sum(goods)>freeSpace(s))return fail('Освободите '+sum(goods)+' мест для материалов');s.coins-=price;addItems(s,goods);l.cleared.push(n.id);rerouteWorkers(s);addXp(s,TUNING.clearXp);return okay('Место расчищено; материалы отправлены на склад',{items:goods});}
@@ -1919,7 +1938,7 @@ case'specialize':{let pre=specializePreview(s,b,p.value);if(!pre.available)retur
 default:return fail('Неизвестное действие');}}
 /* Импорт: проверяем весь кандидат до замены текущего состояния. Это валидация,
    а не молчаливый «ремонт»: ни товары, ни очереди не выбрасываются. */
-function validate(s){try{
+function validate(s){try{const officePlots=new Set();
 const bad=msg=>{throw new Error(msg);};const obj=(o,label)=>{if(!o||typeof o!=='object'||Array.isArray(o)||Object.getPrototypeOf(o)!==Object.prototype&&Object.getPrototypeOf(o)!==null)bad(label+': нужен объект');};const num=(n,label,min=0,max=SAFE,integer=false)=>{if(typeof n!=='number'||!Number.isFinite(n)||n<min||n>max||(integer&&!Number.isSafeInteger(n)))bad(label+': неверное число');};const str=(t,label,max=200)=>{if(typeof t!=='string'||t.length>max)bad(label+': неверный текст');};const arr=(a,label,max)=>{if(!Array.isArray(a)||a.length>max)bad(label+': неверный список');};const bool=(v,label)=>{if(typeof v!=='boolean')bad(label+': нужен логический флаг');};
 obj(s,'Сохранение');if(s.farmName!==undefined&&!validFarmName(s.farmName))bad('Название фермы: от 1 до '+FARM_NAME_LIMIT+' символов');if(s.version!==VERSION)bad('Версия сохранения не поддерживается');
 let walked=0;function walk(x,depth){if(++walked>8000000||depth>32)bad('Сохранение слишком сложное');if(x&&typeof x==='object'){for(let k of Object.keys(x)){if(['__proto__','prototype','constructor'].includes(k))bad('Опасное поле в сохранении');walk(x[k],depth+1);}}else if(typeof x==='number'&&!Number.isFinite(x))bad('В сохранении есть нечисловое значение');else if(['function','symbol','bigint','undefined'].includes(typeof x))bad('Неподдерживаемое значение');}walk(s,0);
@@ -1930,6 +1949,20 @@ arr(s.buildings,'Постройки',200000);arr(s.workers,'Работники',
 let allIds=new Set(),bIds=new Set(),maxId=0;function uniqueId(v,prefix){str(v,'Идентификатор',50);if(!new RegExp('^'+prefix+'[1-9][0-9]*$').test(v)||allIds.has(v))bad('Повтор или неверный идентификатор');allIds.add(v);maxId=Math.max(maxId,Number(v.slice(1)));}
 let occupied=new Map();let natureCache=new Map();function natural(cx,cy){let key=landKey(cx,cy);if(!natureCache.has(key))natureCache.set(key,landInfo(s,cx,cy).objects);return natureCache.get(key);}
 for(let b of s.buildings){obj(b,'Постройка');uniqueId(b.id,'b');bIds.add(b.id);let d=BUILDINGS[b.type];if(!d)bad('Неизвестная постройка');num(b.x,'X постройки',WORLD_MIN*CHUNK,(WORLD_MAX+1)*CHUNK-1,true);num(b.y,'Y постройки',WORLD_MIN*CHUNK,(WORLD_MAX+1)*CHUNK-1,true);num(b.level,'Уровень постройки',1,SAFE,true);num(b.rotation,'Поворот',0,3,true);let dim=dimensions(b.type,b.rotation);if(b.w!==dim.w||b.h!==dim.h)bad('Неверные границы постройки');if(b.type==='fishery'&&!fisherySite(s,b))bad('Рыбное хозяйство требует свободный пруд с береговым доступом');for(let c of occupiedChunks(b)){if(!inWorld(c.cx,c.cy))bad('Постройка за краем мира');if(!s.lands[landKey(c.cx,c.cy)])bad('Постройка на чужой земле');for(let o of natural(c.cx,c.cy))if(overlap(b,o)&&!(b.type==='fishery'&&o.type==='pond'&&fisheryPond(s,b)?.id===o.id))bad('Постройка пересекает природный объект');}for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){let key=x+','+y;if(!occupyBuildingCell(occupied,key,b.type))bad('Постройки пересекаются');}if(b.weedStage!==undefined)num(b.weedStage,'Сорняки',0,2,true);if(b.weedAt!==undefined)num(b.weedAt,'Таймер сорняков');num(b.constructionUntil,'Строительство');if(b.harvestStored!==undefined){if(b.type!=='warehouse')bad('Учёт урожая вне склада');quantities(b.harvestStored,'Запасы урожая');}if(b.marketNextAt!==undefined)num(b.marketNextAt,'Таймер рынка');if(b.dogFedUntil!==undefined)num(b.dogFedUntil,'Кормление собаки');if(b.settings?.limits!==undefined)quantities(b.settings.limits,'Запасы рынка');cost(b.investment,'Вложения');quantities(b.output,'Внутренний склад');obj(b.settings,'Настройки постройки');bool(b.settings.auto,'Автоповтор');if(b.settings.autoInitialized!==undefined)bool(b.settings.autoInitialized,'Первый запуск');if(!CROPS[b.settings.crop])bad('Неизвестная выбранная культура');if(!VARIETIES[b.settings.variety])bad('Неизвестный сорт');num(b.settings.priority,'Приоритет',1,3,true);if(!['balanced','volume','speed','thrift'].includes(b.settings.specialization))bad('Неверная специализация');num(b.settings.specializationGeneration,'Поколение специализации',0,SAFE,true);str(b.settings.recipe,'Выбранный рецепт',100);if(b.settings.recipe&&(!RECIPES[b.settings.recipe]||RECIPES[b.settings.recipe].building!==b.type)&&!(b.type==='complex'&&generationId(b.settings.recipe)))bad('Рецепт не принадлежит зданию');
+if(b.type==='office'){
+ const sector=officeSector(b);
+ if(occupiedChunks(b).length!==1||officePlots.has(sector))bad('Нужна отдельная площадка для конторы');
+ officePlots.add(sector);
+ for(const k of serviceKeys)if(b.settings[k]!==undefined)bool(b.settings[k],'Обслуживание');
+ if(b.plan!==undefined){
+  arr(b.plan,'План улучшений',512);const seen=new Set();
+  for(const entry of b.plan){
+   obj(entry,'Улучшение');str(entry.id,'Здание',40);num(entry.to,'Целевой уровень',2,b.level,true);
+   if(seen.has(entry.id)||entry.id===b.id)bad('Неверная очередь конторы');
+   seen.add(entry.id);
+  }
+ }
+}
 if(b.upgrade!==null){obj(b.upgrade,'Модернизация');num(b.upgrade.end,'Время модернизации');if(b.upgrade.toLevel!==b.level+1)bad('Некорректный следующий уровень');cost(b.upgrade.cost,'Стоимость модернизации');}
 arr(b.queue,'Очередь',256);let previousEnd=0;for(let q of b.queue){obj(q,'Партия');uniqueId(q.id,'q');str(q.recipe,'Рецепт партии',100);if((!RECIPES[q.recipe]||RECIPES[q.recipe].building!==b.type)&&!(b.type==='complex'&&generationId(q.recipe)))bad('Неизвестный рецепт оплаченной партии');str(q.name,'Название партии',200);quantities(q.inputs,'Сырьё партии');quantities(q.outputs,'Результат партии');if(sum(q.outputs)<1)bad('Партия без результата');num(q.coins,'Монеты партии');num(q.duration,'Длительность партии',.01,SAFE);num(q.start,'Начало партии');num(q.end,'Конец партии');if(Math.abs(q.end-q.start-q.duration)>Math.max(.001,q.duration*1e-8)||q.start+1e-7<previousEnd)bad('Нарушены таймеры очереди');previousEnd=q.end;num(q.xp,'Опыт партии');}
 if(b.plant!==null){if(b.type!=='plot')bad('Посев вне грядки');let p=b.plant;obj(p,'Посев');if(!CROPS[p.crop])bad('Неизвестная культура');if(!VARIETIES[p.variety]||p.harvestItem!==p.crop+(p.variety==='select'?'_select':''))bad('Некорректное качество урожая');num(p.start,'Начало посева');num(p.end,'Созревание');num(p.duration,'Рост',.01,SAFE);if(p.end<p.start)bad('Повреждён таймер посева');bool(p.watered,'Полив');if(p.fertilized!==undefined)bool(p.fertilized,'Удобрение');num(p.yield,'Размер урожая',1,SAFE,true);num(p.remaining,'Остаток урожая',1,p.yield,true);num(p.paidCoins,'Семена');num(p.xp,'Опыт урожая');num(p.xpAwarded,'Выданный опыт',0,p.xp);}
@@ -2069,7 +2102,7 @@ function dispatchField(s){
     boost:(x,y)=>1+(values.get(landKey(Math.floor(x/CHUNK),Math.floor(y/CHUNK)))||0)};
 }
 const WORK_LABELS={plant:'Посадка',water:'Полив',fertilize:'Удобрение',weed:'Прополка',harvest:'Сбор урожая',collect:'Доставка продукции',well:'Набор воды',repair:'Ремонт',extinguish:'Тушение',forage:'Сбор дикоросов',clear:'Расчистка'};
-function incidentCost(b,action){if(action==='extinguish')return {water:5+Math.min(20,b.level)};return {coins:safe(Math.max(10,b.level*12)),wood:Math.min(30,b.level*2),stone:Math.min(20,b.level)};}
+function incidentCost(b,action,s){const o=s&&serviceOffice(s,b);if(o)return reduced(incidentCost(b,action),serviceDiscount(o));if(action==='extinguish')return {water:5+Math.min(20,b.level)};return {coins:safe(Math.max(10,b.level*12)),wood:Math.min(30,b.level*2),stone:Math.min(20,b.level)};}
 const workOrderIndexes=new WeakMap();
 function workOrderIndex(s){
   const list=s.workOrders;
@@ -2129,7 +2162,7 @@ function queueWork(s,action,p={}){
  if(action==='plant'){terms=cropPreview(s,b,p.crop);coins=terms.cost;}
  if(action==='water')items.water=TUNING.waterCost;
  if(action==='fertilize'){items.fertilizer=1;terms={reduction:TUNING.fertilizerReduction};}
- if(action==='repair'||action==='extinguish'){const cost=incidentCost(b,action);coins=cost.coins||0;items=Object.fromEntries(Object.entries(cost).filter(([k])=>k!=='coins'));}
+ if(action==='repair'||action==='extinguish'){const cost=incidentCost(b,action,s);coins=cost.coins||0;items=Object.fromEntries(Object.entries(cost).filter(([k])=>k!=='coins'));}
  if(action==='harvest')remaining={[b.plant.harvestItem||b.plant.crop]:b.plant.remaining};
  if(action==='collect')remaining=clone(b.output);
  if(s.coins<coins)return fail('Не хватает монет для поручения');
@@ -2158,7 +2191,7 @@ function finishWork(s,w,b,j){
  }else if(action==='fertilize'){const c=b.plant;if(!c||!c.watered||c.fertilized||c.end<=s.time)return false;const progress=Math.max(0,Math.min(.999999,(s.time-c.start)/(c.end-c.start))),left=(c.end-s.time)*(1-j.terms.reduction);c.fertilized=true;c.end=s.time+left;c.start=s.time-progress*left/(1-progress);
  }else if(action==='repair'||action==='extinguish'){
   if(!b.incident)return false;
-  if(action==='extinguish')b.incident.type='breakdown';else{b.incident=null;b.incidentProtectedUntil=s.time+CARE.incidentProtection;}
+  if(action==='extinguish'){b.incident.type='breakdown';delete b.incident.suspended;}else{const o=serviceOffice(s,b);b.incident=null;b.incidentProtectedUntil=s.time+CARE.incidentProtection*(o?1+Math.min(24,o.level-1)/24:1);}
  }else{
   // Restore escrow only for the atomic low-level action; the order no longer
   // counts that escrow toward storage while the action consumes it.
@@ -2172,22 +2205,146 @@ function finishWork(s,w,b,j){
 const incidentSites=new Set(['mill','bakery','jam','cheese','sawmill','loom','dairy','complex']);
 const fireSites=new Set(['mill','bakery','jam','cheese','sawmill']);
 function incidentCandidates(s){return navigationIndex(s).incidentSites??=s.buildings.filter(b=>incidentSites.has(b.type))}
+// A confirmed plan stores only fixed targets. No automatic expansion or resource holds.
+const officeLevel=b=>roadLevel(b)||b.level;
+const officeEligible=b=>b.type!=='office'&&(BUILDINGS[b.type].category!=='decoration'||roadLevel(b)||fenceLevel(b));
+const officeMembers=(s,o)=>s.buildings.filter(b=>officeSector(o)===officeSector(b)&&officeEligible(b));
+const officeRunning=(s,o)=>s.buildings.filter(b=>b.upgrade?.office===o.id);
+const officeSpeed=o=>1+Math.min(24,o.level-1)*.05;
+const officeDiscount=o=>Math.min(20,o.level-1);
+const serviceDiscount=o=>Math.min(25,o.level);
+const serviceOn=(o,k)=>o.settings[k]!==false;
+function reduced(cost,percent){
+ return Object.fromEntries(Object.entries(cost).map(([k,v])=>[k,v?Math.max(1,Math.round(v*(100-percent)/100)):0]));
+}
+function officeStep(s,o,b){
+ if(!built(s,b)||b.upgrade||b.incident||officeLevel(b)>=o.level)return null;
+ const q=roadLevel(b)?roadUpgrade(s,b):fenceLevel(b)?fenceUpgrade(s,b):upgradePreview(s,b,true);
+ if(!q.cost||q.requiredLevel>s.level||q.requiredTech>s.tech)return null;
+ return {cost:reduced(q.cost,officeDiscount(o)),seconds:q.seconds?Math.max(1,Math.ceil(q.seconds/officeSpeed(o))):0};
+}
+function officeQuote(s,o,kind,goal){
+ const result={jobs:[],cost:{coins:0,wood:0,stone:0},steps:0,seconds:0,skip:0};
+ if(!built(s,o)||o.type!=='office'||o.level<2)return result;
+ const target=goal==='max'?o.level:Number(goal);
+ if(goal!=='one'&&(!Number.isSafeInteger(target)||target<2||target>o.level))return result;
+ let longest=0,total=0;
+ for(const b of officeMembers(s,o)){
+  if(kind!=='all'&&b.type!==kind)continue;
+  const start=officeLevel(b),limit=goal==='one'?Math.min(start+1,o.level):target;
+  const sim={...b};let duration=0;
+  while(officeLevel(sim)<limit){
+   const q=officeStep(s,o,sim);if(!q)break;
+   for(const k in q.cost)result.cost[k]+=q.cost[k];
+   duration+=q.seconds;result.steps++;sim.level++;
+  }
+  if(officeLevel(sim)>start)result.jobs.push({id:b.id,to:officeLevel(sim)});
+  else result.skip++;
+  total+=duration;longest=Math.max(longest,duration);
+ }
+ result.seconds=Math.max(longest,Math.ceil(total/o.level));
+ return result;
+}
+function officeAction(s,action,p){
+ const o=buildingById(s,p.id);
+ if(o?.type!=='office'||!built(s,o))return fail('Контора ещё не готова');
+ if(action==='officeToggle'){
+  if(!serviceKeys.includes(p.key))return fail('Неизвестный параметр');
+  o.settings[p.key]=!serviceOn(o,p.key);return okay('Настройки сохранены');
+ }
+ if(action==='officeCancel'){delete o.plan;return okay('Ожидающие работы отменены');}
+ if(o.plan?.length||officeRunning(s,o).length)return fail('Сначала завершите текущую очередь');
+ const q=officeQuote(s,o,p.kind,p.goal);
+ if(!q.steps)return fail('Нет доступных улучшений');
+ if(p.quote!==JSON.stringify(q))return fail('Условия изменились. Проверьте стоимость ещё раз');
+ o.plan=q.jobs;runOffice(s,o);
+ return okay('План улучшений принят');
+}
+function runOffice(s,o){
+ if(!o.plan?.length)return;
+ const jobs=o.plan.map(j=>({j,b:buildingById(s,j.id)})).filter(({j,b})=>b&&officeEligible(b)&&officeSector(b)===officeSector(o)&&officeLevel(b)<j.to);
+ jobs.sort((a,b)=>officeLevel(a.b)-officeLevel(b.b));
+ let slots=o.level-officeRunning(s,o).length,instant=0,reason='';
+ for(const {b} of jobs){
+  if(slots<=0)break;
+  if(b.upgrade)continue;
+  const q=officeStep(s,o,b);
+  if(!q){reason=b.incident?'Нужен ремонт':'Проверьте уровень и технологии';continue}
+  const shortage=costReason(s,q.cost);if(shortage){reason=shortage;continue}
+  if(!q.seconds&&instant>=8)continue;
+  pay(s,q.cost);
+  for(const k of ['coins','wood','stone'])b.investment[k]=safe((b.investment[k]||0)+(q.cost[k]||0));
+  if(!q.seconds){
+   instant++;b.level++;s.stats.upgrades++;if(roadLevel(b))invalidateRoadSpeeds(s);
+  }else{
+   b.upgrade={office:o.id,duration:q.seconds,end:s.time+q.seconds,toLevel:b.level+1,cost:q.cost};
+   activateProduction(s,b);slots--;
+  }
+ }
+ o.plan=jobs.filter(({b,j})=>officeLevel(b)+(b.upgrade?1:0)<j.to).map(t=>t.j);
+ if(!o.plan.length)delete o.plan;
+ officeMessages.set(o,reason);
+}
+const officeMessages=new WeakMap(),officeTimes=new WeakMap();
+function serviceOffice(s,b){return buildingsOfType(s,'office').find(o=>built(s,o)&&officeSector(o)===officeSector(b))}
+function officeTick(s){
+ const offices=buildingsOfType(s,'office');if(!offices.length||s.time<(officeTimes.get(s)||0))return;
+ officeTimes.set(s,s.time+1);
+ for(const b of incidentCandidates(s)){
+  if(!b.incident||b.incident.suspended||workOrderIndex(s).byKey.has(b.id+':incident'))continue;
+  const o=serviceOffice(s,b),a=b.incident.type==='fire'?'extinguish':'repair';
+  if(!o||!serviceOn(o,a))continue;
+  const r=queueWork(s,a,{id:b.id});
+  if(r.ok)workOrderIndex(s).byId.get(r.orderId).office=o.id;
+ }
+ for(const o of offices)if(o.plan?.length&&built(s,o))runOffice(s,o);
+}
+// Allocate emergency jobs once per dispatch. Keep loaded couriers and their orders intact.
+function serviceAssignments(s,clear){
+ const winners=new Map(),claimed=new Set();
+ const jobs=s.workOrders.filter(j=>j.office&&!s.workers.some(w=>w.orderId===j.id)).sort((a,b)=>(b.action==='extinguish')-(a.action==='extinguish'));
+ for(const j of jobs){
+  const b=buildingById(s,j.target),o=buildingById(s,j.office);
+  if(!b||o?.type!=='office'||officeSector(o)!==officeSector(b)){delete j.office;continue}
+  let choice,score=Infinity;
+  for(const w of s.workers){
+   if(w.unpaid||sum(w.cargo)||claimed.has(w)||['extinguish','repair'].includes(w.action))continue;
+   if(!serviceOn(o,'outside')&&officeSector(w)!==officeSector(o))continue;
+   const busy=w.target&&w.action!=='home';
+   if(busy&&(j.action!=='extinguish'||!serviceOn(o,'interrupt')))continue;
+   const distance=Math.abs(w.x-b.x)+Math.abs(w.y-b.y)+(busy?1000:0);
+   if(distance<score&&canApproach(s,w,b)){choice=w;score=distance}
+  }
+  if(!choice){j.status='Ждёт доступного помощника';continue}
+  if(choice.target){
+   const old=workOrderIndex(s).byId.get(choice.orderId);
+   if(old)old.status='Ждёт свободного помощника';
+   clear(choice);delete choice.orderId;delete choice.marketId;workerVisuals.delete(choice);
+  }
+  choice.waitUntil=s.time;claimed.add(choice);winners.set(j.id,choice);
+ }
+ return winners;
+}
+
 function incidentTick(s){
  if(s.time<s.nextIncidentAt)return;
  s.nextIncidentAt=s.time+CARE.incidentInterval+Math.floor(hash(s.seed,77,s.incidentSerial||0)*600);
- if(s.level<CARE.incidentUnlock||incidentCandidates(s).some(b=>b.incident))return;
- const options=incidentCandidates(s).filter(b=>built(s,b)&&!b.upgrade&&(b.incidentProtectedUntil||0)<=s.time);
+ if(s.level<CARE.incidentUnlock)return;
+ const blocked=new Set(incidentCandidates(s).filter(b=>b.incident).map(officeSector));
+ const options=incidentCandidates(s).filter(b=>!blocked.has(officeSector(b))&&built(s,b)&&!b.upgrade&&(b.incidentProtectedUntil||0)<=s.time);
  if(!options.length)return;const serial=++s.incidentSerial,b=options[Math.floor(hash(s.seed,91,serial)*options.length)];
  b.incident={type:fireSites.has(b.type)&&hash(s.seed,92,serial)<.25?'fire':'breakdown',since:s.time,lastPauseAt:s.time};activateProduction(s,b);
 }
 function act(s,action,p={}){
  if(!s||!p||typeof p!=='object')return fail('Некорректное действие');migrateCare(s);
+ if(['officeStart','officeCancel','officeToggle'].includes(action))return officeAction(s,action,p);
  if(Object.hasOwn(WORK_LABELS,action)||action==='refill')return queueWork(s,action,p);
- if(action==='cancelWork'){const j=s.workOrders.find(j=>j.id===p.id);if(!j)return fail('Поручение уже завершено');if(!cancelWork(s,j,true))return fail('Потратьте часть монет перед возвратом резерва');return okay('Поручение отменено, резерв возвращён');}
+ if(action==='cancelWork'){const j=s.workOrders.find(j=>j.id===p.id);if(!j)return fail('Поручение уже завершено');if(!cancelWork(s,j,true))return fail('Потратьте часть монет перед возвратом резерва');if(j.office){const b=buildingById(s,j.target);if(b?.incident)b.incident.suspended=true}return okay('Поручение отменено, резерв возвращён');}
  return actNow(s,action,p);
 }
 
-const FC={rowPlanner,constructRow,demolishRow,validateLoaded,layoutRevision,roadLayout,orchardCells,orchardRoads,fisheryPond,fisherySite,passableAt,upgradeSurfaceSave,CARE_VERSION,CARE,WORK_LABELS,migrateCare,paidWorkers,mainHouse,landLimit,marketLimit,pendingWork,incidentCost,hireCost,biomeAt,shareBuildingCell,occupyBuildingCell,ROAD_LEVELS,roadLevel,roadUpgrade,FENCE_LEVELS,fenceLevel,fenceUpgrade,FARM_RULES,buildPreview,cottageLimit,weedStage,roadSpeed,findPath,workerMovement,warehouseFreeSpace,SOCIAL,neighborBonus,dispatchBonus,marketStats,marketJob,TUNING,VERSION,CHUNK,SAFE,DEFAULT_FARM_NAME,FARM_NAME_LIMIT,normalizeFarmName,validFarmName,WORLD_MIN,WORLD_MAX,WORLD_RADIUS,WORLD_SECTORS,inWorld,ECONOMY,BUILDINGS,CROPS,VARIETIES,ITEMS,RECIPES,BIOMES,TASKS,workerVisual,create,step,act,levelNeed,technologyLevel,technology,statsFor,upgradePreview,specializePreview,demolishPreview,cropPreview,recipesFor,batchFor,used,capacity,freeSpace,workerCapacity,landInfo,frontier,checkPlace,validate,fmt,landOf,buildingById,itemValue,overlap};root.FC=FC;if(typeof module!=='undefined'&&module.exports)module.exports=FC;
+function officeIncident(s,o){return incidentCandidates(s).some(b=>b.incident&&officeSector(b)===officeSector(o))}
+const FC={officeIncident,officeSector,officeLevel,officeMembers,officeRunning,officeSpeed,officeDiscount,serviceDiscount,serviceOn,officeQuote,officeMessages,serviceOffice,rowPlanner,constructRow,demolishRow,validateLoaded,layoutRevision,roadLayout,orchardCells,orchardRoads,fisheryPond,fisherySite,passableAt,upgradeSurfaceSave,CARE_VERSION,CARE,WORK_LABELS,migrateCare,paidWorkers,mainHouse,landLimit,marketLimit,pendingWork,incidentCost,hireCost,biomeAt,shareBuildingCell,occupyBuildingCell,ROAD_LEVELS,roadLevel,roadUpgrade,FENCE_LEVELS,fenceLevel,fenceUpgrade,FARM_RULES,buildPreview,cottageLimit,weedStage,roadSpeed,findPath,workerMovement,warehouseFreeSpace,SOCIAL,neighborBonus,dispatchBonus,marketStats,marketJob,TUNING,VERSION,CHUNK,SAFE,DEFAULT_FARM_NAME,FARM_NAME_LIMIT,normalizeFarmName,validFarmName,WORLD_MIN,WORLD_MAX,WORLD_RADIUS,WORLD_SECTORS,inWorld,ECONOMY,BUILDINGS,CROPS,VARIETIES,ITEMS,RECIPES,BIOMES,TASKS,workerVisual,create,step,act,levelNeed,technologyLevel,technology,statsFor,upgradePreview,specializePreview,demolishPreview,cropPreview,recipesFor,batchFor,used,capacity,freeSpace,workerCapacity,landInfo,frontier,checkPlace,validate,fmt,landOf,buildingById,itemValue,overlap};root.FC=FC;if(typeof module!=='undefined'&&module.exports)module.exports=FC;
 })(typeof globalThis!=='undefined'?globalThis:this);
 </script>
 <script>
@@ -2253,7 +2410,7 @@ function makeBalanceCore(FC){
 'use strict';
 const spec=makeBalanceCore(root.FC),copy=v=>JSON.parse(JSON.stringify(v));
 let current={revision:0,values:copy(spec.defaults),updatedAt:0},receivedBalance=false,token='',expires=0,draft=null,base=0;
-function consume(record){if(!record||record.revision<current.revision||receivedBalance&&record.revision===current.revision&&current.updatedAt===record.updatedAt)return;spec.apply(record.values);current=copy(record);receivedBalance=true;if(root.FarmNet){root.FarmNet.rules={...(root.FarmNet.rules||{})};for(const[k,v]of Object.entries(record.values))if(k.startsWith('raids.'))root.FarmNet.rules[k.slice(6)]=v;}root.dispatchEvent(new CustomEvent('farm-balance'));}
+function consume(record){if(!record||record.revision<current.revision||receivedBalance&&record.revision===current.revision&&current.updatedAt===record.updatedAt)return;record={...record,values:{...spec.defaults,...record.values}};spec.apply(record.values);current=copy(record);receivedBalance=true;if(root.FarmNet){root.FarmNet.rules={...(root.FarmNet.rules||{})};for(const[k,v]of Object.entries(record.values))if(k.startsWith('raids.'))root.FarmNet.rules[k.slice(6)]=v;}root.dispatchEvent(new CustomEvent('farm-balance'));}
 async function call(path,data){if(!root.FarmNet?.enabled||!root.FarmNet.balanceSupported)throw new Error('Для редактора баланса обновите сервер и откройте ферму через Telegram.');try{return await root.FarmNet.balanceRequest(path,data);}catch(e){if(e.code==='ADMIN_EXPIRED'||e.code==='ADMIN_REQUIRED'){token='';expires=0;}throw e;}}
 const balance={spec,consume,get stamp(){return receivedBalance?current.revision+'.'+current.updatedAt:'';},get current(){return copy(current);},get active(){return !!token&&Date.now()<expires;},get expiresAt(){return expires;},get draft(){return draft;},get baseRevision(){return base;},get changed(){return draft?Object.keys(draft).filter(k=>draft[k]!==current.values[k]).length:0;},
  async login(password){const d=await call('/api/admin/login',{password});token=d.token;expires=d.expiresAt;consume(d.balance);draft=copy(current.values);base=current.revision;},
@@ -3032,7 +3189,7 @@ function roadImage(art,scale,done){
     return record;
   }
   let buildingImageVersion=0;
-  function optionalBuildingImage(b,world,allowCachedFallback=true){
+  function optionalBuildingImage(b,world,allowCachedFallback=true){if(b.type==='office')return null;
     const cfg=G.FarmBuildingSprites||BUILDING_SPRITE_DEFAULTS;
     if(cfg.enabled===false||G.FC.fenceLevel(b)||b.type==='orchard')return null;
     if(cfg!==spriteConfig){spriteConfig=cfg;knownSpriteLevels=new Map();BUILDING_RESOLUTIONS.clear();}
@@ -3601,7 +3758,7 @@ return function(ctx,world,b,record,q,draw){
       if(z>=.5)this._paintTerrain(c,sceneKey,center);else this._grass=null;
       if(coastal)this._coast(c,corners);
       if(coastal||z<.5){this._roads(c,groundPaths,roadLayout);this._ownershipBoundary(c,s)}
-      const dispatcher=selected?.type==='automation'?selected:null;if(dispatcher){const cx=Math.floor(dispatcher.x/16),cy=Math.floor(dispatcher.y/16);tile(c,cx*16,cy*16,16,16,'#d9e8a421','#dce4a3',1);}
+      const dispatcher=['automation','office'].includes(selected?.type)?selected:null;if(dispatcher){const cx=Math.floor(dispatcher.x/16),cy=Math.floor(dispatcher.y/16);tile(c,cx*16,cy*16,16,16,'#d9e8a421','#dce4a3',1);}
       const selectedRoad=sceneKey.paths.get(this.selectedId);
       if(selectedRoad)tile(c,selectedRoad.x,selectedRoad.y,1,1,'#fae56d24','#fae681',2);
       const selectedGate=selected?.type==='gate'?selected:null;
@@ -5141,7 +5298,47 @@ return function(ctx,world,b,record,q,draw){
         m.box(x+1.05,y+H-.47,.56,.39,4.1,8.1,wood);
         for(const xx of [x+1.15,x+1.52]){m.box(xx-.025,y+H-.44,.05,.30,2.8,3.5,metal);for(const yy of [y+H-.405,y+H-.265])m.wheel(xx,yy,3.2,.075,2.1,'y');}
         for(let k=0;k<3;k++)m.box(x+1.13+k*.13,y+H-.40,.17,.16,8.1,11.1,['#caccc1','#9caaa0','#7f9085']);
-      }else if(['complex','automation'].includes(type)){
+            }else if(type==='office'){
+        const facade=L>=15?metal:L>=10?['#cb845b','#b25b3c','#914331']:wood;
+        const wall=1.53,edge=1.67,roof=['#759582','#496956','#395240'],gold=['#ffe39a','#edaa35','#b86a1d'];
+        m.box(x,y,W,1.39,0,3,metal);m.box(x,y,W,1.39,3,z,facade);
+        for(let i=7;i<z;i+=5)m.front(x,wall+.003,W,i,i+.45,L>=10?'#cca080':'#916335');
+        m.front(.31,wall+.02,.46,3,28,'#663b24');m.front(.36,wall+.03,.36,3,26,'#875939');
+        m.front(.39,wall+.04,.30,15,24,'#aed2c3');
+        m.box(.26,wall,.56,.24,0,3,wood);
+        m.front(.90,wall+.02,.73,12,28,'#543921');m.front(.95,wall+.03,.63,14,26,'#95c6c7');
+        m.front(1.24,wall+.04,.045,14,26,'#ffdea6');m.front(.95,wall+.04,.63,19,20,'#ffdea6');
+        m.box(.08,.08,1.84,1.53,z,z+3,roof);
+        for(let i=0;i<7;i++)m.box(.14+i*.27,.10,.018,1.48,z+3,z+3.5,roof);
+        for(let i=0;i<3;i++)m.box(1.06,edge,.74,.16,i*2.7,i*2.7+2.25,wood);
+        if(L>=5){
+          m.box(.20,1.53,1.6,.38,29,31,roof);
+          for(const u of [.23,1.71])m.box(u,1.84,.06,.06,0,29,wood);
+        }
+        const top=z+24;
+        m.box(.37,.48,.34,.34,z+3,z+6,metal);
+        for(const u of [.44,.61])member([u,.65,z+6],[u,.65,top],1,'#e5a436');
+        for(let i=0;i<4;i++)member([i%2?.61:.44,.65,z+6+i*4.5],[i%2?.44:.61,.65,z+10.5+i*4.5],.55,'#935323');
+        m.box(.19,.59,1.65,.12,top,top+3,gold);m.box(.19,.55,.24,.20,top-5,top,metal);
+        member([.52,.65,top+10],[.52,.65,top],.9,'#eba837');
+        for(const u of [.2,1.8])member([.52,.65,top+10],[u,.65,top+3],.38,'#544233');
+        // Cladding and framed side windows are attached to the wall in every rotation.
+        const panel=(a,b,lo,hi,tone,offset=.003)=>m.face([[1.86+offset,a,lo],[1.86+offset,b,lo],[1.86+offset,b,hi],[1.86+offset,a,hi]],tone,null,0);
+        for(let i=7;i<z;i+=5)panel(y,wall,i,i+.48,L>=10?'#894538':'#765033');
+        for(const v of [.33,.96]){
+          panel(v-.04,v+.46,11,28,'#553b25',.008);
+          panel(v,v+.42,12,27,'#91bfbe',.012);
+          panel(v+.19,v+.23,12,27,'#ffdea6',.018);
+          panel(v,v+.42,19,20,'#ffdea6',.018);
+          m.box(1.86,v-.05,.075,.52,10,11,wood);
+        }
+        for(const i of [.36,1.12]){
+          m.box(i,.117,.52,.025,11,27,wood);
+          m.box(i+.04,.105,.44,.022,12,26,['#83a8aa','#83a8aa','#83a8aa']);
+          m.box(i+.24,.095,.04,.018,12,26,wood);
+        }
+        for(const i of [.28,.75,1.22])m.box(.11,i,.03,.10,3,z,wood);
+}else if(['complex','automation'].includes(type)){
         m.box(x,y,W,H,0,3,['#bfc9bd','#8c9e93','#748a7d']);m.box(x,y,W,H,3,z,metal);
         const front=y+H;
         // Recessed entry: frame, dark rebate, door, handle and a supported threshold.
@@ -5506,6 +5703,11 @@ return function(ctx,world,b,record,q,draw){
     }
     _modelEffects(c,b,m){
       const type=b.type,d=G.FC.BUILDINGS[type],x=.14,y=.14,W=d.w-(type==='sawmill'?.62:.28),z=38+Math.min((b.level||1)-1,8)*.45;
+      if(type==='office'){
+        const point=pt(...m.world([1.73,.65,z+24])),length=11+(b.plan?.length?Math.sin(this._time*2)*4:0);
+        c.save();c.strokeStyle='#382c20';c.lineWidth=.85;c.beginPath();c.moveTo(point.x,point.y);c.lineTo(point.x,point.y+length);c.stroke();
+        c.fillStyle='#edaa35';c.fillRect(point.x-2,point.y+length,4,3);c.strokeRect(point.x-2,point.y+length,4,3);c.restore();
+      }
       if(type==='apiary')for(let k=0;k<5;k++){
         const t=this._time*1.4+k*1.7,q=m.world([.3+(.5+.5*Math.sin(t))*.95,.45+(.5+.5*Math.cos(t*.83))*.85,13+Math.sin(t*1.8)*4]),p=pt(...q);
         ellipse(c,p.x-.6,p.y-1.1,1.1,.55,'#eee7ca99');ellipse(c,p.x+.6,p.y-1.1,1.1,.55,'#eee7ca99');ellipse(c,p.x,p.y,1.1,.7,'#c39a45');
@@ -5724,10 +5926,11 @@ return function(ctx,world,b,record,q,draw){
       }
       if(this.cover){const p=pt(b.x+b.w/2,b.y+b.h/2);if(this._occluded(p.x-80,p.y-195,160,230))return}
       const d=G.FC.BUILDINGS[b.type]||{};if(d.category==='decoration')return;
-      const w=b.w||d.w||1,h=b.h||d.h||1,p=pt(b.x+w/2,b.y+h/2,b.type==='plot'?14:b.type==='kennel'?35:68),out=b.type==='plot'?0:Object.values(b.output||{}).reduce((a,n)=>a+(Number(n)||0),0),construction=(b.constructionUntil||0)>this._time,upgrade=b.upgrade&&b.upgrade.end>this._time;
+      const w=b.w||d.w||1,h=b.h||d.h||1,p=pt(b.x+w/2,b.y+h/2,b.type==='plot'?14:b.type==='kennel'?35:b.type==='office'?95:68),out=b.type==='plot'?0:Object.values(b.output||{}).reduce((a,n)=>a+(Number(n)||0),0),construction=(b.constructionUntil||0)>this._time,upgrade=b.upgrade&&b.upgrade.end>this._time;
       if(b.type==='kennel')p.x-=9;
       let text='',color='#2d8d60',bar=null;
-      if(b.incident){text=b.incident.type==='fire'?'🔥':'🔧';color=b.incident.type==='fire'?'#b14d2c':'#a27c37';}
+      if(b.type==='office'&&!construction&&(G.FC.officeMessages.get(b)&&b.plan?.length||G.FC.officeIncident(this.options.getState(),b))){text='!';color='#a94023'}
+      else if(b.incident){text=b.incident.type==='fire'?'🔥':'🔧';color=b.incident.type==='fire'?'#b14d2c':'#a27c37';}
       else if(construction||upgrade){text=upgrade?'↑':'⌁';color='#b48a31';const u=b.upgrade||{};bar=upgrade?clamp(1-(u.end-this._time)/Math.max(1,u.duration??Math.min(G.FC.TUNING.upgradeSecondsMax,G.FC.TUNING.upgradeSecondsBase+u.toLevel*G.FC.TUNING.upgradeSecondsLevel)),0,1):null;}
       else if(b.plant){if(!b.plant.watered){text='💧';color='#489db2';}else if(b.plant.end<=this._time){text='✓';color='#60991b';}else{bar=clamp((this._time-b.plant.start)/Math.max(1,b.plant.end-b.plant.start),0,1);color=b.plant.watered?'#489db2':'#7faa43';}}
       else if(b.type==='kennel'){text=(b.dogFedUntil||0)>Date.now()?'🛡':'!';color=(b.dogFedUntil||0)>Date.now()?'#289161':'#b48a31';}
@@ -5749,7 +5952,7 @@ return function(ctx,world,b,record,q,draw){
       const p=this.placement,type=p.type||(s.buildings||[]).find(b=>b.id===p.moveId)?.type,d=G.FC.BUILDINGS[type];if(!d)return;
       const x=Math.floor(this.hover.x),y=Math.floor(this.hover.y),rotation=p.rotation||0,odd=rotation%2,w=odd?d.h:d.w,h=odd?d.w:d.h,key=`${x},${y},${type},${rotation},${p.moveId},${G.FC.layoutRevision(s)}`;
       if(this._previewKey!==key){this._previewKey=key;try{this._previewResult=G.FC.checkPlace(s,{type,x,y,rotation,moveId:p.moveId});}catch(_){this._previewResult={ok:false,reason:'Выберите свободную землю'};}}
-      if(type==='automation'){const cx=Math.floor(x/16),cy=Math.floor(y/16);tile(c,cx*16,cy*16,16,16,'#d9e8a421','#dce4a3',1);}
+      if(['automation','office'].includes(type)){const cx=Math.floor(x/16),cy=Math.floor(y/16);tile(c,cx*16,cy*16,16,16,'#d9e8a421','#dce4a3',1);}
       const ok=this._previewResult?.ok,color=ok?'#e7fa8d':'#f18a4e';
       tile(c,x,y,w,h,ok?'#c3f86c70':'#fa986760',ok?'#f8fa98':'#ef7033',2.5);
       c.save();c.globalAlpha=.52;this._building(c,{id:'__ghost',type,x,y,w,h,rotation,level:(s.buildings||[]).find(b=>b.id===p.moveId)?.level||1,queue:[],output:{}},true);c.restore();
@@ -6072,7 +6275,7 @@ function openSession(state,takeover){
 network.bootstrap=async(local,allowCreate=true,takeover=false)=>{
  if(!network.configured)return local;
  sessionKey='farm-session-'+(tg().initDataUnsafe?.user?.id||'telegram')+'-'+location.pathname;
- const health=await request('/api/health');if(health.features?.farmExpansion!==FC.CARE_VERSION)throw new Error('Обновите Cloudflare Worker файлом farm-worker-surfaces.txt: нужны актуальные правила участков, садов и рыбных хозяйств.');network.resetSupported=health.features?.farmReset===1;takeoverSupported=health.features?.sessionTakeover===1;network.roadsSupported=health.features?.roads===1;network.gateRoadsSupported=health.features?.gateRoads===1;if(health.features?.raids===1&&health.features?.farmCare!==1)throw new Error('Обновите сервер файлом farm-worker-surfaces.txt из архива обновления.');network.balanceSupported=health.features?.balance===1;if(network.balanceSupported)await request('/api/balance');if(health.features?.raids!==1||health.features?.roads!==1||health.features?.gateRoads!==1||health.features?.balance!==1)throw new Error('Установите актуальный Worker из этого обновления.');
+ const health=await request('/api/health');if(health.features?.farmExpansion!==FC.CARE_VERSION)throw new Error('Обновите Cloudflare Worker файлом farm-worker-surfaces.txt: нужны актуальные правила участков, садов и рыбных хозяйств.');network.officeSupported=health.features?.office===1;network.resetSupported=health.features?.farmReset===1;takeoverSupported=health.features?.sessionTakeover===1;network.roadsSupported=health.features?.roads===1;network.gateRoadsSupported=health.features?.gateRoads===1;if(health.features?.raids===1&&health.features?.farmCare!==1)throw new Error('Обновите сервер файлом farm-worker-surfaces.txt из архива обновления.');network.balanceSupported=health.features?.balance===1;if(network.balanceSupported)await request('/api/balance');if(health.features?.raids!==1||health.features?.roads!==1||health.features?.gateRoads!==1||health.features?.balance!==1)throw new Error('Установите актуальный Worker из этого обновления.');
  enabled=true;ready=false;
  try{session=sessionStorage.getItem(sessionKey)||crypto.randomUUID();sessionStorage.setItem(sessionKey,session);recovery=JSON.parse(localStorage.getItem(sessionKey+'_recovery')||'null');}catch(_){session=session||crypto.randomUUID();}
  const data=await openSession(takeover?null:local||(allowCreate?FC.create():null),takeover);const valid=FC.validateLoaded(data.state);if(!valid.ok)throw new Error('Серверное сохранение не прошло проверку: '+valid.msg);
@@ -6244,7 +6447,7 @@ function quickCard(b){
  }
  if(b.constructionUntil>state.time)extra='Стройка · '+secs(b.constructionUntil-state.time);
  else if(b.incident&&!['repair','extinguish'].includes(j?.action)){
-  const fire=b.incident.type==='fire',a=fire?'extinguish':'repair',q=FC.incidentCost(b,a);
+  const fire=b.incident.type==='fire',a=fire?'extinguish':'repair',q=FC.incidentCost(b,a,state);
   out=btn((fire?''+mark('water')+' Потушить':''+mark('breakdown')+' Починить')+' · '+Object.entries(q).map(([k,n])=>n+(productArt(k))).join(' '),a,p)
  }else if(j){extra=h(j.status||FC.WORK_LABELS[j.action]);out=btn('Отменить','cancelWork',{id:j.id},'ghost')}
  else if(b.type==='plot'){
@@ -6633,6 +6836,7 @@ function stockList(part){
 }
 const modelThumbs={"gnome1": "gnome-1.webp", "fence3": "fence-3.webp", "bench1": "bench-1.webp", "gate2": "gate-2.webp", "path_stone1": "path-stone-1.webp", "bush1": "bush-1.webp", "cart1": "cart-1.webp", "lamp1": "lamp-1.webp", "hedge1": "hedge-1.webp", "sign1": "sign-1.webp", "path_brick1": "path-brick-1.webp", "table1": "table-1.webp", "flowerbed1": "flowerbed-1.webp", "gazebo1": "gazebo-1.webp", "gate1": "gate-1.webp", "path_wood1": "path-wood-1.webp", "fountain1": "fountain-1.webp", "gate3": "gate-3.webp", "fence2": "fence-2.webp", "fence1": "fence-1.webp", "flowerborder1": "flowerborder-1.webp", "scarecrow1": "scarecrow-1.webp"};
 function modelArt(type,level=1){
+ if(type==='office')return '<svg class="landMini" viewBox="0 0 96 54" aria-hidden="true"><g stroke="#64391f" stroke-linejoin="round"><path fill="#8a6939" d="M5 33 46 14 90 33 48 53Z"/><path fill="#dd9959" d="M16 20 48 33V49L16 35Z"/><path fill="#a1683f" d="M48 33 74 20V36L48 49Z"/><path fill="#476455" d="M12 19 42 6 78 19 48 34Z"/><path fill="#759385" d="M16 18 42 8 73 19 48 30Z"/><path fill="#38271e" d="M22 37V25L31 29V41Z"/><path fill="#b9e8ea" d="M35 31 44 35V41L35 37Z M54 34 66 28V34L54 40Z"/><path fill="#efb541" d="M52 22V2H86V6H57V22Z"/><path fill="none" d="M53 7 57 11 53 15 57 19M83 6V16q0 4-3 1M60 6 65 2 70 6 75 2 80 6"/></g></svg>';
  if(type==='plot'||type==='orchard')return miniLand(type);
  if(type==='path_dirt')return '<svg class="landMini" viewBox="0 0 96 54" aria-hidden="true"><path fill="#648035" stroke="#674624" d="M4 28L48 7L92 28V31L48 52L4 31Z"/><path fill="#92bb50" stroke="#6b8436" d="M4 28L48 6L92 28L48 50Z"/><path d="M15 22L37 11Q46 18 56 19T81 33L59 44Q53 37 42 36T15 22" fill="#b67b45" stroke="#81552c"/><path d="M18 21L36 13Q44 19 55 21T78 33L60 42Q54 35 42 34T18 21" fill="#d8a464"/><path d="M12 27l4 2m4 0l-2 2m7 4l5 2m38-18l3 2m-13-7l5 2M42 42l3 1" stroke="#567b36" stroke-width="2"/><path d="M25 21l5 2m8 6l4 1m5-5l4 1m8 5l4 1m-2 4l3 1m-29-17l2 1" stroke="#966132" stroke-width="2" stroke-linecap="round"/></svg>';
  const pic=modelThumbs[type+level]||modelThumbs[type+'1'];
@@ -6654,14 +6858,14 @@ function catalog(){
  const groups={
   fav:[['favorites','Избранное',[...fav]],['recent','Недавно построены',(preferences.recent||[]).filter(k=>!fav.has(k))]],
   production:[['plants','Растениеводство',byCategory('crops')],['animals','Животноводство',byCategory('animals')],['resources','Добыча ресурсов',resources],['processing','Переработка',byCategory('production').filter(k=>!resources.includes(k))]],
-  infrastructure:[['routes','Логистика',routes],['storage','Хранение и торговля',['warehouse','market']],['management','Управление',['cottage','automation','kennel']]],
+  infrastructure:[['routes','Логистика',routes],['storage','Хранение и торговля',['warehouse','market']],['management','Управление',['cottage','automation','office','kennel']]],
   decoration:[['decor','Декор',byCategory('decoration').filter(k=>!routes.includes(k))]]
  };
  function card(type){
   const d=defs[type],q=FC.buildPreview(state,type),locked=state.level<d.unlock,star=fav.has(type);
   const price=locked?mark('lock')+' Ур. '+d.unlock:Object.entries(q.cost).filter(([,n])=>n).map(([k,v])=>'<span>'+fmt(v)+(['coins','wood','stone','water'].includes(k)?mark(k):productArt(k))+'</span>').join('')||'Бесплатно';
   const count=q.count?'<span class="builtCount" aria-label="Построено '+q.count+'">×'+q.count+'</span>':'';
-  const name=h(d.name).replace('Автоматизированный','Автомати&shy;зированный').replace('Диспетчерская','Диспет&shy;черская').replace('Каменоломня','Камено&shy;ломня').replace('декоративная','декора&shy;тивная');
+  const name=h(d.name).replace('Строительная контора','Строи&shy;тельная контора').replace('Автоматизированный','Автомати&shy;зированный').replace('Диспетчерская','Диспет&shy;черская').replace('Каменоломня','Камено&shy;ломня').replace('декоративная','декора&shy;тивная');
   return '<div class="uxBuild'+(locked?' buildLocked':'')+'">'+btn(modelArt(type)+count+'<b>'+name+'</b><small>'+price+'</small>','buildingCard',{type},'ghost full')+'<button type="button" class="favStar" aria-label="Избранное · '+h(d.name)+'" aria-pressed="'+star+'" data-action="uxFav" data-p="'+h(JSON.stringify({type}))+'">'+(star?'★':'☆')+'</button></div>'
  }
  const tabs=Object.entries(buildTabs).map(([k,label])=>btn(k==='fav'?'<span aria-label="Избранное">★</span>':label,'category',{category:k},category===k?'uxOn':'ghost')).join('');
@@ -6868,6 +7072,7 @@ function scheduleSave(critical=false){
  else saveTimer=setTimeout(flush,Math.max(0,Math.min(450,1500-(now-pendingSince))));
 }
 function perform(action,p={},quiet=false){if(!state)return;
+ if(FarmNet.enabled&&!FarmNet.officeSupported&&action==='build'&&p.type==='office'){reportAction('Для конторы обновите Worker.',true);return {ok:false}}
   if(FarmNet.configured&&!FarmNet.gateRoadsSupported&&(action==='build'||action==='move')){
     const type=action==='move'?FC.buildingById(state,p.id)?.type:p.type;
     const shared=state.buildings.some(b=>b.x===p.x&&b.y===p.y&&FC.shareBuildingCell(type,b.type));
@@ -6909,6 +7114,7 @@ function onPick(hit){feedbackOrigin=null;clearActionFeedback();
   if(arranging){if(ux.erase){removeLine([hit]);return}selectedId=world.selectedId=hit.buildingId===selectedId?null:hit.buildingId||null;render(true);return}
 
   if(!hit.owned){resetMode();ux.fold.add('land'+hit.cx+','+hit.cy);selectedId=null;selectedNature=null;section='map';showPanel();render(true);return;}
+  if(hit.buildingId&&by(hit.buildingId)?.type==='office')return focusCard(by(hit.buildingId));
   if(hit.buildingId){if(hit.buildingId===selectedId&&section==='farm')return dismiss();resetMode();selectedId=world.selectedId=hit.buildingId;section='farm';ux.quick=true;hidePanel();render(true);return;}
   if(hit.nature){resetMode();selectedNature={...hit.nature,...selectedLand};selectedId=null;section='farm';world.selectedId=null;showPanel();render(true);return;}
   dismiss();
@@ -7280,9 +7486,60 @@ function careBuilding(b){
  let out='';
  if(b.type==='house')out+='<div class="card soft topgap">'+note('Хозяин и хозяйка — два постоянных бесплатных помощника. Дом нельзя снести или построить повторно. Если готовых складов нет, помощники используют домашнюю кладовую.')+note('Земля: '+Object.values(state.lands).filter(l=>FC.inWorld(l.cx,l.cy)).length+' / '+FC.landLimit(state)+' участков. Каждый уровень дома открывает ещё один участок.')+'</div>';
  if(b.type==='market'||b.type==='cottage'){const cap=b.type==='market'?FC.marketLimit(state):FC.cottageLimit(state);out+=note('Построено: '+state.buildings.filter(v=>v.type===b.type).length+' / '+cap.limit+'. Следующая копия: уровень игрока '+cap.next+'.');}
- if(b.incident){const action=b.incident.type==='fire'?'extinguish':'repair',quote=FC.incidentCost(b,action);out+='<div class="card danger topgap" data-ui-key="incident"><b>'+(action==='extinguish'?'Пожар · производство остановлено':'Поломка · нужен ремонт')+'</b>'+note('Здание и оплаченные партии сохраняются. Помощник устранит происшествие по вашему поручению.')+goods(Object.fromEntries(Object.entries(quote).filter(([k])=>k!=='coins')),true)+(quote.coins?'<div class="cost-line">'+cost({coins:quote.coins})+'</div>':'')+btn(action==='extinguish'?'Поручить тушение':'Поручить ремонт',action,{id:b.id},'secondary full topgap')+'</div>';}
+ if(b.incident){const action=b.incident.type==='fire'?'extinguish':'repair',quote=FC.incidentCost(b,action,state);out+='<div class="card danger topgap" data-ui-key="incident"><b>'+(action==='extinguish'?'Пожар · производство остановлено':'Поломка · нужен ремонт')+'</b>'+note('Здание и оплаченные партии сохраняются. Помощник устранит происшествие по вашему поручению.')+goods(Object.fromEntries(Object.entries(quote).filter(([k])=>k!=='coins')),true)+(quote.coins?'<div class="cost-line">'+cost({coins:quote.coins})+'</div>':'')+btn(action==='extinguish'?'Поручить тушение':'Поручить ремонт',action,{id:b.id},'secondary full topgap')+'</div>';}
  return out+workCards(FC.pendingWork(state,b).filter(j=>j.action!=='collect'||!FC.BUILDINGS[b.type].recipes?.length));
 }
+
+const officeDrafts=new WeakMap();
+function officeSummary(q){
+ return '<div class="card soft officeSummary"><div class="row spread"><b>Объекты · '+q.jobs.length+'</b><span>'+(q.seconds?'≈ '+secs(q.seconds):'Без таймера')+'</span></div><div>Улучшений · '+q.steps+'</div><div class="cost-line">'+cost(q.cost)+'</div>'+ (Object.entries(q.cost).some(([k,n])=>n>(k==='coins'?state.coins:state.items[k]||0))?note('Запаса на весь план не хватит. Оставшиеся работы дождутся ресурсов.'):'' )+(q.skip?note('Пропущено объектов · '+q.skip):'')+'</div>';
+}
+function officePanel(o){
+ if(o.constructionUntil>state.time)return note('Контора откроется после завершения строительства.');
+ const id=o.id,items=FC.officeMembers(state,o),running=FC.officeRunning(state,o),plan=o.plan||[],issues=items.filter(b=>b.incident);
+ const speed=Math.round((FC.officeSpeed(o)-1)*100),discount=FC.officeDiscount(o);
+ const block=html=>'<div class="officeBody">'+html+'</div>';
+ const queue=()=>'<div class="row spread"><b>В работе · '+running.length+' / '+(o.level===1?0:o.level)+'</b><span>В очереди · '+plan.length+'</span></div>'+
+ (plan.length&&FC.officeMessages.get(o)?note(FC.officeMessages.get(o),true):'')+
+ running.map(b=>'<div class="card soft" data-ui-key="run-'+b.id+'"><div class="row spread"><b>'+h(FC.BUILDINGS[b.type].name)+' · '+b.level+' → '+(b.level+1)+'</b>'+remaining(b.upgrade.end)+'</div>'+progress(b.upgrade.end,b.upgrade.end-b.upgrade.duration)+'</div>').join('')+
+ (plan.length?btn('Отменить очередь','officeStop',{id},'ghost full'):'');
+ if(ux.tab==='service'){
+  const toggles=[['extinguish','Тушить пожары'],['repair','Ремонтировать здания'],['outside','Звать с других участков'],['interrupt','Прерывать работу при пожаре']];
+  return block(issues.map(b=>{
+   const job=FC.pendingWork(state,b).find(j=>['repair','extinguish'].includes(j.action)),fire=b.incident.type==='fire',a=fire?'extinguish':'repair',price=FC.incidentCost(b,a,state);
+   const missing=Object.entries(price).some(([k,v])=>v>(k==='coins'?state.coins:state.items[k]||0));
+   return '<div class="card soft"><b>'+h(FC.BUILDINGS[b.type].name)+' · '+(fire?'Пожар':'Поломка')+'</b>'+
+    (job?note(job.status):note(!FC.serviceOn(o,a)||b.incident.suspended?'Ожидает ручного поручения':missing?'Не хватает ресурсов':'Подготовка заявки')+cost(price))+
+    btn('К зданию','focusBuilding',{id:b.id},'ghost full topgap')+'</div>';
+  }).join('')+(issues.length?'':note('На участке нет происшествий.'))+
+  toggles.map(([key,label])=>'<div class="toggle-line"><b>'+label+'</b><button class="toggle '+(FC.serviceOn(o,key)?'on':'')+'" data-action="officeToggle" data-p="'+h(JSON.stringify({id,key}))+'" aria-pressed="'+FC.serviceOn(o,key)+'" aria-label="'+label+'"></button></div>').join('')+
+  note('Сначала помощник доставит груз. После тушения нужен ремонт. Оплаченные заявки сохраняются при отключении сервиса.')+
+  note('Скорость работ +'+speed+'% · Экономия '+FC.serviceDiscount(o)+'% · Защита после ремонта '+secs(FC.CARE.incidentProtection*(1+Math.min(24,o.level-1)/24))));
+ }
+ if(ux.tab==='batch'){
+  if(o.level===1)return block(note('Улучшите контору до уровня 2, чтобы запускать массовые работы.')+btn('Улучшить контору','uxTab',{key:'tab',v:'upgrade'},'full'));
+  if(plan.length||running.length)return block(queue()+note('Новый план можно запустить после завершения текущего.'));
+  const groups=new Map();
+  for(const b of items){if(!groups.has(b.type))groups.set(b.type,[]);groups.get(b.type).push(FC.officeLevel(b))}
+  const draft=officeDrafts.get(o)||{kind:'all',goal:'one'};officeDrafts.set(o,draft);
+  if(!groups.has(draft.kind))draft.kind='all';
+  const select=(key,label,options)=>'<label>'+label+'<select data-office="'+key+'" data-id="'+id+'">'+options.map(([k,v])=>'<option value="'+k+'" '+(String(k)===draft[key]?'selected':'')+'>'+h(v)+'</option>').join('')+'</select></label>';
+  const names=[...groups].map(([k,levels])=>[k,FC.BUILDINGS[k].name+' × '+levels.length+' · ур. '+Math.min(...levels)+(Math.max(...levels)>Math.min(...levels)?'–'+Math.max(...levels):'')]);
+  const q=FC.officeQuote(state,o,draft.kind,draft.goal);
+  return block(select('kind','Постройки',[['all','Весь участок · '+items.length],...names])+
+   select('goal','Повысить',[['one','На один уровень'],['max','До уровня конторы · '+o.level],...Array.from({length:Math.min(500,Math.max(0,o.level-2))},(_,i)=>[i+2,'До уровня '+(i+2)])])+
+   (q.steps?officeSummary(q)+btn('Проверить и запустить','officeReview',{id,...draft},'full secondary'):note('Нет доступных улучшений. Проверьте уровни построек, технологии и состояние зданий.'))+
+   note('Учитываются только доступные сейчас уровни. Более развитые и занятые здания пропускаются.'));
+ }
+ return block('<div class="mini-grid">'+stat(o.level,'предел уровня')+stat(items.length,'объектов на участке')+stat('+'+speed+'%','скорость работ')+stat('−'+discount+'%','цена улучшений')+'</div>'+
+ (issues.length?btn('Происшествия · '+issues.length,'uxTab',{key:'tab',v:'service'},'danger full'):'')+queue()+
+ (o.level===1?note('Уже работает аварийная служба. Массовое улучшение откроется на втором уровне.'):!plan.length&&!running.length?btn('Выбрать постройки','uxTab',{key:'tab',v:'batch'},'full secondary'):'')+
+ note('Участок '+FC.officeSector(o)+' · Скидка действует при заказе через контору. Ручная прокачка доступна отдельно.'));
+}
+document.addEventListener('change',e=>{
+ const k=e.target.dataset.office;if(!['kind','goal'].includes(k))return;
+ const draft=officeDrafts.get(by(e.target.dataset.id));if(draft){draft[k]=e.target.value;render(true)}
+});
 
 function renderBuilding(b){
   if(FC.roadLevel(b))return renderRoad(b);
@@ -7290,14 +7547,15 @@ function renderBuilding(b){
   const d=FC.BUILDINGS[b.type],st=FC.statsFor(state,b),decor=d.category==='decoration';
   const generation=b.level<2?'Обычная постройка':b.level<4?'Механизированная постройка':b.level<7?'Автоматизированная постройка':'Технологическое поколение '+(Math.floor((b.level-1)/3)+1);
   const tabbed=b.type==='plot'||d.recipes.length>0;
- let out=decor?'':tabs('tab',tabbed?{main:b.type==='plot'?'Грядка':'Выпуск',auto:'Авто',upgrade:'Улучшить'}:{main:'Обзор',upgrade:'Улучшить'});
+ let out=decor?'':tabs('tab',b.type==='office'?{main:'Обзор',batch:'Прокачка',service:'Сервис',upgrade:'Улучшить'}:tabbed?{main:b.type==='plot'?'Грядка':'Выпуск',auto:'Авто',upgrade:'Улучшить'}:{main:'Обзор',upgrade:'Улучшить'});
 
   out+=careBuilding(b);if(ux.tab==='main'&&b.type==='plot'&&!b.plant)out+=note('Сорт · '+(FC.VARIETIES[b.settings.variety]?.name||'Обычный'));
   if(b.constructionUntil>state.time)out+='<div data-ui-key="construction" class="card gold"><b class="small">Строительство</b><div class="row spread topgap"><span class="tiny muted">Объект уже оплачен</span>'+remaining(b.constructionUntil)+'</div>'+progress(b.constructionUntil,b.constructionUntil-(b.constructionDuration??FC.BUILDINGS[b.type].constructionSeconds),'gold')+note('Постройка станет доступна после завершения работ.')+'</div>';
   if(b.upgrade)out+='<div data-ui-key="upgrade" class="card gold topgap"><b class="small">Модернизация до уровня '+b.upgrade.toLevel+'</b><div class="row spread topgap"><span class="tiny muted">Стоимость уже списана</span>'+remaining(b.upgrade.end)+'</div>'+progress(b.upgrade.end,b.upgrade.end-(b.upgrade.duration??Math.min(FC.TUNING.upgradeSecondsMax,FC.TUNING.upgradeSecondsBase+b.upgrade.toLevel*FC.TUNING.upgradeSecondsLevel)),'gold')+note('Оплаченные партии работают на прежних условиях. Содержимое и помощники сохраняются.')+'</div>';
   if(decor)out+=note(d.desc);
  if(ux.tab!=='upgrade'){
-  if(b.type==='plot')out+=renderPlot(b);
+  if(b.type==='office')out+=officePanel(b);
+  else if(b.type==='plot')out+=renderPlot(b);
   else if(b.type==='warehouse')out+='<div class="mini-grid topgap">'+stat(fmt(st.capacity),'вместимость этой постройки')+stat(fmt(FC.warehouseFreeSpace(state,b)),'свободно в этой постройке')+'</div>'+btn('Открыть склад и рынок','inventory',{},'full secondary topgap');
   else if(b.type==='house'||b.type==='cottage')out+='<div class="mini-grid topgap">'+stat(fmt(st.workerPlaces),'мест для наёмных работников')+stat(fmt(FC.paidWorkers(state).length),'наёмных работников')+'</div>'+btn('Назначить помощников','workers',{},'full secondary topgap');
   else if(b.type==='market')out+=renderMarket(b);
@@ -7495,6 +7753,10 @@ function showUpgrade(id){
   const p=FC.upgradePreview(state,b),a=p.now,z=p.after;
   const rows=[['Скорость',a.speed.toFixed(2)+'×',z.speed.toFixed(2)+'×'],['Размер партии',a.batch+'×',z.batch+'×'],['Очередь',fmt(a.queue),fmt(z.queue)],['Внутреннее хранилище',fmt(a.storage),fmt(z.storage)],['Экономия сырья',(a.efficiency*100).toFixed(1)+'%',(z.efficiency*100).toFixed(1)+'%']];
   if(a.capacity||z.capacity)rows.push(['Общий склад',fmt(a.capacity),fmt(z.capacity)]);
+  if(b.type==='office'){
+    const next={level:b.level+1};
+    rows.splice(0,rows.length,['Предел уровня',b.level,next.level],['Параллельные работы',b.level===1?0:b.level,next.level],['Скорость','+'+Math.round((FC.officeSpeed(b)-1)*100)+'%','+'+Math.round((FC.officeSpeed(next)-1)*100)+'%'],['Скидка',FC.officeDiscount(b)+'%',FC.officeDiscount(next)+'%'],['Экономия на ремонте',FC.serviceDiscount(b)+'%',FC.serviceDiscount(next)+'%']);
+  }
   if(a.workerPlaces||z.workerPlaces)rows.push(['Места для работников',fmt(a.workerPlaces),fmt(z.workerPlaces)]);
   let body='<div class="card soft"><b>'+h(FC.BUILDINGS[b.type].name)+'</b><div class="row spread"><b>Уровень '+b.level+' → '+p.toLevel+'</b><span class="badge">'+secs(p.seconds)+'</span></div><div class="cost-line">'+cost(p.cost)+'</div>'+note('Нужен уровень игрока '+p.requiredLevel+(p.requiredTech?', технология поколения '+p.requiredTech:'.'))+'</div>'+(!rows.some(row=>row[1]!==row[2])?'':'<table class="compare"><thead><tr><th>Параметр</th><th>Сейчас</th><th>После улучшения</th></tr></thead><tbody>'+rows.filter(row=>row[1]!==row[2]).map(row=>'<tr>'+row.map(c=>'<td>'+h(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>')+(p.newRecipes?.length?'<div class="card gold"><b class="small">Новые рецепты</b><p class="note">'+h(p.newRecipes.join(', '))+'</p></div>':'')+(p.reason?'<p class="note danger topgap">'+h(p.reason)+'</p>':'');
   openModal('Модернизация постройки',body,p.available?'Улучшить за '+fmt(p.cost.coins)+' монет':'',()=>perform('upgrade',{id}));
@@ -7503,7 +7765,7 @@ function showDemolish(id){
   const b=state.buildings.find(b=>b.id===id);if(!b)return;const p=FC.demolishPreview(state,b);
   const refundCoins=Math.floor((b.investment.coins||0)*FC.ECONOMY.demolitionRate),cancelCoins=b.queue.reduce((v,q)=>v+(q.coins||0),0)+(b.plant?.paidCoins||0);
   let body='<p class="small">Вы собираетесь убрать <b>'+h(FC.BUILDINGS[b.type].name)+'</b> уровня '+b.level+'.</p><div class="card gold topgap"><b class="small">Возврат за постройку и улучшения — '+Math.round(FC.ECONOMY.demolitionRate*100)+'%</b><div class="cost-line">'+cost({coins:refundCoins,wood:p.refund?.wood||0,stone:p.refund?.stone||0},false)+'</div>'+note('Возврат меньше фактически оплаченных вложений. Стартовые бесплатные здания не создают монеты при сносе.')+'</div>';
-  if(p.queueCount||Object.values(b.output).some(n=>n>0)||b.plant)body+='<div class="card white topgap"><b class="small">Содержимое и отменённые партии</b>'+goods(p.returns)+ (cancelCoins?'<div class="cost-line">Возврат оплаты семян и партий: '+cost({coins:cancelCoins},false)+'</div>':'')+note(p.consequences||'Содержимое возвращается на склад.')+'</div>';
+  if(b.type==='office'&&b.plan?.length)body+=note('Очередь конторы будет удалена. Оплаченные улучшения завершатся.',true);if(p.queueCount||Object.values(b.output).some(n=>n>0)||b.plant)body+='<div class="card white topgap"><b class="small">Содержимое и отменённые партии</b>'+goods(p.returns)+ (cancelCoins?'<div class="cost-line">Возврат оплаты семян и партий: '+cost({coins:cancelCoins},false)+'</div>':'')+note(p.consequences||'Содержимое возвращается на склад.')+'</div>';
   body+='<p class="note topgap">Перемещение позволяет сохранить постройку целиком. При сносе назначенные помощники сохраняются, а их зона работы становится общей.</p>'+(p.reason?'<div class="card danger topgap">'+note(p.reason,true)+'</div>':'');
   openModal('Убрать объект?',body,p.available?'Подтвердить снос':'',()=>{const r=perform('demolish',{id});if(r?.ok){selectedId=null;world.selectedId=null;render(true);}},'danger');
 }
@@ -7593,6 +7855,14 @@ async function handleAction(action,p,source=feedbackOrigin){
   if(action==='networkReconnect'){await FarmNet.reconnect(FarmNet.sessionConflict);return;}
   if(!state&&action!=='help'&&action!=='toggleTheme')return;
   if(FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy)&&!['export','help','closeModal'].includes(action)){reportAction('Дождитесь подключения к серверу.',true);return;}
+  if(action==='officeReview'||action==='officeStop'||action==='officeToggle'){
+    const o=by(p.id);if(o?.type!=='office'||visitState)return;
+    if(action==='officeToggle')return perform(action,p);
+    if(action==='officeStop')return openModal('Отменить очередь?',note('Уже оплаченные работы завершатся.'),'Отменить очередь',()=>perform('officeCancel',p),'danger');
+    const q=FC.officeQuote(state,o,p.kind,p.goal);
+    if(!q.steps)return reportAction('Нет доступных улучшений',true);
+    return openModal('Подтвердить улучшения',officeSummary(q)+note('Ресурсы списываются в начале каждой работы. Если их не хватит, очередь дождётся пополнения.'),'Запустить',()=>perform('officeStart',{...p,quote:JSON.stringify(q)}));
+  }
   if(action==='neighbors'){resetMode();section='neighbors';showPanel();render(true);await loadNeighbors();return;}
   if(action==='inviteNeighbor'){const data=await FarmNet.invite();openModal('Пригласить соседа','<div class="farm-name-editor"><input readonly aria-label="Ссылка приглашения" value="'+h(data.url)+'"></div>'+note('Отправьте эту ссылку знакомому. После открытия через Telegram вы появитесь друг у друга в соседях.')+btn('Поделиться в Telegram','shareNeighbor',{url:data.url},'secondary full topgap'));return;}
   if(action==='shareNeighbor'){Telegram.WebApp.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(p.url)+'&text='+encodeURIComponent('Заходи на мою ферму!'));return;}
