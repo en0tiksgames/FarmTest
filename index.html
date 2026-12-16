@@ -817,8 +817,6 @@ html body #panel .sheetPage .ingredients:empty{display:none}
 
 <style>.officeBody{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font-size:.86rem;padding:4px 0}
 .officeBody .card,.officeSummary{padding:9px}
-.officeBody .toggle-line{padding:6px 0;margin:0;gap:6px}
-.officeBody .toggle{flex-shrink:0}
 .officeBody label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .officeBody select{width:100%;min-width:0;font:inherit;min-height:40px;padding-block:6px}
 .sheetTabs:has([data-p*="batch"]) .btn{font-size:clamp(10px,2.95vw,14px);padding-inline:2px;min-width:0}
@@ -3524,6 +3522,137 @@ return function(ctx,world,b,record,q,draw){
  }finally{c.restore();c=null}
 };
 })();
+  // Isometric workshop. Draw the four orientations once per construction stage.
+  const officeArt=new Map();
+  let officeIcon;
+  function officeSprite(level,r){
+    const tier=level>=15?3:level>=10?2:level>=5?1:0,key=tier*4+r;
+    if(officeArt.has(key))return officeArt.get(key);
+    const image=document.createElement('canvas'),scale=5;
+    image.width=128*scale;image.height=148*scale;
+    const c=image.getContext('2d');c.scale(scale,scale);c.translate(64,84);c.lineJoin='round';
+    const ink='#352118',cream='#ffe4b9',f=15/29;
+    function P(x,y,z=0){
+      const [u,v]=[[x,y],[58-y,x],[58-x,58-y],[y,58-x]][r];
+      return [u-v,(u+v)*f-z];
+    }
+    const poly=(points,fill,edge=ink,w=.45)=>{
+      c.beginPath();for(const a of points)c.lineTo(...a);if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+      if(edge){c.lineWidth=w;c.strokeStyle=edge;c.stroke()}
+    };
+    const line=(a,b,color=ink,w=.36)=>poly([a,b],null,color,w);
+    const rect=(x,y,w,h,t,e=ink,l=.4)=>poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]],t,e,l);
+    let seed=315;
+    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    function grain(x,y,w,h,n,vert=false){
+      for(let i=0;i<n;i++){
+        const a=x+w*rand(),b=y+h*rand(),d=.5+rand()*5;
+        line([a,b],vert?[a,Math.min(y+h,b+d)]:[Math.min(x+w,a+d),b],rand()<.52?'#391e1240':'#fff4c537',.12+rand()*.16)
+      }
+    }
+    function plane(origin,s,t,paint){
+      c.save();c.transform(s[0]-origin[0],s[1]-origin[1],t[0]-origin[0],t[1]-origin[1],...origin);paint();c.restore()
+    }
+    function box(x,y,w,d,z,h,top,face,side){
+      const base=[[x,y],[x+w,y],[x+w,y+d],[x,y+d]];
+      for(let i=0;i<4;i++){
+        const a=base[i],b=base[(i+1)%4];
+        if(P(...a)[0]>P(...b)[0])poly([P(...a,z),P(...b,z),P(...b,z+h),P(...a,z+h)],i%2?side:face,ink,.38)
+      }
+      poly(base.map(a=>P(...a,z+h)),top,ink,.36)
+    }
+    function pane(x,y,w,h){
+      rect(x+.7,y+.7,w,h,'#4e2a1c66',null);
+      rect(x,y,w,h,'#825234');rect(x+1,y+1,w-2,h-2,'#345056');
+      rect(x+1.6,y+1.6,w-3.1,h-3.1,'#78969a',null);
+      for(const k of [.28,.58])line([x+w*k,y+2],[x+w*k-1.6,y+h*.43],'#c0d5cf',.45)
+      rect(x+w/2-.45,y+1,.9,h-2,'#dbac7a',ink,.25);rect(x+1,y+h*.54,w-2,.85,'#e1ba86',ink,.26);
+      rect(x-.5,y+h,w+1.2,1.15,'#976540');line([x,y+h+.2],[x+w,y+h+.2],cream,.28)
+    }
+    const wall=36,peak=50;
+    box(4,4,50,45,0,3,'#d9c6a9','#b79b7f','#94806d');
+    function facade(front,side,w){
+      const g=c.createLinearGradient(0,0,0,33);
+      g.addColorStop(0,['#b28966','#d0ab81','#af7553','#b7b9b8'][tier]);
+      g.addColorStop(1,['#ddb482','#ebc99c','#c68e69','#dbd9cc'][tier]);
+      rect(0,0,w,33,g);grain(0,0,w,33,420);
+      if(tier!==3)for(let y=2;y<33;y+=tier===2?3:5){
+        line([0,y],[w,y],'#6643338f',.28);line([0,y+.34],[w,y+.34],'#ffe5af88',.26);
+        if(tier===2)for(let a=y%2?4:8;a<w;a+=8)line([a,y],[a,Math.min(y+3,33)],'#65372088',.25)
+      }
+      if(!side)poly([[0,0],[w/2,-14],[w,0]],tier===3?'#cccac2':'#c49568');
+      if(!side)for(let j=2;j<13;j+=2)line([j*1.78,-j],[w-j*1.78,-j],'#59301866',.3);
+      if(side)rect(0,0,w,33,'#49271536',null);
+      rect(0,0,w,2,'#63351a56',null);rect(0,31.8,w,1.2,'#7e5439');
+      for(const x of [0,w-1.4])rect(x,0,1.4,33,'#966541');
+      if(front){
+        rect(16,10,16,23,'#573822');rect(17.2,11,13.6,22,'#94613f');
+        for(let x=18;x<31;x+=2.6){line([x,11],[x,33],'#53301f',.35);line([x+.4,11],[x+.4,33],'#cd9260',.32)}
+        grain(17,11,14,22,100,true);rect(28,21,1,3,'#d3b174');
+        pane(3,14,10.5,12);pane(35,14,11,12);
+        rect(1,1,48,10.8,'#502f1e');rect(0,-.6,48.5,10.9,'#94623f');rect(.8,.1,46.8,9.3,'#ad7951');
+        grain(1,.2,46,9,130);line([.4,-.25],[48,-.25],cream,.45);
+        for(const x of [2.4,46])rect(x,4.2,.7,.7,'#ebc593');
+        c.textAlign='center';c.font='bold 6.4px Georgia,serif';c.fillStyle='#ffedcd';c.fillText('СТРОЙКА',24.3,7.1,39);
+      }else{
+        pane(5,12,12,13);pane(w-17,12,12,13);
+        rect(w/2-3,4,6,3,'#624331');
+        for(let y=4.5;y<7;y+=.8)line([w/2-2.7,y],[w/2+2.7,y],'#2d2119',.32)
+      }
+    }
+    for(const [x,y,dx,dy,w] of [[4,49,1,0,50],[54,49,0,-1,45],[54,4,-1,0,50],[4,4,0,1,45]]){
+      const a=P(x,y,wall),b=P(x+dx,y+dy,wall);
+      if(b[0]>a[0])plane(a,b,P(x,y,wall-1),()=>facade(y===49&&dx===1,!!dy,w))
+    }
+    const roof=['#80694d','#5f7563','#964f39','#52667a'][tier];
+    for(const sign of (r<2?[-1,1]:[1,-1])){
+      const x=29+27*sign;
+      const a=P(29,2,peak),b=P(x,2,35),d=P(x,51,35),e=P(29,51,peak);
+      poly([a,b,d,e],roof);
+      plane(a,P(29+sign,2,peak-15/27),P(29,3,peak),()=>{
+        if(sign<0)rect(0,0,27,49,'#ffdea21a',null);
+        grain(0,0,27,49,460);
+        for(let j=4;j<27;j+=4){
+          line([j,0],[j,49],'#231e2055',.32);line([j+.35,0],[j+.35,49],'#fff4ca44',.28);
+          for(let k=j%8?5:10;k<49;k+=10)line([j-4,k],[j,k],'#e8e2c337',.3)
+        }
+      });
+      if(P(x,2)[1]>P(29,2)[1])poly([b,d,P(x,51,33.6),P(x,2,33.6)],'#684630');
+      const ey=(r===0||r===3)?51:2;
+      poly([P(29,ey,peak),P(x,ey,35),P(x,ey,33.6),P(29,ey,peak-1.4)],'#a4794c');
+    }
+    line(P(29,2,peak),P(29,51,peak),ink,1.4);line(P(29,2,peak+.35),P(29,51,peak+.35),'#ead0a4',.7);
+    if(r===0||r===3){
+      box(19,49,18,4,0,3,'#e7d2ab','#ab8762','#96754e');box(18,53,20,3,0,1.6,'#dec59f','#ac896e','#96754e');
+      for(let i=0;i<4;i++)box(39,50,14,5,i*1.9,1.85,'#e6b981','#be8954','#986238');
+      for(const x of [42,50])line(P(x,55,0),P(x,55,7.6),'#4d3e2e',.9);
+      if(tier>0){
+        for(const x of [6,14])box(x,51,1.2,4,0,7,'#ab794d','#945a36','#764328');
+        box(4,50,13,6,7,1.6,'#cc9e66','#a76b43','#634127');
+        poly([P(6,51,8.7),P(12,51,8.7),P(12,55,8.7),P(6,55,8.7)],'#a4c6cf');
+        for(let i=0;i<3;i++)line(P(7,52+i,8.8),P(10,52+i,8.8),'#f8f6dd',.35);
+      }
+    }
+    // Braced hoist with a counterweight, cable and independent moving hook.
+    const gold='#ce8b31',light='#ffd275',A=P(29,19,51);
+    box(26,16,6,6,48,4,'#b3a896','#826e5e','#6e6051');
+    const beam=(a,b,w)=>{line(a,b,ink,w+.75);line(a,b,gold,w);line([a[0],a[1]-.25],[b[0],b[1]-.25],light,.32)};
+    for(const k of [-2,2])beam([A[0]+k,A[1]],[A[0]+k,A[1]-14],1.2);
+    for(let i=0;i<3;i++)beam([A[0]-2,A[1]-i*4.5],[A[0]+2,A[1]-i*4.5-4.5],.62);
+    const head=[A[0],A[1]-15],tip=[head[0]-33,head[1]-5],tail=[head[0]+10,head[1]+1.5],pin=[A[0],A[1]-23];
+    line(pin,tip,ink,.46);line(pin,tail,ink,.46);beam(head,pin,1.15);
+    beam(tip,tail,2.4);rect(tail[0]-5,tail[1],5,4,'#645649');
+    for(let i=0;i<5;i++)line([tip[0]+2+i*2,tip[1]-.55+i*.3],[tip[0]+1+i*2,tip[1]+.9+i*.3],'#644129',.8);
+    const record={image,tip};officeArt.set(key,record);return record;
+  }
+  function drawOffice(c,b,time){
+    const a=pt(b.x,b.y),{image,tip}=officeSprite(b.level||1,b.rotation||0);
+    c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.translate(a.x,a.y);c.drawImage(image,-64,-84,128,148);
+    const [x,y]=tip,end=y+12+(b.plan?.length?Math.sin(time*2)*3:0);
+    c.strokeStyle='#35251a';c.lineWidth=.6;c.beginPath();c.moveTo(x,y);c.lineTo(x,end);c.arc(x+1,end,1,Math.PI,0,true);c.stroke();
+    c.fillStyle='#db993f';c.fillRect(x-1.3,end-3,2.6,2);c.strokeRect(x-1.3,end-3,2.6,2);c.restore();
+  }
+
   class FarmWorld {
     constructor(canvas, options) {
       this.canvas=canvas; this.ctx=canvas.getContext('2d'); this.options=options; this.selectedId=null;
@@ -4632,6 +4761,7 @@ return function(ctx,world,b,record,q,draw){
       if(b.type==='gate'){for(const part of this._gateParts(b))this._gatePart(c,b,part.data.part);return;}
       if(b.type==='fence'){this._fence(c,b,ghost);return;}
       if(b.type==='plot'){this._plot(c,b);return;}
+      if(b.type==='office'){drawOffice(c,b,this._time);return;}
       if(b.type==='market'){this._marketModel(c,b);return;}
       if(b.type==='kennel'){this._kennelModel(c,b);return;}
       if(['flowerbed','flowerborder','bush','hedge','pond_decor','fountain','scarecrow','gnome'].includes(b.type)){this._refinedDecor(c,b,d);return;}
@@ -5298,47 +5428,7 @@ return function(ctx,world,b,record,q,draw){
         m.box(x+1.05,y+H-.47,.56,.39,4.1,8.1,wood);
         for(const xx of [x+1.15,x+1.52]){m.box(xx-.025,y+H-.44,.05,.30,2.8,3.5,metal);for(const yy of [y+H-.405,y+H-.265])m.wheel(xx,yy,3.2,.075,2.1,'y');}
         for(let k=0;k<3;k++)m.box(x+1.13+k*.13,y+H-.40,.17,.16,8.1,11.1,['#caccc1','#9caaa0','#7f9085']);
-            }else if(type==='office'){
-        const facade=L>=15?metal:L>=10?['#cb845b','#b25b3c','#914331']:wood;
-        const wall=1.53,edge=1.67,roof=['#759582','#496956','#395240'],gold=['#ffe39a','#edaa35','#b86a1d'];
-        m.box(x,y,W,1.39,0,3,metal);m.box(x,y,W,1.39,3,z,facade);
-        for(let i=7;i<z;i+=5)m.front(x,wall+.003,W,i,i+.45,L>=10?'#cca080':'#916335');
-        m.front(.31,wall+.02,.46,3,28,'#663b24');m.front(.36,wall+.03,.36,3,26,'#875939');
-        m.front(.39,wall+.04,.30,15,24,'#aed2c3');
-        m.box(.26,wall,.56,.24,0,3,wood);
-        m.front(.90,wall+.02,.73,12,28,'#543921');m.front(.95,wall+.03,.63,14,26,'#95c6c7');
-        m.front(1.24,wall+.04,.045,14,26,'#ffdea6');m.front(.95,wall+.04,.63,19,20,'#ffdea6');
-        m.box(.08,.08,1.84,1.53,z,z+3,roof);
-        for(let i=0;i<7;i++)m.box(.14+i*.27,.10,.018,1.48,z+3,z+3.5,roof);
-        for(let i=0;i<3;i++)m.box(1.06,edge,.74,.16,i*2.7,i*2.7+2.25,wood);
-        if(L>=5){
-          m.box(.20,1.53,1.6,.38,29,31,roof);
-          for(const u of [.23,1.71])m.box(u,1.84,.06,.06,0,29,wood);
-        }
-        const top=z+24;
-        m.box(.37,.48,.34,.34,z+3,z+6,metal);
-        for(const u of [.44,.61])member([u,.65,z+6],[u,.65,top],1,'#e5a436');
-        for(let i=0;i<4;i++)member([i%2?.61:.44,.65,z+6+i*4.5],[i%2?.44:.61,.65,z+10.5+i*4.5],.55,'#935323');
-        m.box(.19,.59,1.65,.12,top,top+3,gold);m.box(.19,.55,.24,.20,top-5,top,metal);
-        member([.52,.65,top+10],[.52,.65,top],.9,'#eba837');
-        for(const u of [.2,1.8])member([.52,.65,top+10],[u,.65,top+3],.38,'#544233');
-        // Cladding and framed side windows are attached to the wall in every rotation.
-        const panel=(a,b,lo,hi,tone,offset=.003)=>m.face([[1.86+offset,a,lo],[1.86+offset,b,lo],[1.86+offset,b,hi],[1.86+offset,a,hi]],tone,null,0);
-        for(let i=7;i<z;i+=5)panel(y,wall,i,i+.48,L>=10?'#894538':'#765033');
-        for(const v of [.33,.96]){
-          panel(v-.04,v+.46,11,28,'#553b25',.008);
-          panel(v,v+.42,12,27,'#91bfbe',.012);
-          panel(v+.19,v+.23,12,27,'#ffdea6',.018);
-          panel(v,v+.42,19,20,'#ffdea6',.018);
-          m.box(1.86,v-.05,.075,.52,10,11,wood);
-        }
-        for(const i of [.36,1.12]){
-          m.box(i,.117,.52,.025,11,27,wood);
-          m.box(i+.04,.105,.44,.022,12,26,['#83a8aa','#83a8aa','#83a8aa']);
-          m.box(i+.24,.095,.04,.018,12,26,wood);
-        }
-        for(const i of [.28,.75,1.22])m.box(.11,i,.03,.10,3,z,wood);
-}else if(['complex','automation'].includes(type)){
+      }else if(['complex','automation'].includes(type)){
         m.box(x,y,W,H,0,3,['#bfc9bd','#8c9e93','#748a7d']);m.box(x,y,W,H,3,z,metal);
         const front=y+H;
         // Recessed entry: frame, dark rebate, door, handle and a supported threshold.
@@ -5703,11 +5793,6 @@ return function(ctx,world,b,record,q,draw){
     }
     _modelEffects(c,b,m){
       const type=b.type,d=G.FC.BUILDINGS[type],x=.14,y=.14,W=d.w-(type==='sawmill'?.62:.28),z=38+Math.min((b.level||1)-1,8)*.45;
-      if(type==='office'){
-        const point=pt(...m.world([1.73,.65,z+24])),length=11+(b.plan?.length?Math.sin(this._time*2)*4:0);
-        c.save();c.strokeStyle='#382c20';c.lineWidth=.85;c.beginPath();c.moveTo(point.x,point.y);c.lineTo(point.x,point.y+length);c.stroke();
-        c.fillStyle='#edaa35';c.fillRect(point.x-2,point.y+length,4,3);c.strokeRect(point.x-2,point.y+length,4,3);c.restore();
-      }
       if(type==='apiary')for(let k=0;k<5;k++){
         const t=this._time*1.4+k*1.7,q=m.world([.3+(.5+.5*Math.sin(t))*.95,.45+(.5+.5*Math.cos(t*.83))*.85,13+Math.sin(t*1.8)*4]),p=pt(...q);
         ellipse(c,p.x-.6,p.y-1.1,1.1,.55,'#eee7ca99');ellipse(c,p.x+.6,p.y-1.1,1.1,.55,'#eee7ca99');ellipse(c,p.x,p.y,1.1,.7,'#c39a45');
@@ -5896,7 +5981,7 @@ return function(ctx,world,b,record,q,draw){
       c.restore();
     }
     _selectionLabel(c,b,pal){
-      if(!b||this.placement)return;const d=G.FC.BUILDINGS[b.type]||{},w=b.w||d.w||1,h=b.h||d.h||1,z=b.type==='plot'?31:b.type==='kennel'?60:d.category==='decoration'?40:88,q=pt(b.x+w/2,b.y+h/2,z),name=`${G.FC.fenceLevel(b)?(b.type==='gate'?'Ворота':'Забор')+' · '+G.FC.FENCE_LEVELS[G.FC.fenceLevel(b)-1]:d.name||'Постройка'} · ур. ${G.FC.fenceLevel(b)||b.level||1}`;c.font='600 11px system-ui';const width=c.measureText(name).width+22;round(c,q.x-width/2,q.y-12,width,24,9,pal.labelBg,pal.labelBorder);c.fillStyle=pal.labelInk;c.textAlign='center';c.fillText(name,q.x,q.y+4);
+      if(!b||this.placement)return;const d=G.FC.BUILDINGS[b.type]||{},w=b.w||d.w||1,h=b.h||d.h||1,z=b.type==='plot'?31:b.type==='kennel'?60:b.type==='office'?103:d.category==='decoration'?40:88,q=pt(b.x+w/2,b.y+h/2,z),name=`${G.FC.fenceLevel(b)?(b.type==='gate'?'Ворота':'Забор')+' · '+G.FC.FENCE_LEVELS[G.FC.fenceLevel(b)-1]:d.name||'Постройка'} · ур. ${G.FC.fenceLevel(b)||b.level||1}`;c.font='600 11px system-ui';const width=c.measureText(name).width+22;round(c,q.x-width/2,q.y-12,width,24,9,pal.labelBg,pal.labelBorder);c.fillStyle=pal.labelInk;c.textAlign='center';c.fillText(name,q.x,q.y+4);
     }
     _badgeArt(text,color,pal){
       const scale=Math.min(5,Math.max(1,Math.ceil(this.dpr*this.camera.zoom)));
@@ -6011,6 +6096,7 @@ return function(ctx,world,b,record,q,draw){
     return [...buildingImageCandidates(b.type,level,rotation,spriteLevels(G.FarmBuildingSprites||BUILDING_SPRITE_DEFAULTS,b.type))];
   };
   FarmWorld.buildingSpriteCache=BUILDING_IMAGES;
+  FarmWorld.officeIcon=()=>officeIcon??=officeSprite(1,0).image.toDataURL();
   G.FarmWorld=FarmWorld;
   if(typeof module!=='undefined'&&module.exports)module.exports=FarmWorld;
 })(typeof globalThis!=='undefined'?globalThis:window);
@@ -6450,6 +6536,10 @@ function quickCard(b){
   const fire=b.incident.type==='fire',a=fire?'extinguish':'repair',q=FC.incidentCost(b,a,state);
   out=btn((fire?''+mark('water')+' Потушить':''+mark('breakdown')+' Починить')+' · '+Object.entries(q).map(([k,n])=>n+(productArt(k))).join(' '),a,p)
  }else if(j){extra=h(j.status||FC.WORK_LABELS[j.action]);out=btn('Отменить','cancelWork',{id:j.id},'ghost')}
+ else if(b.type==='office'){
+  const trouble=FC.officeIncident(state,b),count=(b.plan?.length||0)+FC.officeRunning(state,b).filter(v=>!b.plan?.some(j=>j.id===v.id)).length;
+  out=btn(trouble?'Авто · !':count?'Очередь · '+count:'Прокачка','uxDetails',{id,tab:trouble?'auto':count?'main':'batch'});
+ }
  else if(b.type==='plot'){
   const c=b.plant;
   if(!c)out=btn(''+mark('plant')+' Посадить','uxDetails',p);
@@ -6648,7 +6738,7 @@ function handleUX(action,p){
  case 'uxJump':return jumpIssue(p.k);
  case 'uxTab':lists.clear();ux[p.key]=p.v;if(['stock','kind'].includes(p.key))ux.item='';break;
  case 'uxFold':ux.fold.has(p.key)?ux.fold.delete(p.key):ux.fold.add(p.key);break;
- case 'uxDetails':return focusCard(b);
+ case 'uxDetails':return focusCard(b,p.tab||'main');
  case 'uxClose':return dismiss();
  case 'uxBack':return back();
  case 'uxRoads':{
@@ -6836,7 +6926,7 @@ function stockList(part){
 }
 const modelThumbs={"gnome1": "gnome-1.webp", "fence3": "fence-3.webp", "bench1": "bench-1.webp", "gate2": "gate-2.webp", "path_stone1": "path-stone-1.webp", "bush1": "bush-1.webp", "cart1": "cart-1.webp", "lamp1": "lamp-1.webp", "hedge1": "hedge-1.webp", "sign1": "sign-1.webp", "path_brick1": "path-brick-1.webp", "table1": "table-1.webp", "flowerbed1": "flowerbed-1.webp", "gazebo1": "gazebo-1.webp", "gate1": "gate-1.webp", "path_wood1": "path-wood-1.webp", "fountain1": "fountain-1.webp", "gate3": "gate-3.webp", "fence2": "fence-2.webp", "fence1": "fence-1.webp", "flowerborder1": "flowerborder-1.webp", "scarecrow1": "scarecrow-1.webp"};
 function modelArt(type,level=1){
- if(type==='office')return '<svg class="landMini" viewBox="0 0 96 54" aria-hidden="true"><g stroke="#64391f" stroke-linejoin="round"><path fill="#8a6939" d="M5 33 46 14 90 33 48 53Z"/><path fill="#dd9959" d="M16 20 48 33V49L16 35Z"/><path fill="#a1683f" d="M48 33 74 20V36L48 49Z"/><path fill="#476455" d="M12 19 42 6 78 19 48 34Z"/><path fill="#759385" d="M16 18 42 8 73 19 48 30Z"/><path fill="#38271e" d="M22 37V25L31 29V41Z"/><path fill="#b9e8ea" d="M35 31 44 35V41L35 37Z M54 34 66 28V34L54 40Z"/><path fill="#efb541" d="M52 22V2H86V6H57V22Z"/><path fill="none" d="M53 7 57 11 53 15 57 19M83 6V16q0 4-3 1M60 6 65 2 70 6 75 2 80 6"/></g></svg>';
+ if(type==='office')return '<img class="modelIcon" alt="" src="'+FarmWorld.officeIcon()+'">';
  if(type==='plot'||type==='orchard')return miniLand(type);
  if(type==='path_dirt')return '<svg class="landMini" viewBox="0 0 96 54" aria-hidden="true"><path fill="#648035" stroke="#674624" d="M4 28L48 7L92 28V31L48 52L4 31Z"/><path fill="#92bb50" stroke="#6b8436" d="M4 28L48 6L92 28L48 50Z"/><path d="M15 22L37 11Q46 18 56 19T81 33L59 44Q53 37 42 36T15 22" fill="#b67b45" stroke="#81552c"/><path d="M18 21L36 13Q44 19 55 21T78 33L60 42Q54 35 42 34T18 21" fill="#d8a464"/><path d="M12 27l4 2m4 0l-2 2m7 4l5 2m38-18l3 2m-13-7l5 2M42 42l3 1" stroke="#567b36" stroke-width="2"/><path d="M25 21l5 2m8 6l4 1m5-5l4 1m8 5l4 1m-2 4l3 1m-29-17l2 1" stroke="#966132" stroke-width="2" stroke-linecap="round"/></svg>';
  const pic=modelThumbs[type+level]||modelThumbs[type+'1'];
@@ -7114,7 +7204,6 @@ function onPick(hit){feedbackOrigin=null;clearActionFeedback();
   if(arranging){if(ux.erase){removeLine([hit]);return}selectedId=world.selectedId=hit.buildingId===selectedId?null:hit.buildingId||null;render(true);return}
 
   if(!hit.owned){resetMode();ux.fold.add('land'+hit.cx+','+hit.cy);selectedId=null;selectedNature=null;section='map';showPanel();render(true);return;}
-  if(hit.buildingId&&by(hit.buildingId)?.type==='office')return focusCard(by(hit.buildingId));
   if(hit.buildingId){if(hit.buildingId===selectedId&&section==='farm')return dismiss();resetMode();selectedId=world.selectedId=hit.buildingId;section='farm';ux.quick=true;hidePanel();render(true);return;}
   if(hit.nature){resetMode();selectedNature={...hit.nature,...selectedLand};selectedId=null;section='farm';world.selectedId=null;showPanel();render(true);return;}
   dismiss();
@@ -7503,18 +7592,18 @@ function officePanel(o){
  (plan.length&&FC.officeMessages.get(o)?note(FC.officeMessages.get(o),true):'')+
  running.map(b=>'<div class="card soft" data-ui-key="run-'+b.id+'"><div class="row spread"><b>'+h(FC.BUILDINGS[b.type].name)+' · '+b.level+' → '+(b.level+1)+'</b>'+remaining(b.upgrade.end)+'</div>'+progress(b.upgrade.end,b.upgrade.end-b.upgrade.duration)+'</div>').join('')+
  (plan.length?btn('Отменить очередь','officeStop',{id},'ghost full'):'');
- if(ux.tab==='service'){
+ if(ux.tab==='auto'){
   const toggles=[['extinguish','Тушить пожары'],['repair','Ремонтировать здания'],['outside','Звать с других участков'],['interrupt','Прерывать работу при пожаре']];
-  return block(issues.map(b=>{
+  return issues.map(b=>{
    const job=FC.pendingWork(state,b).find(j=>['repair','extinguish'].includes(j.action)),fire=b.incident.type==='fire',a=fire?'extinguish':'repair',price=FC.incidentCost(b,a,state);
    const missing=Object.entries(price).some(([k,v])=>v>(k==='coins'?state.coins:state.items[k]||0));
    return '<div class="card soft"><b>'+h(FC.BUILDINGS[b.type].name)+' · '+(fire?'Пожар':'Поломка')+'</b>'+
     (job?note(job.status):note(!FC.serviceOn(o,a)||b.incident.suspended?'Ожидает ручного поручения':missing?'Не хватает ресурсов':'Подготовка заявки')+cost(price))+
     btn('К зданию','focusBuilding',{id:b.id},'ghost full topgap')+'</div>';
-  }).join('')+(issues.length?'':note('На участке нет происшествий.'))+
-  toggles.map(([key,label])=>'<div class="toggle-line"><b>'+label+'</b><button class="toggle '+(FC.serviceOn(o,key)?'on':'')+'" data-action="officeToggle" data-p="'+h(JSON.stringify({id,key}))+'" aria-pressed="'+FC.serviceOn(o,key)+'" aria-label="'+label+'"></button></div>').join('')+
-  note('Сначала помощник доставит груз. После тушения нужен ремонт. Оплаченные заявки сохраняются при отключении сервиса.')+
-  note('Скорость работ +'+speed+'% · Экономия '+FC.serviceDiscount(o)+'% · Защита после ремонта '+secs(FC.CARE.incidentProtection*(1+Math.min(24,o.level-1)/24))));
+  }).join('')+
+  toggles.map(([key,label])=>'<div class="toggle-line"><div><b class="small">'+label+'</b><p class="tiny muted">'+({extinguish:'Расходуется вода со склада',repair:'Нужны монеты, дерево и камень',outside:'Помощники со всей фермы',interrupt:'Сначала помощник доставит груз'})[key]+'</p></div><button class="toggle '+(FC.serviceOn(o,key)?'on':'')+'" data-action="officeToggle" data-p="'+h(JSON.stringify({id,key}))+'" aria-pressed="'+FC.serviceOn(o,key)+'" aria-label="'+label+'"></button></div>').join('')+
+  note('После тушения нужен ремонт. Оплаченные поручения выполнятся даже после отключения автоматики.')+
+  note('Скорость +'+speed+'% · Экономия '+FC.serviceDiscount(o)+'% · Защита после ремонта '+secs(FC.CARE.incidentProtection*(1+Math.min(24,o.level-1)/24)));
  }
  if(ux.tab==='batch'){
   if(o.level===1)return block(note('Улучшите контору до уровня 2, чтобы запускать массовые работы.')+btn('Улучшить контору','uxTab',{key:'tab',v:'upgrade'},'full'));
@@ -7532,7 +7621,7 @@ function officePanel(o){
    note('Учитываются только доступные сейчас уровни. Более развитые и занятые здания пропускаются.'));
  }
  return block('<div class="mini-grid">'+stat(o.level,'предел уровня')+stat(items.length,'объектов на участке')+stat('+'+speed+'%','скорость работ')+stat('−'+discount+'%','цена улучшений')+'</div>'+
- (issues.length?btn('Происшествия · '+issues.length,'uxTab',{key:'tab',v:'service'},'danger full'):'')+queue()+
+ (issues.length?btn('Происшествия · '+issues.length,'uxTab',{key:'tab',v:'auto'},'danger full'):'')+queue()+
  (o.level===1?note('Уже работает аварийная служба. Массовое улучшение откроется на втором уровне.'):!plan.length&&!running.length?btn('Выбрать постройки','uxTab',{key:'tab',v:'batch'},'full secondary'):'')+
  note('Участок '+FC.officeSector(o)+' · Скидка действует при заказе через контору. Ручная прокачка доступна отдельно.'));
 }
@@ -7547,7 +7636,7 @@ function renderBuilding(b){
   const d=FC.BUILDINGS[b.type],st=FC.statsFor(state,b),decor=d.category==='decoration';
   const generation=b.level<2?'Обычная постройка':b.level<4?'Механизированная постройка':b.level<7?'Автоматизированная постройка':'Технологическое поколение '+(Math.floor((b.level-1)/3)+1);
   const tabbed=b.type==='plot'||d.recipes.length>0;
- let out=decor?'':tabs('tab',b.type==='office'?{main:'Обзор',batch:'Прокачка',service:'Сервис',upgrade:'Улучшить'}:tabbed?{main:b.type==='plot'?'Грядка':'Выпуск',auto:'Авто',upgrade:'Улучшить'}:{main:'Обзор',upgrade:'Улучшить'});
+ let out=decor?'':tabs('tab',b.type==='office'?{main:'Обзор',batch:'Прокачка',auto:'Авто',upgrade:'Улучшить'}:tabbed?{main:b.type==='plot'?'Грядка':'Выпуск',auto:'Авто',upgrade:'Улучшить'}:{main:'Обзор',upgrade:'Улучшить'});
 
   out+=careBuilding(b);if(ux.tab==='main'&&b.type==='plot'&&!b.plant)out+=note('Сорт · '+(FC.VARIETIES[b.settings.variety]?.name||'Обычный'));
   if(b.constructionUntil>state.time)out+='<div data-ui-key="construction" class="card gold"><b class="small">Строительство</b><div class="row spread topgap"><span class="tiny muted">Объект уже оплачен</span>'+remaining(b.constructionUntil)+'</div>'+progress(b.constructionUntil,b.constructionUntil-(b.constructionDuration??FC.BUILDINGS[b.type].constructionSeconds),'gold')+note('Постройка станет доступна после завершения работ.')+'</div>';
