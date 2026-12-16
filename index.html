@@ -6173,7 +6173,10 @@ function offline(error){
  retryNeeded=temporary(error);
 
  const replaced=error.code==='SESSION_REPLACED'&&errorCode!=='SESSION_REPLACED';
- if(provider)remember(provider());
+ if(provider){
+  if(failedWrite&&retryNeeded&&!busy)checkpointNow(provider());
+  remember(provider());
+ }
  ready=false;errorCode=error.code;network.error=retryNeeded?(failedWrite?'Сохранение не подтверждено. ':'Связь с фермой прервалась. ')+'Игра на паузе. Пробуем подключиться автоматически.':error.message||String(error);
  status('error',network.error);emit();recoverSoon();
  if(replaced&&takeoverSupported){
@@ -6248,7 +6251,82 @@ function saveDelta(before,live){
  }
  return {snapshot,patch:{version:1,set,rows,remove}}
 }
-let sinceFull=0;
+// A checkpoint belongs to a single Telegram account and farm. Never replay actions.
+let bootError=null,checkpoint=null,orderSeq=0,confirmedSeq=0,openWarning='';
+const journalKey=()=>sessionKey+'_pending_v1';
+function forgetCheckpoint(){
+ const old=checkpoint;checkpoint=null;
+ try{
+  if(old&&JSON.parse(localStorage.getItem(journalKey())||'null')?.token===old.token)localStorage.removeItem(journalKey());
+ }catch(_){}
+}
+function changeSet(base,live){
+ if(!base)return {state:copy(live)};
+ return {patch:saveDelta(base,live).patch};
+}
+function checkpointNow(live){
+ if(!network.id||!live)return;
+ const first=failedWrite||{revision,key:crypto.randomUUID(),...changeSet(acknowledged?.revision===revision?acknowledged.state:null,live)};
+ const entries=[{revision:first.revision,key:first.key,...(first.patch?{patch:first.patch}:{state:first.state})}];
+ if(failedWrite&&failedSnapshot&&!equalValue(failedSnapshot,live)){
+  entries.push({revision:first.revision+1,key:crypto.randomUUID(),...changeSet(failedSnapshot,live)});
+ }
+ checkpoint={farm:network.id,token:crypto.randomUUID(),entries};
+ try{localStorage.setItem(journalKey(),JSON.stringify(checkpoint))}
+ catch(_){status('warning','Не удалось записать копию на устройстве. Дождитесь сохранения на сервере.')}
+}
+network.beforeExit=()=>{if(enabled&&provider&&ready&&!busy&&(orderSeq!==confirmedSeq||failedWrite))checkpointNow(provider())};
+network.ordersConfirmed=()=>orderSeq===confirmedSeq;
+network.recordOrder=()=>{
+ if(!enabled)return;
+ orderSeq++;checkpointNow(provider());
+};
+async function reconcile(data){
+ const log=checkpoint;
+ if(!log||log.farm!==data.id||!Array.isArray(log.entries)||!log.entries.length||log.entries.length>2)return data;
+ let pos=0;
+ const first=log.entries[0];
+ if(data.revision!==first.revision){
+  const done=log.entries.findIndex(e=>e.key===data.lastWrite&&e.revision+1===data.revision);
+  if(done<0){
+   openWarning='Ферма изменилась на сервере. Проверьте последние заказы.';
+   forgetCheckpoint();return data;
+  }
+  pos=done+1;
+ }
+ let changed=false;
+ for(;pos<log.entries.length;pos++){
+  const entry=log.entries[pos];
+  if(entry.revision!==data.revision)break;
+  try{
+   const route=Object.hasOwn(data,'lastWrite')?'/api/session/recover':'/api/session/save';
+   const reply=await request(route,{...entry,session,farm:log.farm,parent:pos?first.key:null});
+   if(reply.id!==data.id||reply.revision!==entry.revision+1)throw new Error('Не удалось сверить версию фермы.');
+   data={...data,revision:reply.revision};changed=true;
+  }catch(e){
+   if(e.code==='STALE_STATE'){
+    const current=await openSession(null,false);
+    if(current.lastWrite===entry.key&&current.revision===entry.revision+1){data=current;continue}
+    openWarning='Ферма изменилась на сервере. Проверьте последние заказы.';
+    forgetCheckpoint();return current;
+   }
+   if(e.code==='INVALID_SAVE'||e.status===413||e.status===400){
+    openWarning='Сервер отклонил изменения. '+e.message;
+    forgetCheckpoint();return await openSession(null,false);
+   }
+   throw e;
+  }
+ }
+ if(changed)data=await openSession(null,false);
+ forgetCheckpoint();return data;
+}
+async function recoverSession(data){
+ if(!checkpoint){
+  try{checkpoint=JSON.parse(localStorage.getItem(journalKey())||'null')}catch(_){}
+ }
+ return reconcile(data);
+}
+
 // Retry only a save with its original key and immutable payload.
 // Worker checks last_write before checking revision, including after a lost reply.
 async function sendSave(payload){
@@ -6268,12 +6346,16 @@ async function sendSave(payload){
 async function write(live,key=crypto.randomUUID(),base=revision){
  const payload={session,revision:base,key};
  let snapshot;
- if(acknowledged?.revision===base&&sinceFull<35){
+ if(acknowledged?.revision===base){
   const next=saveDelta(acknowledged.state,live);snapshot=next.snapshot;payload.patch=next.patch;
  }else payload.state=snapshot=copy(live);
+ const seq=orderSeq;
  failedWrite=payload;failedSnapshot=snapshot;
- const data=await sendSave(payload);revision=data.revision;network.id=data.id;failedWrite=null;failedSnapshot=null;sinceFull=payload.patch?sinceFull+1:0;
- acknowledged=acknowledged&&revision===base+1?{revision,state:snapshot}:null;leaseAt=performance.now();
+ if(seq!==confirmedSeq||checkpoint)checkpointNow(live);
+ const data=await sendSave(payload);revision=data.revision;network.id=data.id;failedWrite=null;failedSnapshot=null;confirmedSeq=seq;
+ if(orderSeq===seq)forgetCheckpoint();
+ else checkpointNow(live);
+ acknowledged=revision===base+1?{revision,state:snapshot}:null;leaseAt=performance.now();
  if(nativeSave&&performance.now()-lastBackup>30000){lastBackup=performance.now();void nativeSave(snapshot);}
  status('saved','Прогресс сохранён на сервере.');return true;
 }
@@ -6291,8 +6373,11 @@ network.bootstrap=async(local,allowCreate=true,takeover=false)=>{
  const health=await request('/api/health');if(health.features?.farmExpansion!==FC.CARE_VERSION)throw new Error('Обновите Cloudflare Worker файлом farm-worker-surfaces.txt: нужны актуальные правила участков, садов и рыбных хозяйств.');network.officeSupported=health.features?.office===1;network.resetSupported=health.features?.farmReset===1;takeoverSupported=health.features?.sessionTakeover===1;network.roadsSupported=health.features?.roads===1;network.gateRoadsSupported=health.features?.gateRoads===1;if(health.features?.raids===1&&health.features?.farmCare!==1)throw new Error('Обновите сервер файлом farm-worker-surfaces.txt из архива обновления.');network.balanceSupported=health.features?.balance===1;if(network.balanceSupported)await request('/api/balance');if(health.features?.raids!==1||health.features?.roads!==1||health.features?.gateRoads!==1||health.features?.balance!==1)throw new Error('Установите актуальный Worker из этого обновления.');
  enabled=true;ready=false;
  try{session=sessionStorage.getItem(sessionKey)||crypto.randomUUID();sessionStorage.setItem(sessionKey,session);recovery=JSON.parse(localStorage.getItem(sessionKey+'_recovery')||'null');}catch(_){session=session||crypto.randomUUID();}
- const data=await openSession(takeover?null:local||(allowCreate?FC.create():null),takeover);const valid=FC.validateLoaded(data.state);if(!valid.ok)throw new Error('Серверное сохранение не прошло проверку: '+valid.msg);
- acceptSnapshot(data);revision=data.revision;network.id=data.id;network.rules=data.rules;ready=true;leaseAt=performance.now();try{localStorage.setItem(sessionKey+'_primary','1');}catch(_){}return data.state;
+ let data=await openSession(takeover?null:local||(allowCreate?FC.create():null),takeover);
+ bootError=null;
+ try{data=await recoverSession(data)}catch(e){if(!temporary(e))throw e;bootError=e}
+ const valid=FC.validateLoaded(data.state);if(!valid.ok)throw new Error('Серверное сохранение не прошло проверку: '+valid.msg);
+ acceptSnapshot(data);revision=data.revision;network.id=data.id;network.rules=data.rules;ready=!bootError;leaseAt=performance.now();try{localStorage.setItem(sessionKey+'_primary','1');}catch(_){}return data.state;
 };
 network.install=(getState,setState,onStatus)=>{
  if(!enabled)return;provider=getState;replace=setState;status=onStatus||status;nativeSave=FarmSaves.save.bind(FarmSaves);
@@ -6310,6 +6395,7 @@ network.install=(getState,setState,onStatus)=>{
  };
  FarmSaves.replace=async()=>{status('warning','Сетевая ферма хранится на сервере. Восстановление старой копии отключено, чтобы не отменять набеги.');return false;};
  FarmSaves.flush=()=>queue;
+ if(bootError){const reason=bootError;bootError=null;offline(reason)}
  root.addEventListener('online',()=>{
   if(retryNeeded&&!document.hidden&&!ready&&!busy&&!network.sessionConflict)void network.reconnect();
  });
@@ -6331,29 +6417,12 @@ network.reconnect=(takeover=false)=>{
   if(network.sessionConflict!==takeover)return;
   stopRetry();ready=false;busy=true;network.error='Подключаемся к ферме…';emit();
   try{
-   if(takeover){failedWrite=null;failedSnapshot=null;}
-   if(failedWrite){
-    try{
-     // Reuse the key if the server committed but the reply was lost.
-     const previous=failedWrite,base=failedSnapshot;
-     const d=await request('/api/session/save',previous);
-     revision=d.revision;failedWrite=null;failedSnapshot=null;
-     // Changes during the retry delay were not part of the frozen request.
-     // Save them only against the revision just confirmed by this session.
-     if(base&&revision===previous.revision+1&&previous.session===session&&d.id===network.id){
-      acknowledged={revision,state:base};
-      if(!equalValue(base,provider()))await write(provider());
-     }
-    }catch(e){
-     if(!['STALE_STATE','SESSION_REPLACED'].includes(e.code))throw e;
-     remember(provider());failedWrite=null;failedSnapshot=null;
-     if(e.code==='SESSION_REPLACED')throw e;
-    }
-   }
-   const data=await openSession(null,takeover);
+   // Open first, even if the previous save never received a response.
+   const data=await recoverSession(await openSession(null,takeover));
+   failedWrite=null;failedSnapshot=null;confirmedSeq=orderSeq;
    const valid=FC.validateLoaded(data.state);if(!valid.ok)throw new Error(valid.msg);
    acceptSnapshot(data);revision=data.revision;network.id=data.id;replace(data.state);
-   ready=true;retryCount=0;errorCode='';network.error='';leaseAt=performance.now();status('saved','Связь восстановлена.');
+   ready=true;retryCount=0;errorCode='';network.error='';leaseAt=performance.now();status('saved','Связь восстановлена.');network.showWarning();
   }catch(e){offline(e)}finally{busy=false;emit()}
  }).finally(()=>{connecting=null;recoverSoon()});
  return connecting;
@@ -6368,7 +6437,7 @@ network.resetFarm=()=>enqueue(async()=>{
   catch(e){if(e.status&&e.status<500)throw e;data=await request('/api/session/reset',payload)}
   const valid=FC.validateLoaded(data.state);
   if(!valid.ok||data.revision!==revision+1||data.id!==network.id)throw new Error('Проверьте состояние фермы после переподключения.');
-  acceptSnapshot(data);revision=data.revision;sinceFull=0;failedWrite=null;recovery=null;
+  acceptSnapshot(data);revision=data.revision;forgetCheckpoint();confirmedSeq=orderSeq;failedWrite=null;recovery=null;
   try{localStorage.removeItem(sessionKey+'_recovery')}catch(_){}
   replace(data.state,true);leaseAt=lastBackup=performance.now();network.error='';
   void Promise.resolve(nativeSave(data.state)).then(ok=>{if(ok===false)status('warning','Новая ферма на сервере. Резервную копию пока не удалось обновить.')}).catch(()=>{lastBackup=0});
@@ -6386,12 +6455,13 @@ network.raid=(id,victimRevision,key=crypto.randomUUID())=>enqueue(async()=>{
   await write(provider());
   const body={id,victimRevision,key,session,revision};let data;
   try{data=await request('/api/raids',body);}catch(e){if(!e.status)data=await request('/api/raids',body);else throw e;}
-  revision=data.revision;replace(data.state);leaseAt=performance.now();lastBackup=performance.now();void nativeSave(data.state);return data.loot;
+  revision=data.revision;acceptSnapshot(data);replace(data.state);leaseAt=performance.now();lastBackup=performance.now();void nativeSave(data.state);return data.loot;
  }catch(e){if(!e.status||e.code==='STALE_STATE'||e.code==='SESSION_REPLACED')offline(e);throw e;}
  finally{busy=false;network.error=ready?'':network.error;emit();}
 });
-network.feedDog=id=>enqueue(async()=>{if(!ready||busy)throw new Error('Дождитесь подключения к серверу.');busy=true;network.error='Кормим собаку…';emit();try{await write(provider());const payload={id,session,revision,key:crypto.randomUUID()};let data;try{data=await request('/api/dogs/feed',payload);}catch(e){if(!e.status)data=await request('/api/dogs/feed',payload);else throw e;}revision=data.revision;replace(data.state);leaseAt=performance.now();return true;}catch(e){if(!e.status||e.code==='STALE_STATE'||e.code==='SESSION_REPLACED')offline(e);throw e;}finally{busy=false;network.error=ready?'':network.error;emit();}});
+network.feedDog=id=>enqueue(async()=>{if(!ready||busy)throw new Error('Дождитесь подключения к серверу.');busy=true;network.error='Кормим собаку…';emit();try{await write(provider());const payload={id,session,revision,key:crypto.randomUUID()};let data;try{data=await request('/api/dogs/feed',payload);}catch(e){if(!e.status)data=await request('/api/dogs/feed',payload);else throw e;}revision=data.revision;acceptSnapshot(data);replace(data.state);leaseAt=performance.now();return true;}catch(e){if(!e.status||e.code==='STALE_STATE'||e.code==='SESSION_REPLACED')offline(e);throw e;}finally{busy=false;network.error=ready?'':network.error;emit();}});
 network.exportRecovery=()=>{if(recovery)FarmSaves.exportJSON(recovery);};
+network.showWarning=()=>{if(openWarning){root.dispatchEvent(new CustomEvent('farm-save-warning',{detail:openWarning}));openWarning=''}};
 root.FarmNet=network;
 })(globalThis);
 
@@ -7049,6 +7119,7 @@ async function previewRaid(id){const quote=await FarmNet.preview(id);if(!quote.a
 }
 async function executeRaid(id,victimRevision){try{const loot=await FarmNet.raid(id,victimRevision);if(visitProfile?.id===id){const data=await FarmSocial.farm(id);data.raid=await FarmNet.preview(id);visitProfile=data;visitState=data.snapshot;world.refresh();render(true);}openModal('Добыча получена',note('Золото: '+fmt(loot.coins)+' · Грядок: '+loot.plots)+goods(loot.items));neighborsState.data=null;}catch(e){reportAction(e.message,true);}}
 function applyNetworkState(next,fresh=false){if(fresh){resetMode();section="farm";hidePanel();ux.scroll.clear();marketEditors.clear();selectedLand={cx:0,cy:0}}FC.migrateCare(next);state=next;lastLevel=next.level;world?.refresh();if(fresh)world?.home();if(selectedId&&!next.buildings.some(b=>b.id===selectedId))selectedId=null;previousHud='';previousFarmName='';render(true);updateLandTitle();}
+window.addEventListener('farm-save-warning',e=>toast(e.detail));
 window.addEventListener('farm-network',()=>{const gate=$('networkGate'),blocked=FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy);gate.classList.toggle('hide',!blocked);$('networkMessage').textContent=FarmNet.error||'Подключаемся к серверу…';const retry=gate.querySelector('button');retry.disabled=FarmNet.busy;retry.textContent=FarmNet.sessionConflict?'Повторить':'Переподключиться';});
 
 function applyTheme(){
@@ -7125,12 +7196,19 @@ function perform(action,p={},quiet=false){if(!state)return;
     reportAction('Для новых дорожек требуется обновить сервер фермы.',true);
     return {ok:false};
   }
-if(FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy)){reportAction('Дождитесь подтверждения сервера.',true);return {ok:false};}if(visitState){reportAction('Вы осматриваете чужую ферму.',true);return {ok:false};}let r;try{r=FC.act(state,action,p);}catch(e){console.error(e);r={ok:false,msg:'Действие не выполнено: '+e.message};}if(r.ok){clearActionFeedback();chirp();if(['build','move','demolish','clear','land','hire','fire'].includes(action))world.refresh?.();scheduleSave(['build','demolish','land','upgrade','hire','fire','sell','buy','research','order'].includes(action));
+if(FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy)){reportAction('Дождитесь подтверждения сервера.',true);return {ok:false};}if(visitState){reportAction('Вы осматриваете чужую ферму.',true);return {ok:false};}let r;try{r=FC.act(state,action,p);}catch(e){console.error(e);r={ok:false,msg:'Действие не выполнено: '+e.message};}if(r.ok){if(action==='order'||action==='skipOrder')FarmNet.recordOrder();clearActionFeedback();chirp();if(['build','move','demolish','clear','land','hire','fire'].includes(action))world.refresh?.();scheduleSave(['build','demolish','land','upgrade','hire','fire','sell','buy','research','order'].includes(action));
  if((FC.WORK_LABELS[action]&&['farm','map','inventory'].includes(section))||['feedDog','upgrade','land','demolish','harvestAll'].includes(action)){
   dismiss();toast(r.queued?'Поручение принято':r.msg||'Готово');return r
  }
  if(action==='cancelWork')toast('Поручение отменено');
- if(action==='order')toast(r.completed?r.msg:'Часть заказа принята');
+ if(action==='order'){
+  const message=r.completed?r.msg:'Часть заказа принята';
+  if(!FarmNet.enabled)toast(message);
+  else{
+   toast('Сохраняем заказ…');
+   FarmSaves.flush().then(()=>{if(FarmNet.ready&&FarmNet.ordersConfirmed())toast(message)});
+  }
+ }
  else if(['skipOrder','sell','buy','hire','normalize','research'].includes(action))toast(r.msg||'Готово');
  }else{reportAction(r.msg||'Действие сейчас недоступно.',true);chirp(false);}render(true);return r;}
 function showPanel(){if(!visible())previousPanelScope='';const entering=!visible();layoutPending=true;clearTimeout(settleTimer);settleTimer=setTimeout(measureLater,220);clearActionFeedback();$('dock').hidden=true;document.body.classList.remove('wideMap');$('panel').classList.remove('mobile-hidden');$('panel').inert=false;panelLeave?.cancel();if(entering)enterUI($('panel'));syncBack(); }
@@ -8164,6 +8242,7 @@ let exitSave=null;
 function saveOnExit(){
   if(!state||exitSave)return;
   clearTimeout(saveTimer);
+  FarmNet.beforeExit?.();
   const pending=FarmSaves.save(state);exitSave=pending;
   const retry=()=>{if(exitSave===pending)exitSave=null;};
   void pending.then(ok=>{if(!ok)retry();},retry);
@@ -8209,7 +8288,7 @@ async function init(){
   world.setTheme(theme);world.setEconomy(economyMode);world.home();
   const buildingsReady=world.preloadVisibleBuildingSprites();
   await FarmWorld.ready;
-  FarmNet.install(()=>state,applyNetworkState,saveStatus);
+  FarmNet.install(()=>state,applyNetworkState,saveStatus);FarmNet.showWarning();
 
   await Promise.all([buildingsReady,FarmNet.acceptLaunch().catch(e=>reportAction(e.message,true))]);
   updateLandTitle();
