@@ -6072,7 +6072,7 @@ function openSession(state,takeover){
 network.bootstrap=async(local,allowCreate=true,takeover=false)=>{
  if(!network.configured)return local;
  sessionKey='farm-session-'+(tg().initDataUnsafe?.user?.id||'telegram')+'-'+location.pathname;
- const health=await request('/api/health');if(health.features?.farmExpansion!==FC.CARE_VERSION)throw new Error('Обновите Cloudflare Worker файлом farm-worker-surfaces.txt: нужны актуальные правила участков, садов и рыбных хозяйств.');takeoverSupported=health.features?.sessionTakeover===1;network.roadsSupported=health.features?.roads===1;network.gateRoadsSupported=health.features?.gateRoads===1;if(health.features?.raids===1&&health.features?.farmCare!==1)throw new Error('Обновите сервер файлом farm-worker-surfaces.txt из архива обновления.');network.balanceSupported=health.features?.balance===1;if(network.balanceSupported)await request('/api/balance');if(health.features?.raids!==1||health.features?.roads!==1||health.features?.gateRoads!==1||health.features?.balance!==1)throw new Error('Установите актуальный Worker из этого обновления.');
+ const health=await request('/api/health');if(health.features?.farmExpansion!==FC.CARE_VERSION)throw new Error('Обновите Cloudflare Worker файлом farm-worker-surfaces.txt: нужны актуальные правила участков, садов и рыбных хозяйств.');network.resetSupported=health.features?.farmReset===1;takeoverSupported=health.features?.sessionTakeover===1;network.roadsSupported=health.features?.roads===1;network.gateRoadsSupported=health.features?.gateRoads===1;if(health.features?.raids===1&&health.features?.farmCare!==1)throw new Error('Обновите сервер файлом farm-worker-surfaces.txt из архива обновления.');network.balanceSupported=health.features?.balance===1;if(network.balanceSupported)await request('/api/balance');if(health.features?.raids!==1||health.features?.roads!==1||health.features?.gateRoads!==1||health.features?.balance!==1)throw new Error('Установите актуальный Worker из этого обновления.');
  enabled=true;ready=false;
  try{session=sessionStorage.getItem(sessionKey)||crypto.randomUUID();sessionStorage.setItem(sessionKey,session);recovery=JSON.parse(localStorage.getItem(sessionKey+'_recovery')||'null');}catch(_){session=session||crypto.randomUUID();}
  const data=await openSession(takeover?null:local||(allowCreate?FC.create():null),takeover);const valid=FC.validateLoaded(data.state);if(!valid.ok)throw new Error('Серверное сохранение не прошло проверку: '+valid.msg);
@@ -6092,7 +6092,7 @@ network.install=(getState,setState,onStatus)=>{
   });
   return entry.task
  };
- FarmSaves.replace=async()=>{status('warning','Сетевая ферма хранится на сервере. Восстановление старой копии и сброс отключены, чтобы не отменять набеги.');return false;};
+ FarmSaves.replace=async()=>{status('warning','Сетевая ферма хранится на сервере. Восстановление старой копии отключено, чтобы не отменять набеги.');return false;};
  FarmSaves.flush=()=>queue;
  setInterval(()=>{if(!document.hidden&&network.ready&&!busy)void FarmSaves.save(provider());},10000);
  // Freeze before a presence lease can expire, even if a browser suspended timers.
@@ -6115,6 +6115,24 @@ network.reconnect=(takeover=false)=>enqueue(async()=>{
   }
   const data=await openSession(null,takeover);const valid=FC.validateLoaded(data.state);if(!valid.ok)throw new Error(valid.msg);acceptSnapshot(data);revision=data.revision;network.id=data.id;replace(data.state);ready=true;errorCode='';network.error='';leaseAt=performance.now();status('saved','Загружен актуальный прогресс.');
  }catch(e){offline(e);}finally{busy=false;emit();}
+});
+network.resetFarm=()=>enqueue(async()=>{
+ if(!network.ready||busy||!network.resetSupported)return false;
+ busy=true;network.error='Создаём новую ферму…';emit();
+ try{
+  const payload={session,revision,key:crypto.randomUUID(),careVersion:FC.CARE_VERSION,confirm:true};
+  let data;
+  try{data=await request('/api/session/reset',payload)}
+  catch(e){if(e.status&&e.status<500)throw e;data=await request('/api/session/reset',payload)}
+  const valid=FC.validateLoaded(data.state);
+  if(!valid.ok||data.revision!==revision+1||data.id!==network.id)throw new Error('Проверьте состояние фермы после переподключения.');
+  acceptSnapshot(data);revision=data.revision;sinceFull=0;failedWrite=null;recovery=null;
+  try{localStorage.removeItem(sessionKey+'_recovery')}catch(_){}
+  replace(data.state,true);leaseAt=lastBackup=performance.now();network.error='';
+  void Promise.resolve(nativeSave(data.state)).then(ok=>{if(ok===false)status('warning','Новая ферма на сервере. Резервную копию пока не удалось обновить.')}).catch(()=>{lastBackup=0});
+  return true;
+ }catch(e){offline(e);return false}
+ finally{busy=false;emit()}
 });
 network.balanceRequest=request;
 network.social=()=>request('/api/social');network.invite=()=>request('/api/social/invite');network.preview=id=>request('/api/raids/preview?id='+encodeURIComponent(id));
@@ -6784,7 +6802,7 @@ async function previewRaid(id){const quote=await FarmNet.preview(id);if(!quote.a
  openModal('Забрать добычу?',note('Золото: '+fmt(quote.coins)+' · Грядок: '+quote.plots.length)+goods(quote.items)+note('После набега защита: '+secs(quote.rules.protectionMs/1000)+'. Повторная кража у этого соседа: через '+secs(quote.rules.pairCooldownMs/1000)+'.'),'Забрать',()=>{void executeRaid(id,quote.victimRevision);});
 }
 async function executeRaid(id,victimRevision){try{const loot=await FarmNet.raid(id,victimRevision);if(visitProfile?.id===id){const data=await FarmSocial.farm(id);data.raid=await FarmNet.preview(id);visitProfile=data;visitState=data.snapshot;world.refresh();render(true);}openModal('Добыча получена',note('Золото: '+fmt(loot.coins)+' · Грядок: '+loot.plots)+goods(loot.items));neighborsState.data=null;}catch(e){reportAction(e.message,true);}}
-function applyNetworkState(next){FC.migrateCare(next);state=next;lastLevel=next.level;world?.refresh();if(selectedId&&!next.buildings.some(b=>b.id===selectedId))selectedId=null;previousHud='';previousFarmName='';render(true);updateLandTitle();}
+function applyNetworkState(next,fresh=false){if(fresh){resetMode();section="farm";hidePanel();ux.scroll.clear();marketEditors.clear();selectedLand={cx:0,cy:0}}FC.migrateCare(next);state=next;lastLevel=next.level;world?.refresh();if(fresh)world?.home();if(selectedId&&!next.buildings.some(b=>b.id===selectedId))selectedId=null;previousHud='';previousFarmName='';render(true);updateLandTitle();}
 window.addEventListener('farm-network',()=>{const gate=$('networkGate'),blocked=FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy);gate.classList.toggle('hide',!blocked);$('networkMessage').textContent=FarmNet.error||'Подключаемся к серверу…';const retry=gate.querySelector('button');retry.disabled=FarmNet.busy;retry.textContent=FarmNet.sessionConflict?'Повторить':'Переподключиться';});
 
 function applyTheme(){
@@ -7545,7 +7563,7 @@ window.addEventListener('farm-balance',()=>{if(state&&world){previousHud='';rend
 function showSettings(){
   const name=state.farmName||FC.DEFAULT_FARM_NAME;
   const cloudInfo=FarmNet.enabled?'<div class="card soft"><b>Сетевая ферма</b><p class="note topgap">Основной прогресс и добыча набегов хранятся на сервере. Telegram хранит резервную копию. При потере связи игра приостанавливается до подключения.</p></div>'+(FarmNet.recoveryAvailable?btn('Скачать несинхронизированную копию','exportNetworkRecovery',{},'ghost full topgap'):'')+'<div class="line"></div>':FarmSaves.cloudMode?'<div class="card soft"><b>Сохранение аккаунта Telegram</b><p class="note topgap">Прогресс хранится в облаке этого бота и доступен вашему аккаунту на других устройствах. Играйте на одном устройстве за раз.</p></div>'+(FarmSaves.recoveryAvailable?btn('Скачать несинхронизированную копию','exportRecovery',{},'ghost full topgap'):'')+'<div class="line"></div>':'';
-  const body=cloudInfo+'<div class="farm-name-editor"><label for="farmNameInput"><b>Название фермы</b></label><input id="farmNameInput" class="topgap" type="text" maxlength="48" value="'+h(name)+'" autocomplete="off" aria-describedby="farmNameHint farmNameError"><p class="note topgap" id="farmNameHint">От 1 до '+FC.FARM_NAME_LIMIT+' символов · <span id="farmNameCount">'+Array.from(name).length+'</span> / '+FC.FARM_NAME_LIMIT+'. В шапке длинное название сокращается многоточием.</p><p class="note danger" id="farmNameError" role="status"></p>'+btn('Сохранить название','renameFarm',{},'secondary full topgap')+'</div><div class="line"></div><div class="toggle-line"><div><h3>Звуки фермы</h3><p class="note">Короткие звуки действий. Музыка не загружается.</p></div><button class="toggle '+(sound?'on':'')+'" data-action="toggleSound" aria-label="Звуки" aria-pressed="'+sound+'"></button></div><div class="toggle-line"><div><h3>Тёмная тема</h3><p class="note">Интерфейс, карта и все панели переключаются на ночную палитру. Выбор сохраняется в этом браузере.</p></div><button class="toggle '+(theme==='dark'?'on':'')+'" data-action="toggleTheme" aria-label="Тёмная тема" aria-pressed="'+(theme==='dark')+'"></button></div><div class="line"></div><div class="help-section"><h3>Ваша ферма сохраняется</h3><p>Автосохранение выполняется после действий и каждые 30 игровых секунд. '+(FarmNet.enabled?'Основная копия хранится на сервере; Telegram — резервная копия.':'')+(FarmNet.enabled?'':FarmSaves.cloudMode?'Основная копия хранится в Telegram, запасная — на этом устройстве.':'Копия хранится в этом браузере.')+' Экспортируйте JSON, чтобы перенести игру или сделать резервную копию.</p></div><div class="row wrap">'+btn(ico('save',17)+' Сохранить сейчас','save',{},'secondary grow')+btn('Скачать JSON','export',{},'grow')+'</div><div class="row topgap">'+btn('Импортировать JSON','import',{},'ghost full',FarmNet.enabled,'Для сетевой фермы восстановление старой копии отключено')+'</div><div class="card soft topgap"><p id="settingsSaveStatus" class="note '+(saveState==='error'||saveState==='warning'?'danger':'')+'" role="status">'+h(saveMessage||'Автосохранение включено.')+'</p></div><div class="line"></div><div class="help-section"><h3>Игровое время</h3><p>В скрытой вкладке, при закрытом файле и пока открыто окно подтверждения таймеры остановлены. Производство за время отсутствия не начисляется.</p><p class="topgap">Проведено на ферме: <b>'+secs(state.time)+'</b>. Уровень: <b>'+fmt(state.level)+'</b>.</p></div>'+btn('Начать новую ферму','newGamePreview',{},'danger full',FarmNet.enabled,'Сетевая ферма привязана к аккаунту');
+  const body=cloudInfo+'<div class="farm-name-editor"><label for="farmNameInput"><b>Название фермы</b></label><input id="farmNameInput" class="topgap" type="text" maxlength="48" value="'+h(name)+'" autocomplete="off" aria-describedby="farmNameHint farmNameError"><p class="note topgap" id="farmNameHint">От 1 до '+FC.FARM_NAME_LIMIT+' символов · <span id="farmNameCount">'+Array.from(name).length+'</span> / '+FC.FARM_NAME_LIMIT+'. В шапке длинное название сокращается многоточием.</p><p class="note danger" id="farmNameError" role="status"></p>'+btn('Сохранить название','renameFarm',{},'secondary full topgap')+'</div><div class="line"></div><div class="toggle-line"><div><h3>Звуки фермы</h3><p class="note">Короткие звуки действий. Музыка не загружается.</p></div><button class="toggle '+(sound?'on':'')+'" data-action="toggleSound" aria-label="Звуки" aria-pressed="'+sound+'"></button></div><div class="toggle-line"><div><h3>Тёмная тема</h3><p class="note">Интерфейс, карта и все панели переключаются на ночную палитру. Выбор сохраняется в этом браузере.</p></div><button class="toggle '+(theme==='dark'?'on':'')+'" data-action="toggleTheme" aria-label="Тёмная тема" aria-pressed="'+(theme==='dark')+'"></button></div><div class="line"></div><div class="help-section"><h3>Ваша ферма сохраняется</h3><p>Автосохранение выполняется после действий и каждые 30 игровых секунд. '+(FarmNet.enabled?'Основная копия хранится на сервере; Telegram — резервная копия.':'')+(FarmNet.enabled?'':FarmSaves.cloudMode?'Основная копия хранится в Telegram, запасная — на этом устройстве.':'Копия хранится в этом браузере.')+' Экспортируйте JSON, чтобы перенести игру или сделать резервную копию.</p></div><div class="row wrap">'+btn(ico('save',17)+' Сохранить сейчас','save',{},'secondary grow')+btn('Скачать JSON','export',{},'grow')+'</div><div class="row topgap">'+btn('Импортировать JSON','import',{},'ghost full',FarmNet.enabled,'Для сетевой фермы восстановление старой копии отключено')+'</div><div class="card soft topgap"><p id="settingsSaveStatus" class="note '+(saveState==='error'||saveState==='warning'?'danger':'')+'" role="status">'+h(saveMessage||'Автосохранение включено.')+'</p></div><div class="line"></div><div class="help-section"><h3>Игровое время</h3><p>В скрытой вкладке, при закрытом файле и пока открыто окно подтверждения таймеры остановлены. Производство за время отсутствия не начисляется.</p><p class="topgap">Проведено на ферме: <b>'+secs(state.time)+'</b>. Уровень: <b>'+fmt(state.level)+'</b>.</p></div>'+btn('Начать новую ферму','newGamePreview',{},'danger full');
   const performanceControls='<div class="line"></div><div class="toggle-line"><div><h3>Экономичный режим</h3><p class="note">20 кадров/с и сниженное разрешение карты. Меньше нагрузка на телефон. Скорость роста и работы не меняется.</p></div><button class="toggle '+(economyMode?'on':'')+'" data-action="toggleEconomy" aria-label="Экономичный режим" aria-pressed="'+economyMode+'"></button></div>'+note('Обычный режим: до 30 кадров/с. Под мобильной панелью карта обновляется раз в секунду; под модальным окном — только при изменениях.');
   openModal('Настройки и сохранения',body+performanceControls+adminControls());
 }
@@ -7581,7 +7599,7 @@ async function handleAction(action,p,source=feedbackOrigin){
   if(action==='requestNeighbor'){await FarmNet.neighbor('request',{id:p.id});setActionFeedback('Предложение отправлено.',false,source);return;}
   if(action==='acceptNeighbor'){await FarmNet.neighbor('accept',{id:p.id});await loadNeighbors();setActionFeedback('Теперь вы соседи.',false,source);return;}
   if(action==='raidPreview'){await previewRaid(p.id);return;}
-  if(FarmNet.enabled&&['newGamePreview','import'].includes(action)){reportAction('Сетевая ферма хранится на сервере: сброс и восстановление старой копии отключены, чтобы не отменять набеги.',true);return;}
+  if(FarmNet.enabled&&action==='import'){reportAction('Сетевая ферма хранится на сервере: восстановление старой копии отключено, чтобы не отменять набеги.',true);return;}
 
   if(action==='leaderboard'){resetMode();section='top';showPanel();render(true);loadTop();return;}
   if(action==='refreshTop'){loadTop();return;}
@@ -7623,6 +7641,16 @@ if(action==='hidePanel'){if(visitState)hidePanel();else dismiss();return}
   if(action==='save'){const ok=await FarmSaves.save(state);if(ok)saveStatus('saved','Прогресс сохранён.');else if(saveState!=='error')saveStatus('error',FarmSaves.error||'Не удалось сохранить. Повторите попытку.');updateSettingsSaveStatus();return;}
   if(action==='export'){FarmSaves.exportJSON(state);reportAction('Резервная копия JSON подготовлена.');return;}
   if(action==='import'){$('importFile').click();return;}
+  if(action==='newGamePreview'&&FarmNet.enabled){
+    if(visitState){reportAction('Сначала вернитесь на свою ферму.',true);return}
+    if(!FarmNet.resetSupported){reportAction('Для сброса фермы нужно обновить сервер игры (Worker).',true);return}
+    openModal('Начать новую ферму?',note('Вы начнёте с первого уровня. Постройки, участки, запасы, монеты и задания заменятся стартовыми. Соседи, защита и сроки ожидания набегов сохранятся.'),'Продолжить',()=>{
+      openModal('Сбросить прогресс?',note('Ферма «'+state.farmName+'» (ур. '+state.level+') будет заменена на сервере и в резервной копии Telegram. Вернуть прежний прогресс нельзя.'),'Сбросить и начать заново',async()=>{
+        clearTimeout(saveTimer);
+        if(await FarmNet.resetFarm())reportAction('Новая ферма создана.');
+      },'danger');
+    },'danger');return;
+  }
   if(action==='newGamePreview'){openModal('Начать новую ферму?','<p class="small muted">Текущее хозяйство будет заменено стартовым: дом с двумя бесплатными помощниками, колодец, склад, шесть грядок, 500 монет, 40 дерева и 20 камня. Чтобы оставить текущий прогресс, сначала скачайте JSON.</p>'+btn('Скачать текущую ферму','export',{},'secondary full topgap'),'Начать заново',()=>{clearTimeout(saveTimer);state=FC.create();lastLevel=1;selectedId=null;selectedNature=null;section='farm';cancelPlacement();world.selectedId=null;world.refresh?.();world.home();FarmSaves.replace(state);render(true);reportAction('Новая история начинается с маленького ростка.');},'danger');return;}
   if(action==='buildGroup'){
  const closed=new Set(preferences.buildClosed||[]);
