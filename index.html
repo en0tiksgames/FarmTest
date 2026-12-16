@@ -3383,15 +3383,7 @@ return function(ctx,world,b,record,q,draw){
     setTheme(t){this.theme=t==='dark'?'dark':'light';this._previewKey='';this._needsDraw=true;}
     setEconomy(enabled){this.economy=!!enabled;this.resize();this._needsDraw=true;}
     get view(){return {x:this.camera.x,y:this.camera.y,cx:this.camera.x,cy:this.camera.y,zoom:this.camera.zoom};}
-    _cancelTouches(){
-      this._pinch=null;this._pointers.clear();this._drag=null;this._multi=false;
-      this._paintedView=null;this._needsDraw=true;this.hover=null;
-      this.canvas.style.cursor=this.placement?'crosshair':'grab';
-      this.options.interruptLine?.()
-    }
     resize(){
-      if(this._pinch)this._cancelTouches();
-      this._paintedView=null;
       const r=this.canvas.getBoundingClientRect(); this.width=Math.max(1,r.width);this.height=Math.max(1,r.height);this.dpr=Math.min(this.economy?1:2,typeof devicePixelRatio==='number'?devicePixelRatio:1);this._needsDraw=true;
       const pixelWidth=Math.round(this.width*this.dpr),pixelHeight=Math.round(this.height*this.dpr);if(this.canvas.width!==pixelWidth)this.canvas.width=pixelWidth;if(this.canvas.height!==pixelHeight)this.canvas.height=pixelHeight;
       if(!this._hadSize&&this.width>80){this._hadSize=true;this.camera.zoom=this.width<520?.88:clamp(Math.min(this.width/925,this.height/540),.62,1.05);if(this.width<520){this.camera.x=5.8;this.camera.y=6.8;}this._limitCamera();}
@@ -3411,75 +3403,7 @@ return function(ctx,world,b,record,q,draw){
     _screen(p){const center=pt(this.camera.x,this.camera.y);return{x:this.width/2+(p.x-center.x)*this.camera.zoom,y:this.height/2+(p.y-center.y)*this.camera.zoom};}
     _world(screen){const center=pt(this.camera.x,this.camera.y),x=(screen.x-this.width/2)/this.camera.zoom+center.x,y=(screen.y-this.height/2)/this.camera.zoom+center.y;return{x:x/TW+y/TH,y:y/TH-x/TW};}
     _zoomAt(z,p){const before=this._world(p);this.camera.zoom=clamp(z,.38,2.4);const after=this._world(p);this.camera.x+=before.x-after.x;this.camera.y+=before.y-after.y;this._limitCamera();this.options.onView?.(this.view);}
-    _rememberFrame(state){
-      this._paintedView={w:this.width,h:this.height,theme:this.theme,state,zoom:this.camera.zoom,center:pt(this.camera.x,this.camera.y)}
-    }
-    _startPinch(){
-      const [a,b]=this._pointers.values();
-      const p={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
-      this._pinch={rect:this.canvas.getBoundingClientRect(),anchor:this._world(p),distance:Math.max(3,Math.hypot(a.x-b.x,a.y-b.y)),zoom:this.camera.zoom};
-      this.hover=null
-    }
-    _applyPinch(){
-      const gesture=this._pinch;
-      if(!gesture?.pending)return;
-      gesture.pending=false;
-      const [a,b]=this._pointers.values();
-      const p={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
-      const distance=Math.max(3,Math.hypot(a.x-b.x,a.y-b.y));
-      const z=gesture.zoom*distance/gesture.distance;
-      const cam=this.camera;
-      cam.zoom=clamp(z,.38,2.4);
-      const offset=this._world(p);
-      cam.x+=gesture.anchor.x-offset.x;cam.y+=gesture.anchor.y-offset.y;
-      const x=cam.x,y=cam.y;
-      this._limitCamera();
-      // Reverse immediately when fingers change direction at a map or zoom limit.
-      if(cam.zoom!==z||cam.x!==x||cam.y!==y){
-        gesture.distance=distance;gesture.zoom=cam.zoom;gesture.anchor=this._world(p)
-      }
-      this._needsDraw=true;this.options.onView?.(this.view)
-    }
-    _paintPinch(now,time,alpha){
-      // Always sample the original image, never a previously scaled preview.
-      const gesture=this._pinch,cam=this.camera,center=pt(cam.x,cam.y);
-      const {width:w,height:h,dpr,ctx,cover}=this;
-      let shot=gesture.shot;
-      if(!shot){
-        const prev=this._paintedView;
-        if(prev&&prev.w===w&&prev.h===h&&prev.theme===this.theme&&prev.state===this.options.getState()&&
-           Math.abs(center.x-prev.center.x)+w/(2*cam.zoom)<=w/(2*prev.zoom)+.0001&&
-           Math.abs(center.y-prev.center.y)+h/(2*cam.zoom)<=h/(2*prev.zoom)+.0001){
-          const image=document.createElement('canvas');
-          image.width=this.canvas.width;image.height=this.canvas.height;
-          image.getContext('2d',{alpha:false}).drawImage(this.canvas,0,0);
-          shot=gesture.shot={...prev,image}
-        }
-      }
-      let scale=shot?cam.zoom/shot.zoom:1;
-      let dx=shot?(center.x-shot.center.x)*shot.zoom:0,dy=shot?(center.y-shot.center.y)*shot.zoom:0;
-      if(!shot||scale>2.05||Math.abs(dx)+w/(2*scale)>shot.w/2+.001||Math.abs(dy)+h/(2*scale)>shot.h/2+.001){
-        // Extra map around the viewport keeps the edges covered while zooming out.
-        const image=shot?.image||document.createElement('canvas');
-        const pad=shot&&scale>1.5?1.18:Math.min(2.32,Math.max(1.23,1.22*cam.zoom/.38));
-        const sw=Math.ceil(w*pad),sh=Math.ceil(h*pad);
-        const ratio=Math.min(dpr,scale>1.5?1.5:1,Math.sqrt(1000000/(sw*sh)));
-        image.width=Math.ceil(sw*ratio);image.height=Math.ceil(sh*ratio);
-        try{
-          this.ctx=image.getContext('2d',{alpha:false});this.width=sw;this.height=sh;this.dpr=ratio;this.cover=null;
-          this.draw(now,time,alpha)
-        }finally{
-          this.ctx=ctx;this.width=w;this.height=h;this.dpr=dpr;this.cover=cover
-        }
-        shot=gesture.shot={image,w:sw,h:sh,zoom:cam.zoom,center,ratio};
-        scale=1;dx=dy=0
-      }
-      const rx=shot.ratio||shot.image.width/shot.w,ry=shot.ratio||shot.image.height/shot.h;
-      const sw=w/scale,sh=h/scale;
-      ctx.save();ctx.resetTransform();
-      try{ctx.drawImage(shot.image,((shot.w-sw)/2+dx)*rx,((shot.h-sh)/2+dy)*ry,sw*rx,sh*ry,0,0,this.canvas.width,this.canvas.height)}finally{ctx.restore()}
-    }
-    _coords(e){const r=this._pinch?.rect||this.canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+    _coords(e){const r=this.canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
     _listen(target,name,fn,opts){target.addEventListener(name,fn,opts);this._listeners.push([target,name,fn,opts]);}
     _pan(dx,dy){
       const z=this.camera.zoom;
@@ -3491,27 +3415,27 @@ return function(ctx,world,b,record,q,draw){
       const c=this.canvas;
       this._listen(c,'pointerdown',e=>{
         if(e.button>2)return;
-        const p=this._coords(e),pan=this._pointers.size>0||e.button>0||this.options.hand(),hit=this._pointers.size?null:this._pick(p);
+        const p=this._coords(e),pan=e.button>0||this.options.hand(),hit=this._pick(p);
         this._pointers.set(e.pointerId,p);
         this._drag={start:p,last:p,moved:false,hit,pan,mode:pan?'':this.options.strokeMode(hit)};
         this._multi=this._pointers.size>1;
         this.hover=this._world(p);
-        if(this._multi){
-          this._drag.moved=true;this.options.interruptLine();
-          if(this._pointers.size===2)this._startPinch()
-        }
+        if(this._multi){this._drag.moved=true;this.options.interruptLine()}
         try{c.setPointerCapture(e.pointerId)}catch{}
         c.style.cursor='grabbing'
       });
       this._listen(c,'pointermove',e=>{
-        const p=this._coords(e);
-        if(!this._pointers.has(e.pointerId)){if(!this._multi)this.hover=this._world(p);return}
+        const p=this._coords(e);this.hover=this._world(p);
+        if(!this._pointers.has(e.pointerId))return;
         const prev=this._pointers.get(e.pointerId),d=this._drag;
         this._pointers.set(e.pointerId,p);
-        if(this._pinch){
-          this._pinch.pending=true;this.options.requestPaint?.();return
+        if(this._pointers.size>1){
+          this._multi=true;d.moved=true;
+          const other=[...this._pointers].find(([id])=>id!==e.pointerId)[1];
+          const a=Math.hypot(prev.x-other.x,prev.y-other.y),b=Math.hypot(p.x-other.x,p.y-other.y);
+          if(a>3&&b>3)this._zoomAt(this.camera.zoom*b/a,{x:(prev.x+other.x)/2,y:(prev.y+other.y)/2});
+          this._pan((p.x-prev.x)/2,(p.y-prev.y)/2);return
         }
-        if(!this._multi)this.hover=this._world(p);
         if(this._multi||d.cancel)return;
         if(!d.moved&&Math.hypot(p.x-d.start.x,p.y-d.start.y)>6){d.moved=true;if(!d.mode)this.options.manualPan()}
         d.last=p;
@@ -3522,14 +3446,7 @@ return function(ctx,world,b,record,q,draw){
       const up=(e,cancel=false)=>{
         if(!this._pointers.has(e.pointerId))return;
         const d=this._drag,p=this._coords(e),valid=!cancel&&!this._multi&&!d.cancel;
-        const pinching=!!this._pinch;
-        if(pinching)this._applyPinch();
         this._pointers.delete(e.pointerId);
-        if(pinching){
-          this._pinch=null;this._paintedView=null;this._needsDraw=true;
-          if(this._pointers.size>=2)this._startPinch();
-          this.options.requestPaint()
-        }
         if(!this._pointers.size){this._drag=null;this._multi=false;c.style.cursor=this.placement?'crosshair':'grab'}
         if(!valid){this.options.interruptLine();return}
         if(d.moved&&d.mode)this.options.strokeEnd(d.mode,d.hit,this._cell(p),d);
@@ -7824,9 +7741,7 @@ function frame(now){
       accumulator-=.25;saveElapsed+=.25;if(saveElapsed>=30){saveElapsed=0;if(!FarmNet.enabled)FarmSaves.save(state);}}
   }
   const frozen=!!(modalOpen||visitState),dragging=!!world?._pointers.size;
-  const pinchMoved=!!world?._pinch?.pending;
-  if(pinchMoved)world._applyPinch();
-  if(world&&state&&!document.hidden&&!sheetIdle&&!world._multi)advanceCamera(Math.min(.05,dt),accumulator/.25);
+  if(world&&state&&!document.hidden&&!sheetIdle)advanceCamera(Math.min(.05,dt),accumulator/.25);
   if(layoutPending){cover=measureCover();if(world)world._needsDraw=true}
   const ratio=cover?.ratio||0,covered=ratio>0;
   if(world)world.cover=cover;
@@ -7838,18 +7753,8 @@ function frame(now){
     const shown=visitState||state,key=[world.camera.x,world.camera.y,world.camera.zoom,world.width,world.height,world.dpr,world.theme,world.selectedId,world.hover?.x,world.hover?.y,placement?.type,placement?.rotation].join('|');
     const dirty=world._needsDraw||shown!==lastPaintState||key!==lastPaintKey;
     const live=!frozen&&!dirty&&!dragging&&world.sceneChanges(shown);
-    let preview=false;
-    if(pinchMoved&&ratio<.999){
-      try{
-        world._paintPinch(now,visitState?visitState.time:animationTime,accumulator/.25);
-        world._paintedView=null;world._pinch.lastMove=now;preview=true
-      }catch(error){world._pinch.shot=null;world._needsDraw=true;console.warn('Pinch preview failed',error)}
-    }else if(world._pinch?.shot){
-      if(now-world._pinch.lastMove<115)preview=true;
-      else{world._pinch.shot=null;world._needsDraw=true}
-    }
-    if(!preview&&ratio<.999&&(dirty||dragging||live)){
-      try{world.draw(now,visitState?visitState.time:animationTime,accumulator/.25);world._rememberFrame(shown);world._sheetSurface=behindSheet?surface:null;world._needsDraw=false;lastPaintKey=key;lastPaintState=shown;}
+    if(ratio<.999&&(dirty||dragging||live)){
+      try{world.draw(now,visitState?visitState.time:animationTime,accumulator/.25);world._sheetSurface=behindSheet?surface:null;world._needsDraw=false;lastPaintKey=key;lastPaintState=shown;}
       catch(error){renderFailed=true;world._needsDraw=true;if(now-lastFrameErrorAt>=5000){lastFrameErrorAt=now;console.error('Farm render failed:',error);}}
     }
   }
@@ -7859,7 +7764,6 @@ function frame(now){
   const normal=active?(economyMode?20:30):world?._ambientMotion?(economyMode?12:16):(economyMode?6:8);
   const ceiling=ratio<.39?(economyMode?16:24):ratio<.71?(economyMode?14:20):(economyMode?10:12);
   const fps=covered&&!dragging?Math.min(normal,ceiling):normal;
-  if(pinchMoved){deadline=0;queueFrame(120);return}
   const interval=renderFailed||document.hidden||ratio>=.999||frozen&&!dragging?250:behindSheet?200:1000/fps;
   if(!deadline||Math.abs(deadline-now)>interval)deadline=now;
   deadline+=interval;
@@ -7878,7 +7782,6 @@ function saveOnExit(){
 document.addEventListener('visibilitychange',()=>{
   lastFrame=performance.now();
   if(document.hidden){
-   if(world?._pointers.size)world._cancelTouches();
    clearTimeout(frameTimer);frameTimer=null;
    if(frameRequest!==null)cancelAnimationFrame(frameRequest);frameRequest=null;saveOnExit()
  }else{exitSave=null;wakeFrame()}
@@ -7913,7 +7816,7 @@ async function init(){
   try{await FarmSaves.open(saveStatus);state=await FarmSaves.load();cloudLoaded=true;}catch(e){saveStatus('error',e.message);if(FarmSaves.cloudMode&&!FarmNet.configured){$('loading').innerHTML='<h1>Не удалось загрузить ферму</h1><p class="small">'+h(e.message)+'</p><p class="note topgap">Облачный прогресс не заменён новой фермой.</p><button class="btn topgap" id="retryCloud">Повторить подключение</button>';$('retryCloud').onclick=()=>location.reload();return;}}
   state=await openFarmAtBoot(state,cloudLoaded);
   if(!state)state=FC.create();FC.migrateCare(state);lastLevel=state.level;
-  world=new FarmWorld($('world'),{getState:()=>visitState||state,getMode:()=>ux.multi?'plots':arranging?'arrange':'',multi:()=>ux.multi,hand:()=>!!(ux.hand||ux.plan||ux.after),manualPan:stopTrack,interruptLine,preview:()=>ux.plan||ux.draft,tracked:()=>ux.follow,strokeMode,strokeEnd,chosen:id=>ux.multi&&ux.plots.has(id),onPick,onView:updateLandTitle,requestPaint:wakeFrame});
+  world=new FarmWorld($('world'),{getState:()=>visitState||state,getMode:()=>ux.multi?'plots':arranging?'arrange':'',multi:()=>ux.multi,hand:()=>!!(ux.hand||ux.plan||ux.after),manualPan:stopTrack,interruptLine,preview:()=>ux.plan||ux.draft,tracked:()=>ux.follow,strokeMode,strokeEnd,chosen:id=>ux.multi&&ux.plots.has(id),onPick,onView:updateLandTitle});
   world.setTheme(theme);world.setEconomy(economyMode);world.home();
   const buildingsReady=world.preloadVisibleBuildingSprites();
   await FarmWorld.ready;
