@@ -1135,13 +1135,13 @@ function roadLayout(s){
 }
 function roadMap(s){return roadLayout(s).speeds;}
 function roadSpeed(s,x,y){return roadMap(s).get(Math.floor(x+.5)+','+Math.floor(y+.5))||1;}
-function travelStep(a,b,leftBoost,rightBoost){
+function travelStep(a,b,leftBoost,rightBoost,result={}){
   const paved=a>1&&b>1?.5:.35;
   const cap=FARM_RULES.movementMax;
   const leftBase=Math.min(cap,leftBoost),rightBase=Math.min(cap,rightBoost);
   const left=Math.min(cap,leftBoost*a),right=Math.min(cap,rightBoost*b);
-  return {time:(.5-paved)/leftBase+(.5-paved)/rightBase+paved/left+paved/right,
-    dirt:1-paved*(Number(a>1)+Number(b>1))};
+  result.time=(.5-paved)/leftBase+(.5-paved)/rightBase+paved/left+paved/right;
+  result.dirt=1-paved*(Number(a>1)+Number(b>1));return result;
 }
 function terrainStep(roads,x,y,u,v,boost){
   const a=roads[cellIndex(x,y)]||1,b=roads[cellIndex(u,v)]||1;
@@ -1443,13 +1443,41 @@ function rerouteWorkers(s,obstaclesChanged=true,moved=null){
 // One shared grid per layout. Results belong only to the cache that requested them.
 const PATH_PENDING=Symbol('path pending');
 let pathThread,threadGrid,pathId=0;
-const pathJobs=new Map();
+const pathJobs=new Map(),routeBacklog=[];
+let pumpScheduled=false;
+function requestRoutes(){
+ if(pumpScheduled)return;
+ pumpScheduled=true;
+ queueMicrotask(()=>{pumpScheduled=false;drainRoutes()})
+}
+function drainRoutes(){
+ if(!pathThread)return;
+ try{
+  // Keep the worker fed, while allowing urgent jobs to overtake waiting work.
+  while(pathJobs.size<2&&routeBacklog.length){
+   const now=performance.now();
+   let index=0;
+   if(now-routeBacklog[0].since<450){
+    for(let i=1;i<routeBacklog.length;i++)if(routeBacklog[i].priority>routeBacklog[index].priority)index=i
+   }
+   const job=routeBacklog.splice(index,1)[0];
+   if(!job.valid()){clearTimeout(job.timer);continue}
+   const {id,start,destinations,maxSpeed,tiles,speed,boosts}=job;
+   if(threadGrid?.tiles!==tiles||threadGrid.speedByCell!==speed||threadGrid.boosts!==boosts){
+    threadGrid={tiles,speedByCell:speed,boosts};pathThread.postMessage(threadGrid)
+   }
+   pathJobs.set(id,job);
+   pathThread.postMessage({id,start,destinations,maxSpeed})
+  }
+ }catch{stopPathThread()}
+}
 function stopPathThread(){
   pathThread?.terminate();pathThread=null;threadGrid=null;
   for(const job of pathJobs.values())clearTimeout(job.timer);
-  pathJobs.clear();
+  for(const job of routeBacklog)clearTimeout(job.timer);
+  pathJobs.clear();routeBacklog.length=0;
 }
-function queuePath(paths,key,remember,start,destinations,tiles,speed,boosts,maxSpeed){
+function queuePath(paths,key,remember,start,destinations,tiles,speed,boosts,maxSpeed,priority,valid){
   if(pathThread===null||typeof Worker==='undefined')return false;
   try{
     if(!pathThread){
@@ -1469,18 +1497,22 @@ function queuePath(paths,key,remember,start,destinations,tiles,speed,boosts,maxS
       pathThread.onerror=pathThread.onmessageerror=stopPathThread;
       pathThread.onmessage=({data})=>{
         const job=pathJobs.get(data.id);if(!job)return;
-        clearTimeout(job.timer);pathJobs.delete(data.id);job.remember(data.path);
+        clearTimeout(job.timer);pathJobs.delete(data.id);if(job.valid())job.remember(data.path);drainRoutes();
       };
     }
     for(const job of pathJobs.values())if(job.paths===paths&&job.key===key)return true;
-    if(pathJobs.size>=12)return false;
-    if(threadGrid?.tiles!==tiles||threadGrid.speedByCell!==speed||threadGrid.boosts!==boosts){
-      threadGrid={tiles,speedByCell:speed,boosts};
-      pathThread.postMessage(threadGrid);
+    for(const job of routeBacklog)if(job.paths===paths&&job.key===key){
+      job.priority=Math.max(priority,job.priority);return true
     }
-    const id=++pathId;
-    pathJobs.set(id,{paths,key,remember,timer:setTimeout(stopPathThread,1500)});
-    pathThread.postMessage({id,start,destinations,maxSpeed});return true;
+    const job={id:++pathId,paths,key,remember,start,destinations,tiles,speed,boosts,maxSpeed,priority,valid,since:performance.now()};
+    job.timer=setTimeout(()=>{
+      if(pathJobs.has(job.id))stopPathThread();
+      else{
+       const i=routeBacklog.indexOf(job);
+       if(i!==-1){routeBacklog.splice(i,1);if(job.valid())stopPathThread()}
+      }
+    },1500);
+    routeBacklog.push(job);requestRoutes();return true;
   }catch{stopPathThread();return false;}
 }
 const regionsByGrid=new WeakMap();
@@ -1562,64 +1594,76 @@ function findPath(s,w,b,boost,background=false){
   // A* minimizes travel time. Dirt distance breaks equal-time ties in favor of roads.
   const maxSpeed=Math.min(FARM_RULES.movementMax,(typeof boost==='function'?field.maxBoost:boost)*(1+ROAD_LEVELS.at(-1).speed));
   if(background&&boost===field.boost&&destinations.every(p=>Math.abs(p.x-start.x)+Math.abs(p.y-start.y)>=12)
-     &&queuePath(paths,cacheKey,remember,start,destinations,tiles,roads.speedByCell,sectorBoosts,maxSpeed))return PATH_PENDING;
+     &&queuePath(paths,cacheKey,remember,start,destinations,tiles,roads.speedByCell,sectorBoosts,maxSpeed,Number(background),
+        ()=>navigation.get(s)===nav&&nav.paths===paths&&nav.roadLayout===roads&&nav.dispatch===field))return PATH_PENDING;
   return remember(solveRoute(start,destinations,keys,tiles,roads,boostAt,maxSpeed));
 }
 function solveRoute(start,destinations,keys,tiles,roads,boostAt,maxSpeed){
-  const heuristic=(x,y)=>{
-    let distance=Infinity;
-    for(const p of destinations)distance=Math.min(distance,Math.abs(p.x-x)+Math.abs(p.y-y));
-    return distance/maxSpeed;
-  };
-  const heap=[];
-  const less=(a,b)=>a.f<b.f-1e-9||Math.abs(a.f-b.f)<1e-9&&(a.dirt<b.dirt||a.dirt===b.dirt&&a.serial<b.serial);
-  const push=node=>{
-    let i=heap.length;heap.push(node);
-    while(i){
-      const parent=(i-1)>>1;
-      if(!less(node,heap[parent]))break;
-      heap[i]=heap[parent];i=parent;
+  // The heap contains insertion indices, preserving the original tie order.
+  // Immutable parent indices also survive a cheaper second visit to a cell.
+  let pool=solveRoute.pool;
+  if(!pool||pool.seen.length!==tiles.length){
+    pool=solveRoute.pool={seen:new Uint32Array(tiles.length),best:new Int32Array(tiles.length),
+      estimate:new Float64Array(tiles.length),epoch:0,capacity:0};
+  }
+  if(++pool.epoch>=4294967295){pool.seen.fill(0);pool.epoch=1}
+  const {seen,best,estimate,epoch}=pool,step={};
+  let {cells,parent,cost,dirt,score,heap}=pool;
+  function grow(){
+    const n=pool.capacity?pool.capacity*2:512;
+    const extend=(old,Type)=>{const a=new Type(n);if(old)a.set(old);return a};
+    cells=pool.cells=extend(cells,Int32Array);parent=pool.parent=extend(parent,Int32Array);
+    cost=pool.cost=extend(cost,Float64Array);dirt=pool.dirt=extend(dirt,Float64Array);
+    score=pool.score=extend(score,Float64Array);heap=pool.heap=extend(heap,Int32Array);pool.capacity=n
+  }
+  const less=(a,b)=>score[a]<score[b]-1e-9||Math.abs(score[a]-score[b])<1e-9&&(dirt[a]<dirt[b]||dirt[a]===dirt[b]&&a<b);
+  let length=0,count=0,visited=0;
+  function push(cell,x,y,g,d,prev){
+    if(count===pool.capacity)grow();
+    const id=count++;
+    if(seen[cell]!==epoch){
+      let distance=Infinity;
+      for(let j=0;j<destinations.length;j++){
+        const p=destinations[j];distance=Math.min(distance,Math.abs(p.x-x)+Math.abs(p.y-y))
+      }
+      estimate[cell]=distance/maxSpeed;seen[cell]=epoch
     }
-    heap[i]=node;
-  };
-  const pop=()=>{
-    const head=heap[0],tail=heap.pop();
-    if(heap.length){
+    cells[id]=cell;parent[id]=prev;cost[id]=g;dirt[id]=d;score[id]=g+estimate[cell];best[cell]=id;
+    let i=length++;
+    while(i){const p=(i-1)>>1;if(!less(id,heap[p]))break;heap[i]=heap[p];i=p}
+    heap[i]=id
+  }
+  push(cellIndex(start.x,start.y),start.x,start.y,0,0,-1);
+  while(length&&visited<32768){
+    const id=heap[0],tail=heap[--length],at=cells[id];
+    if(length){
       let i=0;
       while(true){
         let next=i,left=i*2+1,right=left+1;
-        if(left<heap.length&&less(heap[left],tail))next=left;
-        if(right<heap.length&&less(heap[right],next===i?tail:heap[next]))next=right;
-        if(i===next)break;
-        heap[i]=heap[next];i=next;
+        if(left<length&&less(heap[left],tail))next=left;
+        if(right<length&&less(heap[right],next===i?tail:heap[next]))next=right;
+        if(i===next)break;heap[i]=heap[next];i=next
       }
-      heap[i]=tail;
+      heap[i]=tail
     }
-    return head;
-  };
-  let serial=0,visited=0;
-  const first={...start,cell:cellIndex(start.x,start.y),g:0,dirt:0,f:heuristic(start.x,start.y),parent:null,serial:serial++};
-  const best=new Map([[first.cell,first]]);
-  push(first);
-  while(heap.length&&visited<32768){
-    const node=pop();
-    if(best.get(node.cell)!==node)continue;
+    if(best[at]!==id)continue;
     visited++;
-    if(keys.has(node.cell)){
+    if(keys.has(at)){
       const path=[];
-      for(let at=node;at;at=at.parent)path.push({x:at.x,y:at.y});
-      return path.reverse();
+      for(let i=id;i>=0;i=parent[i]){
+        const cell=cells[i];path.push({x:cell%GRID_STRIDE+GRID_MIN-1,y:Math.floor(cell/GRID_STRIDE)+GRID_MIN-1})
+      }
+      return path.reverse()
     }
-    const leftSpeed=roads.speedByCell[node.cell]||1,leftBoost=boostAt(node.x,node.y,node.cell);
-    for(const offset of PATH_DIRECTIONS){
-      const cell=node.cell+offset;
+    const a=roads.speedByCell[at]||1,boost=boostAt(at%GRID_STRIDE+GRID_MIN-1,Math.floor(at/GRID_STRIDE)+GRID_MIN-1,at);
+    for(let i=0;i<PATH_DIRECTIONS.length;i++){
+      const cell=at+PATH_DIRECTIONS[i];
       if(!tiles[cell])continue;
       const x=cell%GRID_STRIDE+GRID_MIN-1,y=Math.floor(cell/GRID_STRIDE)+GRID_MIN-1;
-      const step=travelStep(leftSpeed,roads.speedByCell[cell]||1,leftBoost,boostAt(x,y,cell));
-      const g=node.g+step.time,dirt=node.dirt+step.dirt,old=best.get(cell);
-      if(old&&(old.g<g-1e-9||Math.abs(old.g-g)<1e-9&&old.dirt<=dirt))continue;
-      const next={x,y,cell,g,dirt,parent:node,f:g+heuristic(x,y),serial:serial++};
-      best.set(cell,next);push(next);
+      travelStep(a,roads.speedByCell[cell]||1,boost,boostAt(x,y,cell),step);
+      const g=cost[id]+step.time,d=dirt[id]+step.dirt,old=best[cell];
+      if(seen[cell]===epoch&&(cost[old]<g-1e-9||Math.abs(cost[old]-g)<1e-9&&dirt[old]<=d))continue;
+      push(cell,x,y,g,d,id)
     }
   }
   return null;
@@ -1675,10 +1719,10 @@ function workerTick(s,dt){
  const batch=new Set((s.harvestBatch||[]).filter(id=>ripePlot(s,buildingById(s,id))));
  const reserved=new Set(s.workers.filter(w=>w.target&&w.action!=='home'&&w.action!=='marketReturn').map(w=>w.target+':'+w.action));
  const clear=w=>{reserved.delete(w.target+':'+w.action);w.target=null;w.action=null;w.path=[];delete w.workUntil;};
- const route=(w,b,action,path=findPath(s,w,b,boost,!w.target&&action!=='home'&&!sum(w.cargo)))=>{if(path===PATH_PENDING)throw PATH_PENDING;if(!path)return false;w.target=b.id;w.action=action;w.path=path;w.atHome=false;delete w.workUntil;w.status=action==='home'?'Идёт домой':action==='marketReturn'?'Несёт груз на склад':action==='marketDeliver'?'Несёт товары на рынок':action==='marketPickup'?'Идёт за излишками':(WORK_LABELS[action]||'Работа')+' · идёт к объекту';const j=workOrderIndex(s).byId.get(w.orderId);if(j)j.status=w.name+': '+w.status;return true;};
+ const route=(w,b,action,path=findPath(s,w,b,boost,!w.target&&action!=='home'&&!sum(w.cargo)?(action==='repair'||action==='extinguish'?10:w.priority||1):false))=>{if(path===PATH_PENDING)throw PATH_PENDING;if(!path)return false;w.target=b.id;w.action=action;w.path=path;w.atHome=false;delete w.workUntil;w.status=action==='home'?'Идёт домой':action==='marketReturn'?'Несёт груз на склад':action==='marketDeliver'?'Несёт товары на рынок':action==='marketPickup'?'Идёт за излишками':(WORK_LABELS[action]||'Работа')+' · идёт к объекту';const j=workOrderIndex(s).byId.get(w.orderId);if(j)j.status=w.name+': '+w.status;return true;};
  const sendCargo=w=>{const warehouse=nearestHarvestWarehouse(s,w,boost);if(!warehouse){w.status='Ждёт места на доступном складе · груз сохранён';const j=workOrderIndex(s).byId.get(w.orderId);if(j)j.status=w.name+': '+w.status;w.waitUntil=s.time+TUNING.workerIdleSeconds;return false;}return route(w,warehouse.b,'marketReturn',warehouse.path);};
  const finishOrder=w=>{const j=workOrderIndex(s).byId.get(w.orderId);if(j&&!sum(j.remaining))cancelWork(s,j,false);delete w.orderId;};
- const candidates=[];
+ const pendingOrders=new Set();
  const schedule=w=>{
   if(sum(w.cargo)){
    if(!w.harvestCargo&&w.marketId){const m=buildingById(s,w.marketId);if(m?.type==='market'&&built(s,m)&&marketStats(m).capacity>sum(m.output)&&route(w,m,'marketDeliver'))return true;}
@@ -1688,10 +1732,12 @@ function workerTick(s,dt){
   const assigned=s.workOrders.length?new Set(s.workers.filter(v=>v!==w&&v.orderId).map(v=>v.orderId)):null;
   const index=workOrderIndex(s);
   const jobs=index.byPriority??=[...s.workOrders].sort((a,b)=>Number(['repair','extinguish'].includes(b.action))-Number(['repair','extinguish'].includes(a.action))||a.created-b.created);
-  const assignOrders=emergency=>{for(const j of jobs){if(['repair','extinguish'].includes(j.action)!==emergency)continue;if(assigned.has(j.id))continue;if(['harvest','collect','well','forage','clear'].includes(j.action)&&!storageReady){j.status='Ждёт места на доступном складе';continue;}const b=buildingById(s,j.target);if(!b)continue;const site=j.site?{...j.site,id:b.id}:b;if(route(w,site,j.action)){w.orderId=j.id;j.status=w.name+': '+w.status;return true;}j.status='Нет прохода к месту работы';}return false;};
+  const assignOrders=emergency=>{for(const j of jobs){if(['repair','extinguish'].includes(j.action)!==emergency)continue;if(assigned.has(j.id)||pendingOrders.has(j.id))continue;if(['harvest','collect','well','forage','clear'].includes(j.action)&&!storageReady){j.status='Ждёт места на доступном складе';continue;}const b=buildingById(s,j.target);if(!b)continue;const site=j.site?{...j.site,id:b.id}:b;pendingOrders.add(j.id);if(route(w,site,j.action)){w.orderId=j.id;j.status=w.name+': '+w.status;return true;}pendingOrders.delete(j.id);j.status='Нет прохода к месту работы';}return false;};
   if(assignOrders(true))return true;
   if(w.unpaid)return false;
-  for(const id of batch){const b=buildingById(s,id);if(storageReady&&b&&!index.byTarget.has(id)&&!reserved.has(id+':harvest')&&canApproach(s,w,b)&&route(w,b,'harvest')){reserved.add(id+':harvest');return true;}}
+  for(const id of batch){const b=buildingById(s,id);if(storageReady&&b&&!index.byTarget.has(id)&&!reserved.has(id+':harvest')&&canApproach(s,w,b)){
+   reserved.add(id+':harvest');if(route(w,b,'harvest'))return true;reserved.delete(id+':harvest')
+  }}
   if(assignOrders(false))return true;
   const marketKey=w.task+':'+(w.buildingId||'');
   if(!markets.has(marketKey))markets.set(marketKey,marketJob(s,w));
@@ -1704,18 +1750,35 @@ function workerTick(s,dt){
     const action=taskFor(s,w,b,room);
     if(action&&(storageReady||!['harvest','collect','well'].includes(action)))choices.push({b,action,lock:b.id+':'+action,rank:taskRanks[action]??4,priority:b.settings.priority||1});
    }
+   const groups=new Map();
+   for(const t of choices){
+    const k=t.rank+':'+t.priority;
+    if(!groups.has(k))groups.set(k,{rank:t.rank,priority:t.priority,items:[]});
+    groups.get(k).items.push(t)
+   }
+   choices=[...groups.values()].sort((a,b)=>a.rank-b.rank||b.priority-a.priority);
    tasks.set(key,choices)
   }
   if(!choices.length)return false;
   const nav=navigationIndex(s),labels=walkRegions(walkableGrid(s));
   const x=Math.round(w.x),y=Math.round(w.y),origin=inGrid(x,y)?labels[cellIndex(x,y)]:0;
-  candidates.length=0;
-  for(const t of choices){
-   if((w.buildingId&&t.b.id!==w.buildingId&&t.b.type!=='well')||reserved.has(t.lock))continue;
-   if(reaches(approaches(s,nav,t.b),labels,origin))candidates.push(t)
+  for(const group of choices){
+   let failed;
+   for(;;){
+    let best=null,dist=Infinity;
+    for(const t of group.items){
+     if((w.buildingId&&t.b.id!==w.buildingId&&t.b.type!=='well')||reserved.has(t.lock)||failed?.has(t))continue;
+     const d=Math.abs(t.b.x-w.x)+Math.abs(t.b.y-w.y);
+     if(d>=dist||!reaches(approaches(s,nav,t.b),labels,origin))continue;
+     best=t;dist=d
+    }
+    if(!best)break;
+    reserved.add(best.lock);
+    if(route(w,best.b,best.action))return true;
+    reserved.delete(best.lock);
+    (failed??=new Set()).add(best)
+   }
   }
-  candidates.sort((a,b)=>a.rank-b.rank||b.priority-a.priority||Math.abs(a.b.x-w.x)+Math.abs(a.b.y-w.y)-Math.abs(b.b.x-w.x)-Math.abs(b.b.y-w.y));
-  for(const {b,action}of candidates)if(route(w,b,action)){reserved.add(b.id+':'+action);return true;}
   return false;
  };
  const baseSpeed=TUNING.workerSpeed+Math.min(TUNING.workerMaxBonus,(s.tech||0)*TUNING.workerTechSpeed);
@@ -3460,7 +3523,7 @@ return function(ctx,world,b,record,q,draw){
         if(q.x+70>=r.left&&q.x-70<=r.right&&q.y+60>=r.top&&q.y-115<=r.bottom)return true
       }
       if(view.tall.some(b=>b.incident||b.queue?.length||b.upgrade||b.constructionUntil>this._drawnTime||b.type==='market'||b.type==='orchard'||b.output&&Object.keys(b.output).length))return true;
-      if(view.beds.some(b=>b.plant||b.upgrade||b.weedStage))return true;
+      if((view.shownBeds||view.beds).some(b=>b.plant||b.upgrade||b.weedStage))return true;
       if(this._hadDynamic)return true;
       this._drawnTime=s.time;return false
     }
@@ -3537,7 +3600,8 @@ return function(ctx,world,b,record,q,draw){
       const selected=sceneKey.byId.get(this.selectedId);
       if(z>=.5)this._paintTerrain(c,sceneKey,center);else this._grass=null;
       if(coastal)this._coast(c,corners);
-      this._roads(c,groundPaths,roadLayout);this._ownershipBoundary(c,s);const dispatcher=selected?.type==='automation'?selected:null;if(dispatcher){const cx=Math.floor(dispatcher.x/16),cy=Math.floor(dispatcher.y/16);tile(c,cx*16,cy*16,16,16,'#d9e8a421','#dce4a3',1);}
+      if(coastal||z<.5){this._roads(c,groundPaths,roadLayout);this._ownershipBoundary(c,s)}
+      const dispatcher=selected?.type==='automation'?selected:null;if(dispatcher){const cx=Math.floor(dispatcher.x/16),cy=Math.floor(dispatcher.y/16);tile(c,cx*16,cy*16,16,16,'#d9e8a421','#dce4a3',1);}
       const selectedRoad=sceneKey.paths.get(this.selectedId);
       if(selectedRoad)tile(c,selectedRoad.x,selectedRoad.y,1,1,'#fae56d24','#fae681',2);
       const selectedGate=selected?.type==='gate'?selected:null;
@@ -3558,6 +3622,7 @@ return function(ctx,world,b,record,q,draw){
       // Water is part of the ground, not a tall object: paint ponds before
       // trees and buildings regardless of the pond footprint/depth value.
       // Keep all non-water objects depth-sorted as before.
+      this._visibleWater=false;
       for(const o of ponds)this._nature(c,o.data,s.seed);
       for(const b of sceneKey.shadows)this._structureShadow(c,b);
       // Plots and their badges belong below people; tall scenery keeps depth sorting.
@@ -3565,7 +3630,7 @@ return function(ctx,world,b,record,q,draw){
       for(const b of visibleBeds){if(this.options.chosen?.(b.id))tile(c,b.x,b.y,1,1,'#ffdc385e','#fff79a',2.4);if(!this.options.getMode?.())this._status(c,b,pal);}
       const ordered=this._orderPeople(objects,people,sceneKey);
       this._activeMotion=people.some(p=>p.data.moving||p.data.visual?.until>this._time)||this._effects.length>0;
-      this._ambientMotion=people.length>0||coastal||ponds.length>0||/rain|дожд|pest/.test(s.event?.type)||tall.some(b=>b.incident||['mill','kennel','barn','coop','sheep','fountain','bakery','cheese','jam','house','cottage','fishery','pond_decor','sawmill','complex','automation','dairy'].includes(b.type))||visibleBeds.some(b=>b.plant?.watered&&z>=.6);
+      this._ambientMotion=people.length>0||coastal||this._visibleWater||/rain|дожд|pest/.test(s.event?.type)||tall.some(b=>this._inViewport(b.x,b.y,b.w,b.h,sceneKey.bounds)&&(b.incident||['mill','kennel','barn','coop','sheep','fountain','bakery','cheese','jam','house','cottage','fishery','pond_decor','sawmill','complex','automation','dairy'].includes(b.type)))||visibleBeds.some(b=>b.plant?.watered&&z>=.6);
       this._eventSeen=s.event?.type;this._drawnTime=s.time;
       this._hadDynamic=!this._ambientMotion&&(beds.some(b=>b.plant||b.upgrade||b.weedStage)||tall.some(b=>b.queue?.length||b.upgrade||b.constructionUntil>s.time||Object.keys(b.output||{}).length));
       this._paintScenery(c,ordered,s);
@@ -3619,7 +3684,6 @@ return function(ctx,world,b,record,q,draw){
       if(o.kind!=='building')return false;
       const b=o.data;
       if(b.type==='fence'&&!this.placement&&b.id!==this.selectedId)return true;
-      if(b.type==='plot')return true; // Already painted at ground depth.
       if(b.incident||b.id===this.selectedId||['mill','kennel','barn','coop','sheep'].includes(b.type))return false;
       const record=optionalBuildingImage(b,this);
       return record?.status==='ready'&&!SPRITE_CHIMNEYS[record.name];
@@ -3846,17 +3910,23 @@ return function(ctx,world,b,record,q,draw){
     }
     _paintTerrain(c,view,center){
       const size=Math.ceil(this.dpr*49),w=c.canvas.width+2*size,h=c.canvas.height+2*size;
-      const paint=ctx=>{for(const t of this._terrainVisible)this._terrainDetails(ctx,t.cx,t.cy)};
+      const paint=ctx=>{
+        for(const t of this._terrainVisible)this._terrainDetails(ctx,t.cx,t.cy);
+        if(!view.coastal){
+          ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+          this._roads(ctx,view.groundPaths,view.roads);this._ownershipBoundary(ctx,this._s);ctx.restore()
+        }
+      };
       if(w*h>1800000){this._grass=null;paint(c);return}
       const buffer=this._grass??=document.createElement('canvas');
       const scale=this.camera.zoom*this.dpr;
       const x=(view.center.x-center.x)*scale-size,y=(view.center.y-center.y)*scale-size;
-      if(buffer.width!==w||buffer.height!==h||this._grassView!==view||this._grassScale!==scale){
+      if(buffer.width!==w||buffer.height!==h||this._grassView!==view||this._grassScale!==scale||this._grassTheme!==this.theme){
         if(buffer.width!==w)buffer.width=w;if(buffer.height!==h)buffer.height=h;
         const g=buffer.getContext('2d');if(!g){paint(c);return}
         g.resetTransform();g.clearRect(0,0,w,h);
         const m=c.getTransform();g.setTransform(m.a,m.b,m.c,m.d,m.e-x,m.f-y);
-        paint(g);this._grassView=view;this._grassScale=scale
+        paint(g);this._grassTheme=this.theme;this._grassView=view;this._grassScale=scale
       }
       c.save();c.resetTransform();c.drawImage(buffer,x,y);c.restore()
     }
@@ -3938,6 +4008,11 @@ return function(ctx,world,b,record,q,draw){
       const v=f.water,p=pt(x+w/2,y+h/2),
         rx=(w+h)*TW/4*.78,ry=(w+h)*TH/4*.68,sx=rx*2/v.w,sy=ry*2/v.h,
         left=p.x-(v.x+v.w/2)*sx,top=p.y-(v.y+v.h/2)*sy;
+      const bounds=this._viewGeometry?.bounds;
+      if(c===this.ctx&&bounds){
+        if(left>bounds.right||left+f.w*sx<bounds.left||top>bounds.bottom||top+f.h*sy<bounds.top)return;
+        if(p.x+rx*.4+6>=bounds.left&&p.x-rx*.4-6<=bounds.right&&p.y+ry*.5+3>=bounds.top&&p.y-ry*.5-3<=bounds.bottom)this._visibleWater=true
+      }
       // Only the thin bank edge casts contact shade; the water remains flat.
       c.drawImage(image,f.x,f.y,f.w,f.h,left,top,f.w*sx,f.h*sy);
       // Small central paths keep fish and moving glints clear of the shoreline.
@@ -4015,16 +4090,37 @@ return function(ctx,world,b,record,q,draw){
       if(this._plantScale!==scale){this._plantScale=scale;this._plantFrames?.clear()}
       const cache=this._plantFrames??=new Map();
       const stage=Math.floor(Math.min(1,progress)*100),key=crop+':'+scale+':'+stage;
-      let img=cache.get(key);
-      if(!img){
-        img=document.createElement('canvas');img.width=32*scale;img.height=48*scale;
-        const pen=img.getContext('2d');pen.setTransform(scale,0,0,scale,16*scale,35*scale);
+      let frame=cache.get(key);
+      if(!frame){
+        const src=this._plantScratch??=document.createElement('canvas');
+        const w=32*scale,h=48*scale;
+        src.width=w;src.height=h;
+        const pen=src.getContext('2d',{willReadFrequently:true});
+        pen.setTransform(scale,0,0,scale,16*scale,35*scale);
         this._plantArt(pen,crop,stage===100?1:(stage+.5)/100);
-        if(cache.size>=80)cache.delete(cache.keys().next().value);cache.set(key,img)
+        let x=w,y=h,right=0,bottom=0;
+        try{
+          const pixels=pen.getImageData(0,0,w,h).data;
+          for(let row=0;row<h;row++){
+            const start=row*w*4+3;let lo=0,hi=w-1;
+            while(lo<w&&!pixels[start+4*lo])lo++;
+            if(lo===w)continue;
+            while(hi>lo&&!pixels[start+4*hi])hi--;
+            x=Math.min(x,lo);right=Math.max(right,hi+1);y=Math.min(y,row);bottom=row+1
+          }
+        }catch{right=bottom=0}
+        if(!bottom){x=y=0;right=w;bottom=h}
+        x=Math.max(0,x-2);y=Math.max(0,y-2);
+        const img=document.createElement('canvas');
+        img.width=Math.min(w,right+2)-x;img.height=Math.min(h,bottom+2)-y;
+        img.getContext('2d').drawImage(src,-x,-y);
+        frame={img,x:x/scale-16,y:y/scale-35,w:img.width/scale,h:img.height/scale};
+        if(cache.size>=80)cache.delete(cache.keys().next().value);cache.set(key,frame)
       }
-      if(z<.6){c.drawImage(img,a.x-16,a.y-35,32,48);return}
-      c.save();c.translate(a.x,a.y);c.rotate(Math.sin(this._time*1.2+phase+n*2)*(['strawberry','pumpkin','carrot'].includes(crop)?.025:.055));
-      c.drawImage(img,-16,-35,32,48);c.restore();
+      const {img,x,y,w,h}=frame;
+      if(z<.6){c.drawImage(img,a.x+x,a.y+y,w,h);return}
+      c.save();c.translate(a.x,a.y);c.rotate(Math.sin(this._time*1.2+phase+n*2)*((crop==='strawberry'||crop==='pumpkin'||crop==='carrot')?.025:.055));
+      c.drawImage(img,x,y,w,h);c.restore();
     }
     _plantArt(c,crop,progress){
       c.save();c.lineWidth=.35;
@@ -4153,7 +4249,7 @@ return function(ctx,world,b,record,q,draw){
 
     _orderPeople(objects,people,sceneKey){
       if(this._sceneryKey!==sceneKey||!this._sortedScenery){
-        this._sortedScenery=objects.slice().sort((a,b)=>a.depth-b.depth);
+        this._sortedScenery=objects.filter(o=>!(o.kind==='building'&&o.data.type==='plot'||o.kind==='nature'&&o.data.type==='pond')).sort((a,b)=>a.depth-b.depth);
         this._sceneryKey=sceneKey;
         this._occluders=[];
         for(const [index,o] of this._sortedScenery.entries()){
@@ -5511,10 +5607,10 @@ return function(ctx,world,b,record,q,draw){
           if(previous?.drawable)layer.fallback={drawable:previous.drawable,pixels:previous.pixels};
           previous?.dispose();
           layer.scale=scale;
-          layer.bitmap=roadImage(layer.art,scale,()=>{layer.fallback=null;this._needsDraw=true;});
+          layer.bitmap=roadImage(layer.art,scale,()=>{layer.fallback=null;this._grassView=null;this._needsDraw=true;});
         }
         const art=layer.art,drawable=layer.bitmap.drawable||layer.fallback?.drawable;
-        if(this._occluded(art.x,art.y,art.width,art.height))continue;
+        if(c===this.ctx&&this._occluded(art.x,art.y,art.width,art.height))continue;
         if(drawable)c.drawImage(drawable,art.x,art.y,art.width,art.height);
         else for(const b of roads)this._decor(c,b,G.FC.BUILDINGS[b.type]);
       }
@@ -5670,7 +5766,7 @@ return function(ctx,world,b,record,q,draw){
       this._observed.set(b.id,current);if(this._observed.size>800)this._observed.delete(this._observed.keys().next().value);
     }
     _particles(c){
-      this._effects=this._effects.filter(e=>this._time-e.start<1.7);if(this.options.multi?.())return;
+      if(!this._effects.length)return;while(this._effects.length&&this._time-this._effects[0].start>=1.7)this._effects.shift();if(this.options.multi?.())return;
       for(const e of this._effects){const t=this._time-e.start,p=pt(e.x,e.y,30+t*20);c.save();c.globalAlpha=clamp(1-t/1.7,0,1);c.font='700 12px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#3d7027';c.strokeText(e.text,p.x,p.y);c.fillStyle='#fae8ab';c.fillText(e.text,p.x,p.y);for(let i=0;i<6;i++){const a=i*Math.PI/3;ellipse(c,p.x+Math.cos(a)*(7+t*12),p.y+11+Math.sin(a)*(3+t*6),1.7,1.7,e.color);}c.restore();}
     }
     _weather(c,s){
@@ -7630,19 +7726,22 @@ let panelLeave;function exitUI(el){
 let lastFrame=0,accumulator=0,saveElapsed=0,lastPanelTime=0,animationTime=0,animationState=null;
 let lastFrameErrorAt=-Infinity;
 let frameTimer=null,frameRequest=null,lastPaintKey='',lastPaintState=null;
-function queueFrame(delay){clearTimeout(frameTimer);frameTimer=setTimeout(()=>{frameTimer=null;frameRequest=requestAnimationFrame(frame);},Math.max(0,delay));}
+function queueFrame(delay){clearTimeout(frameTimer);if(document.hidden){frameTimer=null;return}frameTimer=setTimeout(()=>{frameTimer=null;frameRequest=requestAnimationFrame(frame);},Math.max(0,delay));}
 let responsiveUntil=0;
-function wakeFrame(){deadline=0;responsiveUntil=performance.now()+700;if($('loading'))return;clearTimeout(frameTimer);frameTimer=null;if(frameRequest===null)frameRequest=requestAnimationFrame(frame);}
+function wakeFrame(){if(document.hidden)return;deadline=0;responsiveUntil=performance.now()+700;if($('loading'))return;clearTimeout(frameTimer);frameTimer=null;if(frameRequest===null)frameRequest=requestAnimationFrame(frame);}
 function frame(now){
   frameRequest=null;let renderFailed=false;
   if(!lastFrame)lastFrame=now;const dt=Math.min(.25,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
   if(state!==animationState){animationState=state;animationTime=state?.time||0;accumulator=0;}
+  const sheetIdle=!!(world&&visible()&&innerWidth<981&&!placement&&!visitState&&!world._pointers.size&&!ux.follow);
   if(state&&!visitState&&!document.hidden&&!modalOpen&&(!FarmNet.enabled||FarmNet.ready&&!FarmNet.busy)){
     animationTime+=dt;accumulator+=dt;
-    while(accumulator>=.25){FC.step(state,.25);world.finishWorkers(state);accumulator-=.25;saveElapsed+=.25;if(saveElapsed>=30){saveElapsed=0;if(!FarmNet.enabled)FarmSaves.save(state);}}
+    while(accumulator>=.25){FC.step(state,.25);
+      if(sheetIdle){world._workerMotion?.clear();world._gaits?.clear()}else world.finishWorkers(state);
+      accumulator-=.25;saveElapsed+=.25;if(saveElapsed>=30){saveElapsed=0;if(!FarmNet.enabled)FarmSaves.save(state);}}
   }
   const frozen=!!(modalOpen||visitState),dragging=!!world?._pointers.size;
-  if(world&&state&&!document.hidden)advanceCamera(Math.min(.05,dt),accumulator/.25);
+  if(world&&state&&!document.hidden&&!sheetIdle)advanceCamera(Math.min(.05,dt),accumulator/.25);
   if(layoutPending){cover=measureCover();if(world)world._needsDraw=true}
   const ratio=cover?.ratio||0,covered=ratio>0;
   if(world)world.cover=cover;
@@ -7659,13 +7758,13 @@ function frame(now){
       catch(error){renderFailed=true;world._needsDraw=true;if(now-lastFrameErrorAt>=5000){lastFrameErrorAt=now;console.error('Farm render failed:',error);}}
     }
   }
-  if(state&&!document.hidden&&now-lastRender>=250){lastRender=now;updateHUD();}
+  if(state&&!document.hidden&&!modalOpen&&now-lastRender>=250){lastRender=now;updateHUD();}
   if(state&&!document.hidden&&now-lastPanelTime>=1250&&!modalOpen){lastPanelTime=now;render(false,false);}
   const active=dragging||now<responsiveUntil||world?._activeMotion||world?._trackingMotion;
   const normal=active?(economyMode?20:30):world?._ambientMotion?(economyMode?12:16):(economyMode?6:8);
   const ceiling=ratio<.39?(economyMode?16:24):ratio<.71?(economyMode?14:20):(economyMode?10:12);
   const fps=covered&&!dragging?Math.min(normal,ceiling):normal;
-  const interval=renderFailed||document.hidden||ratio>=.999||frozen&&!dragging?250:behindSheet?125:1000/fps;
+  const interval=renderFailed||document.hidden||ratio>=.999||frozen&&!dragging?250:behindSheet?200:1000/fps;
   if(!deadline||Math.abs(deadline-now)>interval)deadline=now;
   deadline+=interval;
   queueFrame(Math.max(0,deadline-performance.now()-8));
@@ -7682,10 +7781,13 @@ function saveOnExit(){
 }
 document.addEventListener('visibilitychange',()=>{
   lastFrame=performance.now();
-  if(document.hidden)saveOnExit();else exitSave=null;
+  if(document.hidden){
+   clearTimeout(frameTimer);frameTimer=null;
+   if(frameRequest!==null)cancelAnimationFrame(frameRequest);frameRequest=null;saveOnExit()
+ }else{exitSave=null;wakeFrame()}
 });
 window.addEventListener('pagehide',saveOnExit);
-window.addEventListener('pageshow',()=>{exitSave=null;});
+window.addEventListener('pageshow',()=>{exitSave=null;lastFrame=performance.now();wakeFrame()});
 function saveStatus(kind,msg){
   saveState=kind;saveMessage=msg;updateSettingsSaveStatus();
   const warning=kind==='error'||kind==='warning';const dot=$('saveDot');if(dot){dot.classList.toggle('bad',warning);dot.title=msg;}
