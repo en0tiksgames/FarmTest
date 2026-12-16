@@ -6221,6 +6221,21 @@ function saveDelta(before,live){
  return {snapshot,patch:{version:1,set,rows,remove}}
 }
 let sinceFull=0;
+// Retry only a save with its original key and immutable payload.
+// Worker checks last_write before checking revision, including after a lost reply.
+async function sendSave(payload){
+ const started=performance.now();
+ for(let attempt=0;;attempt++){
+  try{return await request('/api/session/save',payload)}
+  catch(e){
+   if(e.status||(!(e instanceof TypeError)&&e.name!=='AbortError'))throw e;
+   if(attempt>=2||performance.now()-started>9000||!ready||document.hidden)
+    throw new Error('Нет подтверждения сохранения. Проверьте соединение и нажмите «Переподключиться».');
+   await new Promise(resolve=>setTimeout(resolve,attempt?1500:450));
+   if(!ready||document.hidden)throw new Error('Сохранение не подтверждено. Переподключитесь к ферме.');
+  }
+ }
+}
 async function write(live,key=crypto.randomUUID(),base=revision){
  const payload={session,revision:base,key};
  let snapshot;
@@ -6228,7 +6243,7 @@ async function write(live,key=crypto.randomUUID(),base=revision){
   const next=saveDelta(acknowledged.state,live);snapshot=next.snapshot;payload.patch=next.patch;
  }else payload.state=snapshot=copy(live);
  failedWrite=payload;
- const data=await request('/api/session/save',payload);revision=data.revision;network.id=data.id;failedWrite=null;sinceFull=payload.patch?sinceFull+1:0;
+ const data=await sendSave(payload);revision=data.revision;network.id=data.id;failedWrite=null;sinceFull=payload.patch?sinceFull+1:0;
  acknowledged=acknowledged&&revision===base+1?{revision,state:snapshot}:null;leaseAt=performance.now();
  if(nativeSave&&performance.now()-lastBackup>30000){lastBackup=performance.now();void nativeSave(snapshot);}
  status('saved','Прогресс сохранён на сервере.');return true;
