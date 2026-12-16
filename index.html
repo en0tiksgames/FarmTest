@@ -6153,10 +6153,29 @@ let sessionKey='',takeoverSupported=false,errorCode='',pendingResumes=0;const co
 const network={get enabled(){return enabled;},get ready(){return ready&&pendingResumes===0;},get busy(){return busy;},get configured(){return !!api&&!!tg()?.initData;},get recoveryAvailable(){return !!recovery;},get sessionConflict(){return network.isSessionConflict(errorCode);},id:null,error:'',rules:null,benefits:{neighbors:0,dogs:[]},balanceSupported:false,roadsSupported:false,gateRoadsSupported:false};
 function emit(){root.dispatchEvent(new CustomEvent('farm-network',{detail:{ready:network.ready,busy,error:network.error}}));}
 network.isSessionConflict=code=>code==='ACTIVE_SESSION'||code==='SESSION_REPLACED';
+let retryTimer=0,retryCount=0,connecting=null,retryNeeded=false,failedSnapshot=null;
+function stopRetry(){
+ clearTimeout(retryTimer);retryTimer=0;retryNeeded=false;
+}
+function recoverSoon(){
+ if(!retryNeeded||document.hidden||network.sessionConflict||ready||busy||connecting)return;
+ clearTimeout(retryTimer);
+ const delay=Math.min(30000,2000*2**Math.min(retryCount,4));
+ retryTimer=setTimeout(()=>{
+  retryTimer=0;
+  if(!retryNeeded||document.hidden||ready||busy||network.sessionConflict)return;
+  retryCount++;void network.reconnect();
+ },delay);
+}
+function temporary(e){return e.transport===true||[408,502,503,504].includes(e.status)}
 function offline(error){
+ stopRetry();
+ retryNeeded=temporary(error);
+
  const replaced=error.code==='SESSION_REPLACED'&&errorCode!=='SESSION_REPLACED';
  if(provider)remember(provider());
- ready=false;errorCode=error.code;network.error=error.message||String(error);status('error',network.error);emit();
+ ready=false;errorCode=error.code;network.error=retryNeeded?(failedWrite?'Сохранение не подтверждено. ':'Связь с фермой прервалась. ')+'Игра на паузе. Пробуем подключиться автоматически.':error.message||String(error);
+ status('error',network.error);emit();recoverSoon();
  if(replaced&&takeoverSupported){
   try{tg()?.disableClosingConfirmation?.();tg()?.close?.();}catch(_){}
  }
@@ -6165,8 +6184,17 @@ async function request(path,body){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
  try{
  const stamp=FarmBalance.stamp,separator=path.includes('?')?'&':'?';
- const response=await fetch(api+path+separator+'balanceStamp='+stamp,{method:body?'POST':'GET',headers:{Authorization:'tma '+tg().initData,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:controller.signal,referrerPolicy:'no-referrer'});
- let data;try{data=await response.json();}catch(_){throw new Error('Сервер вернул нечитаемый ответ.');}
+ let response,data;
+ try{
+  response=await fetch(api+path+separator+'balanceStamp='+stamp,{method:body?'POST':'GET',headers:{Authorization:'tma '+tg().initData,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:controller.signal,referrerPolicy:'no-referrer'});
+
+  data=await response.json();
+ }catch(cause){
+  const e=new Error(response?'Не удалось прочитать ответ сервера.':'Не удалось связаться с сервером фермы.');
+  if(response&&!response.ok)e.status=response.status;
+  else if(cause instanceof TypeError||cause.name==='AbortError'||cause instanceof SyntaxError)e.transport=true;
+  throw e;
+ }
  if(data.balance)FarmBalance.consume(data.balance);
  if(data.benefits){network.benefits=data.benefits;FC.SOCIAL.neighbors=data.benefits.neighbors;FC.SOCIAL.dogs=data.benefits.dogs;if(provider)for(const b of provider()?.buildings||[])if(b.type==='kennel')b.dogFedUntil=data.benefits.dogs.find(d=>d.id===b.id)?.until||0;}
  if(data.rules)network.rules=data.rules;
@@ -6225,14 +6253,15 @@ let sinceFull=0;
 // Worker checks last_write before checking revision, including after a lost reply.
 async function sendSave(payload){
  const started=performance.now();
+ const delays=[750,1800,3500,5500];
  for(let attempt=0;;attempt++){
   try{return await request('/api/session/save',payload)}
   catch(e){
-   if(e.status||(!(e instanceof TypeError)&&e.name!=='AbortError'))throw e;
-   if(attempt>=2||performance.now()-started>9000||!ready||document.hidden)
-    throw new Error('Нет подтверждения сохранения. Проверьте соединение и нажмите «Переподключиться».');
-   await new Promise(resolve=>setTimeout(resolve,attempt?1500:450));
-   if(!ready||document.hidden)throw new Error('Сохранение не подтверждено. Переподключитесь к ферме.');
+   if(!temporary(e)||!ready||document.hidden||attempt>=delays.length||
+      performance.now()-started+delays[attempt]>14000)throw e;
+   status('warning','Ожидаем подтверждения сохранения…');
+   await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
+   if(!ready||document.hidden)throw e;
   }
  }
 }
@@ -6242,8 +6271,8 @@ async function write(live,key=crypto.randomUUID(),base=revision){
  if(acknowledged?.revision===base&&sinceFull<35){
   const next=saveDelta(acknowledged.state,live);snapshot=next.snapshot;payload.patch=next.patch;
  }else payload.state=snapshot=copy(live);
- failedWrite=payload;
- const data=await sendSave(payload);revision=data.revision;network.id=data.id;failedWrite=null;sinceFull=payload.patch?sinceFull+1:0;
+ failedWrite=payload;failedSnapshot=snapshot;
+ const data=await sendSave(payload);revision=data.revision;network.id=data.id;failedWrite=null;failedSnapshot=null;sinceFull=payload.patch?sinceFull+1:0;
  acknowledged=acknowledged&&revision===base+1?{revision,state:snapshot}:null;leaseAt=performance.now();
  if(nativeSave&&performance.now()-lastBackup>30000){lastBackup=performance.now();void nativeSave(snapshot);}
  status('saved','Прогресс сохранён на сервере.');return true;
@@ -6281,9 +6310,12 @@ network.install=(getState,setState,onStatus)=>{
  };
  FarmSaves.replace=async()=>{status('warning','Сетевая ферма хранится на сервере. Восстановление старой копии отключено, чтобы не отменять набеги.');return false;};
  FarmSaves.flush=()=>queue;
+ root.addEventListener('online',()=>{
+  if(retryNeeded&&!document.hidden&&!ready&&!busy&&!network.sessionConflict)void network.reconnect();
+ });
  setInterval(()=>{if(!document.hidden&&network.ready&&!busy)void FarmSaves.save(provider());},10000);
  // Freeze before a presence lease can expire, even if a browser suspended timers.
- setInterval(()=>{if(!document.hidden&&network.ready&&!busy&&performance.now()-leaseAt>30000)offline(new Error('Подтверждаем связь с сервером. Нажмите «Переподключиться».'));},1000);
+ setInterval(()=>{if(!document.hidden&&network.ready&&!busy&&performance.now()-leaseAt>30000)offline(Object.assign(new Error('Нет подтверждения связи.'),{transport:true}));},1000);
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden||network.sessionConflict)return;
   // Pause input immediately, but let previously queued saves reach the server.
@@ -6291,18 +6323,41 @@ network.install=(getState,setState,onStatus)=>{
   void network.reconnect().finally(()=>{pendingResumes--;emit();});
  });
 };
-network.reconnect=(takeover=false)=>enqueue(async()=>{
- if(!enabled||(network.sessionConflict!==takeover))return;
- ready=false;busy=true;network.error='Подключаемся к ферме…';emit();
- try{
-  if(takeover)failedWrite=null;
-  if(failedWrite){
-   try{const d=await request('/api/session/save',failedWrite);revision=d.revision;failedWrite=null;}
-   catch(e){if(!['STALE_STATE','SESSION_REPLACED'].includes(e.code))throw e;remember(provider());failedWrite=null;if(e.code==='SESSION_REPLACED')throw e;}
-  }
-  const data=await openSession(null,takeover);const valid=FC.validateLoaded(data.state);if(!valid.ok)throw new Error(valid.msg);acceptSnapshot(data);revision=data.revision;network.id=data.id;replace(data.state);ready=true;errorCode='';network.error='';leaseAt=performance.now();status('saved','Загружен актуальный прогресс.');
- }catch(e){offline(e);}finally{busy=false;emit();}
-});
+network.reconnect=(takeover=false)=>{
+ if(connecting)return connecting;
+ if(!enabled||network.sessionConflict!==takeover)return Promise.resolve();
+ stopRetry();
+ connecting=enqueue(async()=>{
+  if(network.sessionConflict!==takeover)return;
+  stopRetry();ready=false;busy=true;network.error='Подключаемся к ферме…';emit();
+  try{
+   if(takeover){failedWrite=null;failedSnapshot=null;}
+   if(failedWrite){
+    try{
+     // Reuse the key if the server committed but the reply was lost.
+     const previous=failedWrite,base=failedSnapshot;
+     const d=await request('/api/session/save',previous);
+     revision=d.revision;failedWrite=null;failedSnapshot=null;
+     // Changes during the retry delay were not part of the frozen request.
+     // Save them only against the revision just confirmed by this session.
+     if(base&&revision===previous.revision+1&&previous.session===session&&d.id===network.id){
+      acknowledged={revision,state:base};
+      if(!equalValue(base,provider()))await write(provider());
+     }
+    }catch(e){
+     if(!['STALE_STATE','SESSION_REPLACED'].includes(e.code))throw e;
+     remember(provider());failedWrite=null;failedSnapshot=null;
+     if(e.code==='SESSION_REPLACED')throw e;
+    }
+   }
+   const data=await openSession(null,takeover);
+   const valid=FC.validateLoaded(data.state);if(!valid.ok)throw new Error(valid.msg);
+   acceptSnapshot(data);revision=data.revision;network.id=data.id;replace(data.state);
+   ready=true;retryCount=0;errorCode='';network.error='';leaseAt=performance.now();status('saved','Связь восстановлена.');
+  }catch(e){offline(e)}finally{busy=false;emit()}
+ }).finally(()=>{connecting=null;recoverSoon()});
+ return connecting;
+};
 network.resetFarm=()=>enqueue(async()=>{
  if(!network.ready||busy||!network.resetSupported)return false;
  busy=true;network.error='Создаём новую ферму…';emit();
