@@ -3397,7 +3397,7 @@ function roadImage(art,scale,done){
    }
    // Soft aggregate pixel budget. Never evict a visible bitmap during a gesture.
    const area=c=>c?c.width*c.height:0;
-   let retained=area(world._grass);
+   let retained=area(world._grass)+area(world._zoomBuffer);
    for(const c of world._layerPool||[])retained+=area(c);
    for(const v of world._roadImages?.values()||[])retained+=v.bitmap.pixels+(v.fallback?.pixels||0);
    for(const v of world._plantFrames?.values()||[])retained+=area(v.img);
@@ -3781,15 +3781,25 @@ return function(ctx,world,b,record,q,draw){
       this.camera.x=clamp(this.camera.x,low,high);
       this.camera.y=clamp(this.camera.y,low,high);
     }
-    home(){this.camera.x=this.width<520?5.8:8;this.camera.y=this.width<520?6.8:7.8;this.camera.zoom=this.width<520?.88:clamp(Math.min(this.width/925,this.height/540),.62,1.05);this._limitCamera();this.options.onView?.(this.view);}
+    home(){this._zoomUntil=0;this.camera.x=this.width<520?5.8:8;this.camera.y=this.width<520?6.8:7.8;this.camera.zoom=this.width<520?.88:clamp(Math.min(this.width/925,this.height/540),.62,1.05);this._limitCamera();this.options.onView?.(this.view);}
     focus(x,y){if(Number.isFinite(x)&&Number.isFinite(y)){this.camera.x=x;this.camera.y=y;this._limitCamera();this.options.onView?.(this.view);}}
-    zoomBy(factor){this._zoomAt(this.camera.zoom*factor,{x:this.width/2,y:this.height/2});}
+    zoomBy(factor){
+      const now=performance.now(),repeat=now-this._lastZoomButton<220;
+      this._lastZoomButton=now;
+      this._zoomAt(this.camera.zoom*factor,{x:this.width/2,y:this.height/2});
+      if(!repeat)this._zoomUntil=0;
+    }
     setPlacement(p){this.placement=p?{...p}:null;this._previewKey='';this.canvas.style.cursor=p?'crosshair':'grab';}
     refresh(){this._indexStamp=-1;this._landCache.clear();this._previewKey='';this._sceneryKey=null;this._needsDraw=true;}
     destroy(){for(const [target,name,fn,opts] of this._listeners)target.removeEventListener(name,fn,opts);this._observer?.disconnect();}
     _screen(p){const center=pt(this.camera.x,this.camera.y);return{x:this.width/2+(p.x-center.x)*this.camera.zoom,y:this.height/2+(p.y-center.y)*this.camera.zoom};}
     _world(screen){const center=pt(this.camera.x,this.camera.y),x=(screen.x-this.width/2)/this.camera.zoom+center.x,y=(screen.y-this.height/2)/this.camera.zoom+center.y;return{x:x/TW+y/TH,y:y/TH-x/TW};}
-    _zoomAt(z,p){const before=this._world(p);this.camera.zoom=clamp(z,.38,2.4);const after=this._world(p);this.camera.x+=before.x-after.x;this.camera.y+=before.y-after.y;this._limitCamera();this.options.onView?.(this.view);}
+    _zoomAt(z,p){
+      if(clamp(z,.38,2.4)!==this.camera.zoom){
+        this._zoomUntil=performance.now()+125;
+        this._needsDraw=true;
+      }
+      const before=this._world(p);this.camera.zoom=clamp(z,.38,2.4);const after=this._world(p);this.camera.x+=before.x-after.x;this.camera.y+=before.y-after.y;this._limitCamera();this.options.onView?.(this.view);}
     _coords(e){const r=this.canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
     _listen(target,name,fn,opts){target.addEventListener(name,fn,opts);this._listeners.push([target,name,fn,opts]);}
     _pan(dx,dy){
@@ -3833,7 +3843,9 @@ return function(ctx,world,b,record,q,draw){
       const up=(e,cancel=false)=>{
         if(!this._pointers.has(e.pointerId))return;
         const d=this._drag,p=this._coords(e),valid=!cancel&&!this._multi&&!d.cancel;
-        this._pointers.delete(e.pointerId);if(this._scaledGround)this._needsDraw=true;
+        this._pointers.delete(e.pointerId);
+        if(this._multi&&this._pointers.size<2){this._zoomUntil=0;this._needsDraw=true;}
+        if(this._scaledGround)this._needsDraw=true;
         if(!this._pointers.size){this._drag=null;this._multi=false;c.style.cursor=this.placement?'crosshair':'grab'}
         if(!valid){this.options.interruptLine();return}
         if(d.moved&&d.mode)this.options.strokeEnd(d.mode,d.hit,this._cell(p),d);
@@ -3900,6 +3912,7 @@ return function(ctx,world,b,record,q,draw){
       return w;
     }
     releaseBackground(){
+      this._zoomUntil=0;this._zoomFrame=null;this._zoomBuffer=null;
       for(const canvas of this._layerPool||[])canvas.width=canvas.height=0;
       this._layerPool=[];this._layerView=null;this._runs=null;
       this._grass=null;this._grassView=null;this._scaledGround=false;
@@ -3925,6 +3938,49 @@ return function(ctx,world,b,record,q,draw){
       this._drawnTime=s.time;return false
     }
     draw(now,visualTime,workerAlpha=1){
+      if(this._zoomUntil>performance.now()&&!this.placement&&this.width>1&&this.height>1){
+        if(this._paintPinch(now,visualTime,workerAlpha))return;
+      }
+      this._zoomFrame=null;
+      this._drawFull(now,visualTime,workerAlpha);
+    }
+    // Project the last padded view with the live camera. The extra margin is
+    // rendered from the world so zooming out never exposes blank borders.
+    _paintPinch(now,visualTime,workerAlpha){
+      const {width,height,dpr,ctx,cover,theme}=this,state=this.options.getState();
+      if(!state)return false;
+      const center=pt(this.camera.x,this.camera.y),z=this.camera.zoom;
+      const W=this.canvas.width,H=this.canvas.height;
+      let v=this._zoomFrame,scale,x,y;
+      const project=()=>{
+        scale=dpr*z/(v.dpr*v.z);
+        x=W/2+(v.center.x-center.x)*z*dpr-v.image.width*scale/2;
+        y=H/2+(v.center.y-center.y)*z*dpr-v.image.height*scale/2;
+      };
+      if(v)project();
+      if(!v||v.state!==state||v.theme!==theme||v.W!==W||v.H!==H||
+        z>v.z*1.38||x>0||y>0||x+v.image.width*scale<W||y+v.image.height*scale<H){
+        const image=this._zoomBuffer??=document.createElement('canvas');
+        const ratio=Math.min(dpr,1.35,Math.sqrt(1500000/(width*height*2.25)));
+        const w=Math.ceil(width*ratio*1.5),h=Math.ceil(height*ratio*1.5);
+        if(image.width!==w)image.width=w;
+        if(image.height!==h)image.height=h;
+        const g=image.getContext('2d');if(!g)return false;
+        this._zoomFrame=null;
+        try{
+          this.ctx=g;this.width=w/ratio;this.height=h/ratio;this.dpr=ratio;this.cover=null;
+          this._drawFull(now,visualTime,workerAlpha);
+        }finally{
+          this.ctx=ctx;this.width=width;this.height=height;this.dpr=dpr;this.cover=cover;
+        }
+        v=this._zoomFrame={image,W,H,dpr:ratio,z,center,theme,state};
+        project();
+      }
+      ctx.save();ctx.resetTransform();
+      ctx.drawImage(v.image,x,y,v.image.width*scale,v.image.height*scale);
+      ctx.restore();return true;
+    }
+    _drawFull(now,visualTime,workerAlpha=1){
       const s=this.options.getState();if(!s||!G.FC||this.width<2)return;
       const pal=this.palette[this.theme]||this.palette.light;
       paintEpoch++;trimImages(now,this);
@@ -4514,7 +4570,7 @@ return function(ctx,world,b,record,q,draw){
       // Pivot the complete plant at its root: fruit, ears and leaves share the sway.
       // A single plant bitmap per visual stage, animated around the same root.
       const z=this.camera.zoom,scale=this.dpr*z>2?4:2;
-      if(this._plantScale!==scale){this._plantScale=scale;this._plantFrames?.clear()}
+      // The frame key already includes scale. Keep both resolutions in the bounded cache.
       const cache=this._plantFrames??=new Map();
       const stage=Math.floor(Math.min(1,progress)*100),key=crop+':'+scale+':'+stage;
       let frame=cache.get(key);
@@ -5212,7 +5268,7 @@ return function(ctx,world,b,record,q,draw){
     _modelAtOrigin(c,b){
       if(!this._modelCache)this._modelCache=new Map();
       const rasterScale=Math.min(5,Math.max(1,Math.ceil(this.camera.zoom*this.dpr)));
-      if(this._meshScale!==rasterScale||this._meshTheme!==this.theme){
+      if(this._meshTheme!==this.theme){
         this._meshScale=rasterScale;this._meshTheme=this.theme;this._modelCache.clear()
       }
       const signature=[b.type,b.level,b.rotation,this.theme,rasterScale].join('|');
@@ -8609,7 +8665,7 @@ function frame(now){
   const surface=behindSheet&&world&&[world.width,world.height,world.dpr,world.theme].join('|');
   if(world&&!document.hidden&&(!behindSheet||world._sheetSurface!==surface||lastPaintState!==state)){
     const shown=visitState||state,key=[world.camera.x,world.camera.y,world.camera.zoom,world.width,world.height,world.dpr,world.theme,world.selectedId,world.hover?.x,world.hover?.y,placement?.type,placement?.rotation].join('|');
-    const dirty=world._needsDraw||world._scaledGround&&!dragging&&world.camera.zoom>=.5||shown!==lastPaintState||key!==lastPaintKey;
+    const dirty=world._needsDraw||!!world._zoomFrame&&performance.now()>=world._zoomUntil||world._scaledGround&&!dragging&&world.camera.zoom>=.5||shown!==lastPaintState||key!==lastPaintKey;
     const live=!frozen&&!dirty&&!dragging&&world.sceneChanges(shown);
     if(ratio<.999&&(dirty||dragging||live)){
       try{world.draw(now,visitState?visitState.time:animationTime,accumulator/.25);world._sheetSurface=behindSheet?surface:null;world._needsDraw=false;lastPaintKey=key;lastPaintState=shown;}
