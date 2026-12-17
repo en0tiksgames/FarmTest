@@ -1,0 +1,202 @@
+name: Farm Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "migrate = create a review branch, publish = deploy to Pages"
+        type: choice
+        required: true
+        default: publish
+        options: [publish, migrate]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: farm-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      deploy: ${{ steps.plan.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: plan
+        shell: bash
+        env:
+          MODE: ${{ inputs.mode || 'publish' }}
+        run: |
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          if [[ "$MODE" == publish ]] && ! compgen -G 'assets/source/buildings/*.webp' > /dev/null; then
+            echo "First install: open Actions > Farm Pages > Run workflow > migrate." >> "$GITHUB_STEP_SUMMARY"
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then exit 1; fi
+            exit 0
+          fi
+          echo "ready=yes" >> "$GITHUB_OUTPUT"
+          if [[ "$MODE" == publish ]]; then echo "deploy=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v7
+        if: steps.plan.outputs.ready == 'yes'
+        with:
+          python-version: '3.12'
+      - name: Pack or split and verify sprites
+        if: steps.plan.outputs.ready == 'yes'
+        env:
+          MODE: ${{ steps.plan.outputs.mode }}
+        run: |
+          python -m pip install --only-binary=:all: 'Pillow>=12,<14'
+          python - "$MODE" <<'PY'
+          from pathlib import Path
+          from concurrent.futures import ThreadPoolExecutor
+          from PIL import Image,ImageChops
+          import sys, re,hashlib,shutil,json
+          src=Path('assets/source/buildings')
+          out=Path('assets/buildings')
+          site=Path('_site')
+          dest=site/out
+          migrate=sys.argv[1]=='migrate'
+          required=set('''apiary-L1 automation-L1 bakery-L1 bakery-L3 barn-L1 cheese-L1 cheese-L5 cheese-L8 complex-L1 coop-L1 cottage-L1 cottage-L3 cottage-L5 cottage-L8 dairy-L1 dairy-L3 dairy-L5 dairy-L8 fishery-L1 greenhouse-L1 house-L1 house-L3 house-L5 house-L8 jam-L1 jam-L5 jam-L8 kennel-L1 loom-L1 loom-L3 loom-L5 loom-L8 market-L1 mill-L1 office-L1 office-L10 office-L15 office-L5 quarry-L1 sawmill-L1 sawmill-L3 sawmill-L5 sawmill-L8 sheep-L1 warehouse-L1 warehouse-L3 warehouse-L5 warehouse-L8 well-L1'''.split())
+          def check(ok,msg):
+              if not ok: raise ValueError(str(msg))
+          def load(file,side):
+              with Image.open(file) as im:
+                  check(im.format=='WEBP' and im.n_frames==1 and im.size==(side,side),file)
+                  return im.convert('RGBA')
+          def validate(im,file):
+              check(im.getextrema()[3]==(0,255),f'Empty or opaque sprite: {file}')
+          def pack(stem):
+              sheet=Image.new('RGBA',(2048,2048))
+              for i in range(4):
+                  file=out/f'{stem}-R{i}.webp'
+                  im=load(file,1024)
+                  validate(im,file)
+                  sheet.paste(im,((i%2)*1024,(i//2)*1024))
+              sheet.save(src/f'{stem}.webp',lossless=True,method=2,exact=True)
+          def digest(file):
+              return hashlib.sha256(file.read_bytes()).hexdigest()[:16]
+          def split(file):
+              sheet=load(file,2048)
+              for i in range(4):
+                  x,y=i%2*1024,i//2*1024
+                  im=sheet.crop((x,y,x+1024,y+1024))
+                  name=f'{file.stem}-R{i}.webp'
+                  validate(im,name)
+                  if migrate:
+                      check(im.tobytes()==load(out/name,1024).tobytes(),f'Packing mismatch: {name}')
+                  im.save(dest/name,lossless=True,method=2,exact=True)
+                  check(load(dest/name,1024).tobytes()==im.tobytes(),f'Export mismatch: {name}')
+                  small=im.resize((384,384),Image.Resampling.LANCZOS)
+                  small.save(dest/'small'/name,lossless=True,method=2,exact=True)
+                  check(load(dest/'small'/name,384).tobytes()==small.tobytes(),name)
+          def parallel(fn,items):
+              with ThreadPoolExecutor(4) as pool:list(pool.map(fn,items))
+          if migrate:
+              check(not list(src.glob('*.webp')),'Source sheets already exist. Use publish.')
+              names={f.stem[:-3] for f in out.glob('*-R[0-3].webp')}
+              check(required<=names,f'Missing originals: {required-names}')
+              src.mkdir(parents=True,exist_ok=True)
+              parallel(pack,sorted(names))
+          files=sorted(src.glob('*.webp'))
+          names={p.stem for p in files}
+          check(required<=names,f'Missing sheets: {required-names}')
+          for stem in names:check(re.fullmatch(r'[A-Za-z0-9_-]+-L[1-9][0-9]*',stem),stem)
+          check(not site.exists(),'Build in a clean checkout')
+          # Only public game files. Leave worker source and the large sheets out of Pages.
+          def omit(path,items):
+              p=Path(path)
+              if p==Path('assets'):return ['source']
+              if p in (out,out/'small'):return [n for n in items if re.fullmatch(r'.+-L[0-9]+-R[0-3]\.webp',n) and n[:-8] in names]
+              return []
+          shutil.copytree('assets',site/'assets',ignore=omit)
+          (dest/'small').mkdir(exist_ok=True,parents=True)
+          parallel(split,files)
+          for stem in ['sheep','coop','barn']:
+              for i in range(4):
+                  for suffix in ['animals-mask','shadow']:
+                      p=dest/f'{stem}-L1-R{i}-{suffix}.webp'
+                      check(p.is_file(),p)
+          for name in ['CNAME','favicon.ico','robots.txt','404.html','manifest.webmanifest','manifest.json','sw.js']:
+              if Path(name).is_file():shutil.copy2(name,site/name)
+          versions={p.relative_to(dest).as_posix():digest(p) for p in sorted(dest.rglob('*.webp'))}
+          config=site/'assets/buildings-config.js'
+          with config.open('a',encoding='utf-8') as f:
+              f.write('\nwindow.FarmBuildingSprites.versions='+json.dumps(versions,separators=(',',':'))+';\n')
+          html=Path('index.html').read_text(encoding='utf-8')
+          html,count=re.subn(r'assets/buildings-config\.js(?:\?[^"\x27]*)?', 'assets/buildings-config.js?v='+digest(config),html)
+          check(count==1,'Check buildings-config.js reference')
+          token="+file+(cfg.assetVersion?"
+          check(html.count(token)==1,'Update sprite URL template for this index.html')
+          html=html.replace(token,"+file+(cfg.versions?.[file]?'?v='+cfg.versions[file]:cfg.assetVersion?")
+          icon="'assets/buildings/small/'+type+'-L1-R0.webp'"
+          html=html.replace(icon,icon+"+'?v='+(window.FarmBuildingSprites?.versions?.['small/'+type+'-L1-R0.webp']||'0')")
+          (site/'index.html').write_text(html,encoding='utf-8')
+          print(f'{len(files)} sheets, {len(files)*4} full and {len(files)*4} small images verified')
+          if migrate:
+              # Only in the disposable checkout used for the migration branch.
+              for stem in names:
+                  for i in range(4):
+                      for folder in (out,out/'small'):
+                          (folder/f'{stem}-R{i}.webp').unlink(missing_ok=True)
+          PY
+      - name: Save verified sheets for migration
+        if: inputs.mode == 'migrate'
+        run: |
+          git add -f -- assets/source/buildings/*.webp
+          git add -u -- assets/buildings
+          git diff --cached --binary > "$RUNNER_TEMP/sprites.patch"
+      - uses: actions/upload-artifact@v7
+        if: inputs.mode == 'migrate'
+        with:
+          name: migration
+          path: ${{ runner.temp }}/sprites.patch
+          retention-days: 1
+          compression-level: 1
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.plan.outputs.deploy == 'yes'
+        with:
+          path: _site
+
+  review:
+    if: inputs.mode == 'migrate'
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: migration
+          path: ${{ runner.temp }}
+      - name: Create a separate branch without touching main
+        run: |
+          branch="farm-sprites-${{ github.run_id }}-${{ github.run_attempt }}"
+          git switch -c "$branch"
+          git apply --index --binary "$RUNNER_TEMP/sprites.patch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Store building directions in lossless 2x2 WebP sheets"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Switch Pages to GitHub Actions before merging. [Review and create pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.deploy == 'yes'
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: deployment
+        uses: actions/deploy-pages@v4
