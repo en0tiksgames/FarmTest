@@ -2633,7 +2633,7 @@ const balance={spec,consume,get stamp(){return receivedBalance?current.revision+
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const hash = (a, b, c = 0) => { let n = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 1274126177); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
   const pt = (x, y, z = 0) => ({ x: (x - y) * TW / 2, y: (x + y) * TH / 2 - z });
-  const {roadArt,roadImage}=(()=>{
+  const roadArt=(()=>{
 function brickPattern() {
   const colors = ['#aa5740','#be694d','#c97a59','#b36450','#a25948','#cf8360'];
   const unit = 5.6;
@@ -2736,7 +2736,6 @@ function stoneFace(points,cx,cy,color) {
 }
 
 const stoneSlabs = stonePattern();
-const coreSlabs = stoneSlabs.filter(({cx,cy})=>cx>0 && cx<72 && cy>0 && cy<60);
 const pavingPatterns = [
   {width:42,height:44,base:'#b38b59',art:'<path d="M3 7l5-1m14 7l3 1m-10 8l5-1m15 7l4-2M4 32l5 1" fill="none" stroke="#8c6b43" stroke-width="1.25" opacity=".58"/><path d="M11 11l4-1m19-5l3 1m-29 14l3-1m13 13l4-1" fill="none" stroke="#dbb885" stroke-width="1.35" opacity=".67"/><circle cx="29" cy="20" r="1.1" fill="#846442" opacity=".65"/>'},
   {width:48,height:44,base:'#9b7850',art:logSwatch()},
@@ -2747,17 +2746,37 @@ const dirs = [[0,-1],[1,0],[0,1],[-1,0]];
 const size = 42;
 const key = (x,y) => x + ',' + y;
 
-function definitions(id,used,grass=false) {
-  const pattern = n => {
-    const p = pavingPatterns[n-1];
-    const transform = p.transform || '';
-    return '<pattern id="'+id+'-m'+n+'" width="'+p.width+'" height="'+p.height+'" patternUnits="userSpaceOnUse" patternTransform="'+transform+'">'
-      +'<rect width="'+p.width+'" height="'+p.height+'" fill="'+p.base+'"/>'+p.art+'</pattern>';
-  };
-  let svg = '<defs>';
-  for(const n of used) svg += pattern(n);
-  if(grass) svg += '<pattern id="'+id+'-grass" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M5 9l2-3m11 19l1-3m16 12l2-4M31 6l1-2M7 35l1-2" stroke="#789651" stroke-width="1" opacity=".47"/><path d="M13 13l3-1m14 12l2-1M20 38l2-2" stroke="#c2cf8a" stroke-width="1.5" opacity=".8"/></pattern>';
-  return svg+'</defs>';
+// Only the four small, constant swatches are parsed, once per material.
+function swatch(p){
+  if(p.tile)return p.tile;
+  const tile=document.createElement('canvas');
+  tile.width=Math.round(p.width*3);tile.height=Math.round(p.height*3);
+  const c=tile.getContext('2d');
+  c.scale(tile.width/p.width,tile.height/p.height);
+  c.fillStyle=p.base;c.fillRect(0,0,p.width,p.height);
+  const root=new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+p.art+'</svg>','image/svg+xml').documentElement;
+  function paint(node){
+    for(const e of node.children){
+      const attr=k=>e.getAttribute(k),num=k=>Number(attr(k));
+      c.save();
+      if(e.localName==='g'){
+        c.translate(...attr('transform').slice(10,-1).split(' ').map(Number));paint(e);
+      }else{
+        const path=attr('d')?new Path2D(attr('d')):new Path2D();
+        if(e.localName==='rect')path.rect(num('x'),num('y'),num('width'),num('height'));
+        if(e.localName==='ellipse'||e.localName==='circle')path.ellipse(num('cx'),num('cy'),num('r')||num('rx'),num('r')||num('ry'),0,0,Math.PI*2);
+        c.globalAlpha=Number(attr('opacity')??1);
+        if(attr('fill')&&attr('fill')!=='none'){c.fillStyle=attr('fill');c.fill(path)}
+        if(attr('stroke')){
+          c.globalAlpha*=Number(attr('stroke-opacity')??1);
+          c.strokeStyle=attr('stroke');c.lineWidth=num('stroke-width')||1;
+          c.lineCap=attr('stroke-linecap')||'butt';c.stroke(path)
+        }
+      }
+      c.restore();
+    }
+  }
+  paint(root);p.tile=tile;return tile;
 }
 
 function roadShape(x,y,mask,material,corners=0) {
@@ -2798,16 +2817,6 @@ function pathOf(points) {
   return 'M'+points.map(p=>p.join(' ')).join('L')+'Z';
 }
 
-function pointInTile(x,y,points) {
-  let inside = false;
-  for(let i=0,j=points.length-1;i<points.length;j=i++) {
-    const [ax,ay] = points[i];
-    const [bx,by] = points[j];
-    if((ay>y)!==(by>y) && x<(bx-ax)*(y-ay)/(by-ay)+ax) inside = !inside;
-  }
-  return inside;
-}
-
 function traceEdges(segments) {
   const starts = new Map();
   for(const edge of segments) {
@@ -2838,113 +2847,10 @@ function traceEdges(segments) {
   return loops;
 }
 
-function edgeDistance(x,y,{p,ux,uy,length}) {
-  const dx = x-p[0];
-  const dy = y-p[1];
-  const along = Math.max(0,Math.min(length,dx*ux+dy*uy));
-  return Math.hypot(dx-ux*along,dy-uy*along);
-}
-
-function woodRounds(tiles,boundary) {
-  if(!tiles.length) return '';
-  const buckets = new Map();
-  const bucketSize = 15;
-  const maxRadius = 8.2;
-  const noise = (x,y,salt) => {
-    const h = Math.imul(x+187,1597334677)^Math.imul(y+59,3812015801)^Math.imul(salt+23,2246822519);
-    return ((h^(h>>>15))>>>0)/4294967296;
-  };
-  let svg = '';
-  function freeRadius({x,y,limit,bx,by}) {
-    let r = limit;
-    for(let j=by-2;j<=by+2;j++) for(let i=bx-2;i<=bx+2;i++) {
-      for(const p of buckets.get(key(i,j)) || []) r = Math.min(r,Math.hypot(x-p.x,y-p.y)-p.r-.18);
-    }
-    return r;
-  }
-  function add(candidate,r) {
-    const {x,y,bx,by} = candidate;
-    const id = key(bx,by);
-    if(!buckets.has(id)) buckets.set(id,[]);
-    buckets.get(id).push({x,y,r});
-    svg += logRound(x.toFixed(2),y.toFixed(2),Number(r.toFixed(2)),Math.floor(noise(x*10,y*10,5)*5));
-  }
-  // Set the large rounds first, then fit smaller rounds into the remaining gaps.
-  for(const {step,minRadius,cap} of [{step:12,minRadius:4.7,cap:maxRadius},{step:2.6,minRadius:1.35,cap:5.9}]) {
-    const candidates = [];
-    for(const tile of tiles) {
-      const {x:tx,y:ty,points} = tile;
-      const local = boundary.filter(e=>edgeDistance((tx+.5)*size,(ty+.5)*size,e)<size*.71+maxRadius);
-      for(let j=Math.floor(ty*size/step)-1;j*step<(ty+1)*size;j++) {
-        for(let i=Math.floor(tx*size/step)-1;i*step<(tx+1)*size;i++) {
-          const x = (i+.23+(((j%2)+2)%2)*.38+(noise(i,j,3)-.5)*.32)*step;
-          const y = (j+.45+(noise(i,j,7)-.5)*.52)*step;
-          if(Math.floor(x/size)!==tx || Math.floor(y/size)!==ty || !pointInTile(x-tx*size,y-ty*size,points)) continue;
-          const limit = local.reduce((r,e)=>Math.min(r,edgeDistance(x,y,e)-.56),cap-(step>3 ? noise(i,j,11)*1.6 : 0));
-          if(limit<minRadius) continue;
-          const candidate = {x,y,limit,bx:Math.floor(x/bucketSize),by:Math.floor(y/bucketSize)};
-          const r = freeRadius(candidate);
-          if(r>=minRadius) candidates.push({...candidate,r});
-        }
-      }
-    }
-    if(step<=3) candidates.sort((a,b)=>b.r-a.r);
-    for(const candidate of candidates) {
-      const r = freeRadius(candidate);
-      if(r>=minRadius) add(candidate,r);
-    }
-  }
-  return svg;
-}
-
-function stonePaving(tiles,transitions) {
-  const repeats = new Set();
-  for(const {x,y} of tiles) {
-    for(let j=Math.floor((y*size-9)/60);j*60<(y+1)*size+9;j++) {
-      for(let i=Math.floor((x*size-9)/72);i*72<(x+1)*size+9;i++) repeats.add(key(i,j));
-    }
-  }
-  let svg = '';
-  for(const repeat of repeats) {
-    const [i,j] = repeat.split(',').map(Number);
-    for(const slab of coreSlabs) {
-      const cx = slab.cx+i*72;
-      const cy = slab.cy+j*60;
-      let points = slab.points.map(([x,y])=>[x+i*72,y+j*60]);
-      let fitted = false;
-      for(const edge of transitions) {
-        if(edgeDistance(cx,cy,edge)>12) continue;
-        const along = ([x,y]) => (x-edge.p[0])*edge.ux+(y-edge.p[1])*edge.uy;
-        const inward = ([x,y]) => (y-edge.p[1])*edge.ux-(x-edge.p[0])*edge.uy;
-        const section = clipPolygon(clipPolygon(points,p=>-along(p)),p=>along(p)-edge.length);
-        if(!section.some(p=>inward(p)<1) || !section.some(p=>inward(p)>0)) continue;
-        // Fit and redraw the face at a joint so the last slab has a rounded edge.
-        points = clipPolygon(points,p=>1-inward(p));
-        fitted = true;
-      }
-      if(points.length<3) continue;
-      let x = cx;
-      let y = cy;
-      if(fitted) {
-        const area = points.reduce((sum,p,n)=>{
-          const q = points[(n+1)%points.length];
-          return sum+(p[0]-cx)*(q[1]-cy)-(p[1]-cy)*(q[0]-cx);
-        },0)/2;
-        if(area<11) continue;
-        x = points.reduce((sum,p)=>sum+p[0],0)/points.length;
-        y = points.reduce((sum,p)=>sum+p[1],0)/points.length;
-      }
-      svg += stoneFace(points,x,y,slab.color);
-    }
-  }
-  return svg;
-}
-
-function brickVerge(boundary) {
+function brickVerge(c,boundary) {
   const colors = ['#d08b6b','#c47a5f','#ca8164','#b66c53','#d39473'];
   const depth = 5.7;
   const cross = (a,b) => a.ux*b.uy-a.uy*b.ux;
-  let svg = '';
   for(const loop of traceEdges(boundary)) {
     // Run one row through the corner and butt the other row against it.
     const turns = loop.filter((edge,i)=>{
@@ -2962,49 +2868,15 @@ function brickVerge(boundary) {
       if(length<=0) continue;
       const count = Math.max(1,Math.round(length/4.75));
       const step = length/count;
-      svg += '<g transform="matrix('+[ux,uy,-uy,ux,p[0],p[1]].join(' ')+')">'
-        +'<rect x="'+start+'" width="'+length+'" height="'+depth+'" fill="#714739"/>';
+      c.save();c.transform(ux,uy,-uy,ux,p[0],p[1]);c.fillStyle='#714739';c.fillRect(start,0,length,depth);
       for(let n=0;n<count;n++) {
         const gap = Math.min(.25,step*.14);
         const color = colors[(n+Math.round(Math.abs(p[0]*2+p[1])))%colors.length];
-        svg += '<rect class="verge-brick" x="'+(start+n*step+gap)+'" y=".35" width="'+(step-2*gap)
-          +'" height="'+(depth-.7)+'" fill="'+color+'"/>';
+        c.fillStyle=color;c.fillRect(start+n*step+gap,.35,step-2*gap,depth-.7);
       }
-      svg += '</g>';
+      c.restore();
     }
   }
-  return svg;
-}
-
-function recessedRoads(id,patches,drop) {
-  if(!patches.length) return '';
-  const tiles = new Map(patches.map(p=>[key(p.x,p.y),p]));
-  const terrainEdges = patches.flatMap(p=>p.segments.filter(e=>!e.seam));
-  const terrainLoops = traceEdges(terrainEdges);
-  const outline = terrainLoops.map(loop=>pathOf(loop.map(edge=>edge.p))).join('');
-  const floor = [1,2,3,4].map(material=>{
-    const group = patches.filter(p=>p.material===material);
-    if(!group.length) return '';
-    const boundary = group.flatMap(p=>p.segments.filter(e=>!e.seam || tiles.get(e.neighbor)?.material!==material));
-    const clip = id+'-paving-'+material;
-    const joints = material===3 ? boundary.filter(e=>e.seam) : [];
-    const fill = material===2 || joints.length ? pavingPatterns[material-1].base : 'url(#'+id+'-m'+material+')';
-    const art = material===2 ? woodRounds(group,boundary)
-      : joints.length ? stonePaving(group,joints)
-      : material===4 ? brickVerge(boundary) : '';
-    return '<clipPath id="'+clip+'">'+group.map(p=>'<path d="'+p.fill+'"/>').join('')+'</clipPath>'
-      +'<g clip-path="url(#'+clip+')"><path d="'+group.map(p=>p.fill).join('')+'" fill="'+fill+'"/>'+art+'</g>';
-  }).join('');
-  // Equal shifts along the two map axes project straight down in isometric view.
-  // The opening masks the near wall, and the far wall meets the lowered floor.
-  const walls = drop ? terrainEdges.filter(({ux,uy})=>ux-uy>0).map(({p,q,ux})=>{
-    const lower = ([x,y]) => [x+drop,y+drop];
-    return '<path class="road-wall" d="'+pathOf([p,q,lower(q),lower(p)])+'" fill="'+(ux?'#786042':'#6a533a')+'"/>';
-  }).join('') : '';
-  const floorTransform = drop ? ' transform="translate('+drop+' '+drop+')"' : '';
-  return '<clipPath id="'+id+'-road-cut"><path d="'+outline+'" clip-rule="evenodd"/></clipPath>'
-    +'<g clip-path="url(#'+id+'-road-cut)"><g'+floorTransform+'>'+floor+'</g>'+walls+'</g>'
-    +'<path d="'+outline+'" fill="none" stroke="#58563a" stroke-opacity=".65" stroke-width=".65"/>';
 }
 
 function makePatches(layout){
@@ -3030,35 +2902,37 @@ function makePatches(layout){
 function roadArt(layout,x,y,w,h){
   const width=(w+h)*TW/2+2,height=(w+h)*TH/2+2;
   const matrix=[TW/(2*size),TH/(2*size),-TW/(2*size),TH/(2*size),1+(h-x+y)*TW/2,1-(x+y)*TH/2];
-  const markup=definitions('road',new Set(layout.values()))
-    +'<clipPath id="area"><rect x="'+x*size+'" y="'+y*size+'" width="'+w*size+'" height="'+h*size+'"/></clipPath>'
-    +'<g transform="matrix('+matrix.join(' ')+')" clip-path="url(#area)">'
-    +recessedRoads('road',makePatches(layout),1.75/.98)+'</g>';
-  return {x:pt(x,y+h).x-1,y:pt(x,y).y-1,width,height,markup};
+  const patches=makePatches(layout),edges=patches.flatMap(p=>p.segments.filter(e=>!e.seam));
+  const outline=new Path2D(traceEdges(edges).map(loop=>pathOf(loop.map(e=>e.p))).join(''));
+  const drop=1.75/.98,lower=([u,v])=>[u+drop,v+drop];
+  const canvas=document.createElement('canvas');
+  // One bounded raster per sector. Camera changes never invalidate it.
+  canvas.width=Math.ceil(width*1.75);canvas.height=Math.ceil(height*1.75);
+  const c=canvas.getContext('2d');
+  c.scale(canvas.width/width,canvas.height/height);c.transform(...matrix);
+  c.beginPath();c.rect(x*size,y*size,w*size,h*size);c.clip();
+  c.save();c.clip(outline,'evenodd');c.save();c.translate(drop,drop);
+  for(const material of new Set(layout.values())){
+    const group=patches.filter(p=>p.material===material);
+    const path=new Path2D(group.map(p=>p.fill).join(''));
+    const p=pavingPatterns[material-1],tile=swatch(p),pattern=c.createPattern(tile,'repeat');
+    pattern.setTransform(new DOMMatrix().rotate(p.transform?45:0).scale(p.width/tile.width,p.height/tile.height));
+    c.fillStyle=pattern;c.fill(path);
+    if(material===4){
+      c.save();c.clip(path);
+      brickVerge(c,group.flatMap(p=>p.segments.filter(e=>!e.seam||layout.get(e.neighbor)!==material)));
+      c.restore();
+    }
+  }
+  c.restore();
+  for(const {p,q,ux,uy} of edges)if(ux-uy>0){
+    c.fillStyle=ux?'#786042':'#6a533a';c.fill(new Path2D(pathOf([p,q,lower(q),lower(p)])));
+  }
+  c.restore();c.lineWidth=.65;c.strokeStyle='rgba(88,86,58,.65)';c.stroke(outline);
+  const bitmap={drawable:canvas,pixels:canvas.width*canvas.height,dispose(){canvas.width=canvas.height=0;this.drawable=null}};
+  return {art:{x:pt(x,y+h).x-1,y:pt(x,y).y-1,width,height},bitmap};
 }
-function roadImage(art,scale,done){
-  const width=Math.ceil(art.width*scale),height=Math.ceil(art.height*scale);
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height
-    +'" viewBox="0 0 '+art.width+' '+art.height+'">'+art.markup+'</svg>';
-  let image=new Image();
-  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
-  const release=()=>{if(!image)return;image.onload=image.onerror=null;URL.revokeObjectURL(url);};
-  const bitmap={drawable:null,pixels:width*height,dispose(){release();if(!this.drawable)image?.removeAttribute('src');image=null;this.drawable=null;}};
-  image.onload=()=>{
-    try{
-      const raster=document.createElement('canvas');
-      raster.width=width;raster.height=height;
-      const ctx=raster.getContext('2d');
-      if(ctx){ctx.drawImage(image,0,0);bitmap.drawable=raster;}
-    }catch(_){/* Use the SVG if a bitmap cannot be allocated. */}
-    bitmap.drawable??=image;
-    release();image=null;done();
-  };
-  image.onerror=()=>{release();image=null;bitmap.pixels=0;};
-  image.src=url;
-  return bitmap;
-}
-    return {roadArt,roadImage};
+    return roadArt;
   })();
   function polygon(c, points, fill, stroke, width = 1) {
     if (!points.length) return;
@@ -3397,10 +3271,10 @@ function roadImage(art,scale,done){
    }
    // Soft aggregate pixel budget. Never evict a visible bitmap during a gesture.
    const area=c=>c?c.width*c.height:0;
-   let retained=area(world._grass)+area(world._zoomBuffer);
+   let retained=area(world._grass);
    for(const c of world._layerPool||[])retained+=area(c);
-   for(const v of world._roadImages?.values()||[])retained+=v.bitmap.pixels+(v.fallback?.pixels||0);
-   for(const v of world._plantFrames?.values()||[])retained+=area(v.img);
+   for(const v of world._roadImages?.values()||[])retained+=v.bitmap.pixels;
+   retained+=area(world._plantAtlas);
    for(const v of world._livestockLayers?.values()||[])retained+=area(v.art);
    for(const cache of [world._modelCache,world._smallModels,world._bakeryCache])
      for(const v of cache?.values()||[])retained+=v.pixels||v._cachePixels||0;
@@ -3423,7 +3297,7 @@ function roadImage(art,scale,done){
     if(cfg.enabled===false||G.FC.fenceLevel(b)||b.type==='orchard')return null;
     if(cfg!==spriteConfig){spriteConfig=cfg;knownSpriteLevels=new Map();BUILDING_RESOLUTIONS.clear();}
     const level=Math.min(Number.MAX_SAFE_INTEGER,Math.max(1,Math.floor(Number(b.level)||1)));
-    const tier=world.camera.zoom*world.dpr<=1.35?'small/':'';
+    const tier=(world._assetScale||world.camera.zoom*world.dpr)<=1.35?'small/':'';
     const rotation=((Math.floor(Number(b.rotation)||0)%4)+4)%4,key=tier+b.type+'|'+level+'|'+rotation;
     let state=BUILDING_RESOLUTIONS.get(key);
     if(!state){
@@ -3912,13 +3786,13 @@ return function(ctx,world,b,record,q,draw){
       return w;
     }
     releaseBackground(){
-      this._zoomUntil=0;this._zoomFrame=null;this._zoomBuffer=null;
+      this._zoomUntil=0;this._zoomFrame=null;this._assetScale=0;
       for(const canvas of this._layerPool||[])canvas.width=canvas.height=0;
       this._layerPool=[];this._layerView=null;this._runs=null;
       this._grass=null;this._grassView=null;this._scaledGround=false;
       this._clearRoadImages();this._sceneryKey=null;this._viewGeometry=null;
       this._smallModels?.clear();this._modelCache?.clear();this._bakeryCache?.clear();
-      this._livestockLayers?.clear();this._plantFrames?.clear();this._terrainDetailCache?.clear();
+      this._livestockLayers?.clear();this._plantFrames?.clear();this._plantAtlas=null;this._terrainDetailCache?.clear();
       this._sortedScenery=null;this._occluders=null;this._landCache.clear();
       trimImages(performance.now(),this,true);this._needsDraw=true;this._sheetSurface=null;
     }
@@ -3938,49 +3812,9 @@ return function(ctx,world,b,record,q,draw){
       this._drawnTime=s.time;return false
     }
     draw(now,visualTime,workerAlpha=1){
-      if(this._zoomUntil>performance.now()&&!this.placement&&this.width>1&&this.height>1){
-        if(this._paintPinch(now,visualTime,workerAlpha))return;
-      }
-      this._zoomFrame=null;
-      this._drawFull(now,visualTime,workerAlpha);
-    }
-    // Project the last padded view with the live camera. The extra margin is
-    // rendered from the world so zooming out never exposes blank borders.
-    _paintPinch(now,visualTime,workerAlpha){
-      const {width,height,dpr,ctx,cover,theme}=this,state=this.options.getState();
-      if(!state)return false;
-      const center=pt(this.camera.x,this.camera.y),z=this.camera.zoom;
-      const W=this.canvas.width,H=this.canvas.height;
-      let v=this._zoomFrame,scale,x,y;
-      const project=()=>{
-        scale=dpr*z/(v.dpr*v.z);
-        x=W/2+(v.center.x-center.x)*z*dpr-v.image.width*scale/2;
-        y=H/2+(v.center.y-center.y)*z*dpr-v.image.height*scale/2;
-      };
-      if(v)project();
-      if(!v||v.state!==state||v.theme!==theme||v.W!==W||v.H!==H||
-        z>v.z*1.38||x>0||y>0||x+v.image.width*scale<W||y+v.image.height*scale<H){
-        const image=this._zoomBuffer??=document.createElement('canvas');
-        const ratio=Math.min(dpr,1.35,Math.sqrt(1500000/(width*height*2.25)));
-        const w=Math.ceil(width*ratio*1.5),h=Math.ceil(height*ratio*1.5);
-        if(image.width!==w)image.width=w;
-        if(image.height!==h)image.height=h;
-        const g=image.getContext('2d');if(!g)return false;
-        this._zoomFrame=null;
-        try{
-          this.ctx=g;this.width=w/ratio;this.height=h/ratio;this.dpr=ratio;this.cover=null;
-          this._drawFull(now,visualTime,workerAlpha);
-        }finally{
-          this.ctx=ctx;this.width=width;this.height=height;this.dpr=dpr;this.cover=cover;
-        }
-        v=this._zoomFrame={image,W,H,dpr:ratio,z,center,theme,state};
-        project();
-      }
-      ctx.save();ctx.resetTransform();
-      ctx.drawImage(v.image,x,y,v.image.width*scale,v.image.height*scale);
-      ctx.restore();return true;
-    }
-    _drawFull(now,visualTime,workerAlpha=1){
+      // Keep asset resolution stable during a gesture. Draw the live world at its real size.
+      this._zoomFrame=this._zoomUntil>performance.now();
+      if(!this._zoomFrame||!this._assetScale)this._assetScale=this.camera.zoom*this.dpr;
       const s=this.options.getState();if(!s||!G.FC||this.width<2)return;
       const pal=this.palette[this.theme]||this.palette.light;
       paintEpoch++;trimImages(now,this);
@@ -3988,7 +3822,7 @@ return function(ctx,world,b,record,q,draw){
        this._bakeryCache?.clear();this._livestockLayers?.clear();this._smallModels?.clear();
        this._viewGeometry=null;this._sortedScenery=null;this._occluders=null;
        for(const layer of this._layerPool||[])layer.width=layer.height=0;
-       this._plantFrames?.clear();this._layerPool=[];this._grass=null;this._grassView=null;this._runs=null;this._layerView=null;this._previewKey='';this._landCache.clear();this._terrainDetailCache?.clear();this._modelCache?.clear();this._sceneryKey=null;this._workerMotion=null;this._gaits?.clear();this._observed.clear();this._effects=[];this._indexStamp=-1;}
+       this._plantFrames?.clear();this._plantAtlas=null;this._layerPool=[];this._grass=null;this._grassView=null;this._runs=null;this._layerView=null;this._previewKey='';this._landCache.clear();this._terrainDetailCache?.clear();this._modelCache?.clear();this._sceneryKey=null;this._workerMotion=null;this._gaits?.clear();this._observed.clear();this._effects=[];this._indexStamp=-1;}
       this._lastTime=s.time; this._time=Number.isFinite(visualTime)?visualTime:Number(s.time)||0;this._s=s;const layoutRevision=G.FC.layoutRevision(s);this._reindex(s,layoutRevision);const landCount=Object.keys(s.lands||{}).length;if(this._landCount!==landCount){this._landCount=landCount;this._landCache.clear();}
       const c=this.ctx;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.fillStyle='#88b94f';c.fillRect(0,0,this.width,this.height);
       const center=pt(this.camera.x,this.camera.y);c.save();c.translate(this.width/2,this.height/2);c.scale(this.camera.zoom,this.camera.zoom);c.translate(-center.x,-center.y);c.lineJoin='round';c.lineCap='round';
@@ -4388,7 +4222,7 @@ return function(ctx,world,b,record,q,draw){
           this._roads(ctx,view.groundPaths,view.roads);this._ownershipBoundary(ctx,this._s);ctx.restore()
         }
       };
-      if(w*h>1800000){this._grass=null;paint(c);return}
+      if(w*h>1800000){this._grass=null;this._scaledGround=false;paint(c);return}
       const buffer=this._grass??=document.createElement('canvas');
       const scale=this.camera.zoom*this.dpr;
       const x=(view.center.x-center.x)*scale-size,y=(view.center.y-center.y)*scale-size;
@@ -4512,8 +4346,7 @@ return function(ctx,world,b,record,q,draw){
     }
     _plot(c,b){
       const lev=b.level||1,plant=b.plant,rotation=b.rotation||0;
-      const scale=Math.min(5,Math.max(1,Math.ceil(this.dpr*this.camera.zoom)));
-      if(this._groundScale!==scale){this._groundScale=scale;this._plotBases=new Map()}
+      const scale=3;this._plotBases??=new Map();
       const key=rotation*4+(lev>1?2:0)+(plant?.watered?1:0);
       let base=this._plotBases.get(key);
       if(!base){
@@ -4569,41 +4402,33 @@ return function(ctx,world,b,record,q,draw){
     _cropPlant(c,crop,a,progress,ripe,n,phase){
       // Pivot the complete plant at its root: fruit, ears and leaves share the sway.
       // A single plant bitmap per visual stage, animated around the same root.
-      const z=this.camera.zoom,scale=this.dpr*z>2?4:2;
-      // The frame key already includes scale. Keep both resolutions in the bounded cache.
-      const cache=this._plantFrames??=new Map();
-      const stage=Math.floor(Math.min(1,progress)*100),key=crop+':'+scale+':'+stage;
-      let frame=cache.get(key);
-      if(!frame){
-        const src=this._plantScratch??=document.createElement('canvas');
-        const w=32*scale,h=48*scale;
-        src.width=w;src.height=h;
-        const pen=src.getContext('2d',{willReadFrequently:true});
-        pen.setTransform(scale,0,0,scale,16*scale,35*scale);
-        this._plantArt(pen,crop,stage===100?1:(stage+.5)/100);
-        let x=w,y=h,right=0,bottom=0;
-        try{
-          const pixels=pen.getImageData(0,0,w,h).data;
-          for(let row=0;row<h;row++){
-            const start=row*w*4+3;let lo=0,hi=w-1;
-            while(lo<w&&!pixels[start+4*lo])lo++;
-            if(lo===w)continue;
-            while(hi>lo&&!pixels[start+4*hi])hi--;
-            x=Math.min(x,lo);right=Math.max(right,hi+1);y=Math.min(y,row);bottom=row+1
-          }
-        }catch{right=bottom=0}
-        if(!bottom){x=y=0;right=w;bottom=h}
-        x=Math.max(0,x-2);y=Math.max(0,y-2);
-        const img=document.createElement('canvas');
-        img.width=Math.min(w,right+2)-x;img.height=Math.min(h,bottom+2)-y;
-        img.getContext('2d').drawImage(src,-x,-y);
-        frame={img,x:x/scale-16,y:y/scale-35,w:img.width/scale,h:img.height/scale};
-        if(cache.size>=80)cache.delete(cache.keys().next().value);cache.set(key,frame)
+      // Reuse a single bounded texture at every zoom, without reading pixels back.
+      const scale=3,w=32*scale,h=48*scale,columns=10;
+      let img=this._plantAtlas;
+      if(!img){
+        this._plantAtlas=img=document.createElement('canvas');
+        img.width=columns*w;img.height=8*h;
       }
-      const {img,x,y,w,h}=frame;
-      if(z<.6){c.drawImage(img,a.x+x,a.y+y,w,h);return}
+      const cache=this._plantFrames??=new Map();
+      const stage=Math.floor(Math.min(1,progress)*100),key=crop+':'+stage;
+      let slot=cache.get(key);
+      if(slot===undefined){
+        slot=cache.size;
+        if(slot>=80){
+          const oldest=cache.keys().next().value;
+          slot=cache.get(oldest);cache.delete(oldest);
+        }
+        const x=slot%columns*w,y=Math.floor(slot/columns)*h;
+        const pen=img.getContext('2d');
+        pen.save();pen.clearRect(x,y,w,h);pen.beginPath();pen.rect(x+1,y+1,w-2,h-2);pen.clip();
+        pen.setTransform(scale,0,0,scale,x+16*scale,y+35*scale);
+        this._plantArt(pen,crop,stage===100?1:(stage+.5)/100);
+        pen.restore();cache.set(key,slot);
+      }
+      const x=slot%columns*w,y=Math.floor(slot/columns)*h;
+      if(this.camera.zoom<.6){c.drawImage(img,x,y,w,h,a.x-16,a.y-35,32,48);return}
       c.save();c.translate(a.x,a.y);c.rotate(Math.sin(this._time*1.2+phase+n*2)*((crop==='strawberry'||crop==='pumpkin'||crop==='carrot')?.025:.055));
-      c.drawImage(img,x,y,w,h);c.restore();
+      c.drawImage(img,x,y,w,h,-16,-35,32,48);c.restore();
     }
     _plantArt(c,crop,progress){
       c.save();c.lineWidth=.35;
@@ -4777,7 +4602,7 @@ return function(ctx,world,b,record,q,draw){
       return ordered;
     }
     _smallModel(c,b,build,tag=''){
-      const origin=pt(b.x,b.y),scale=Math.min(5,Math.max(1,Math.ceil(this.camera.zoom*this.dpr))),fed=(b.dogFedUntil||0)>Date.now(),key=[b.type,b.rotation,this.theme,scale,fed,tag].join('|');this._smallModels=this._smallModels||new Map();
+      const origin=pt(b.x,b.y),scale=Math.min(5,Math.max(1,Math.ceil(this._assetScale||this.camera.zoom*this.dpr))),fed=(b.dogFedUntil||0)>Date.now(),key=[b.type,b.rotation,this.theme,scale,fed,tag].join('|');this._smallModels=this._smallModels||new Map();
       c.save();c.translate(origin.x,origin.y);try{let m=this._smallModels.get(key);if(m){this._smallModels.delete(key);this._smallModels.set(key,m);}else{const d=G.FC.BUILDINGS[b.type];m=new BuildingMesh(c,{...b,x:0,y:0},d.w,d.h);m.retained=true;m.rasterScale=scale;build(m);}m.c=c;m.flush();
         if(!this._smallModels.has(key)){m._cachePixels=(m._displayList||[]).reduce((n,p)=>n+(p.art?p.art.width*p.art.height:0),0);if(m._cachePixels<=6000000){this._smallModels.set(key,m);this._smallModelPixels=(this._smallModelPixels||0)+m._cachePixels;while(this._smallModels.size>48||this._smallModelPixels>6000000){const first=this._smallModels.keys().next().value;this._smallModelPixels-=this._smallModels.get(first)._cachePixels;this._smallModels.delete(first);}}}
       }finally{c.restore();}
@@ -4987,7 +4812,7 @@ return function(ctx,world,b,record,q,draw){
       }
     }
     _bakery(c,b){
-      const scale=Math.min(5,Math.max(1,Math.ceil(this.camera.zoom*this.dpr))),key=[b.level||1,b.rotation||0,this.theme,scale].join('|');
+      const scale=Math.min(5,Math.max(1,Math.ceil(this._assetScale||this.camera.zoom*this.dpr))),key=[b.level||1,b.rotation||0,this.theme,scale].join('|');
       this._bakeryCache=this._bakeryCache||new Map();let art=this._bakeryCache.get(key);
       if(!art){
         const layer=()=>{const canvas=document.createElement('canvas');canvas.width=160*scale;canvas.height=180*scale;const g=canvas.getContext('2d');g.scale(scale,scale);g.translate(80,100);g.lineJoin='round';g.lineCap='round';return {canvas,g};};
@@ -5267,7 +5092,7 @@ return function(ctx,world,b,record,q,draw){
     }
     _modelAtOrigin(c,b){
       if(!this._modelCache)this._modelCache=new Map();
-      const rasterScale=Math.min(5,Math.max(1,Math.ceil(this.camera.zoom*this.dpr)));
+      const rasterScale=Math.min(5,Math.max(1,Math.ceil(this._assetScale||this.camera.zoom*this.dpr)));
       if(this._meshTheme!==this.theme){
         this._meshScale=rasterScale;this._meshTheme=this.theme;this._modelCache.clear()
       }
@@ -6065,13 +5890,7 @@ return function(ctx,world,b,record,q,draw){
         }
       }
       const layers=this._roadImages??=new Map();
-      // Each raster is large enough for the current zoom and device scale.
-      // Swap tiers after the new bitmap is ready to avoid flicker while zooming.
-      const pixelsPerUnit=this.camera.zoom*this.dpr;
-      const tier=[1,1.5,2.5,3.5,5].find(v=>v>=pixelsPerUnit)||5;
-      const scale=this._multi&&this._roadTier&&pixelsPerUnit<=this._roadTier*1.08&&pixelsPerUnit>=this._roadTier*.58?this._roadTier:tier;
-      this._roadTier=scale;
-      for(const [chunk,roads] of chunks){
+      for(const chunk of chunks.keys()){
         let layer=layers.get(chunk);
         if(layer?.layout!==roadLayout){
           const [cx,cy]=chunk.split(',').map(Number),x=cx*span,y=cy*span;
@@ -6090,32 +5909,24 @@ return function(ctx,world,b,record,q,draw){
           if(layer?.signature!==signature){
             layer?.bitmap?.dispose();
             const cells=[...layout.keys()].map(k=>k.split(',').map(Number)).filter(([u,v])=>u>=x&&u<x+span&&v>=y&&v<y+span);
+            if(!cells.length){layers.delete(chunk);continue}
             const left=Math.min(...cells.map(([u])=>u)),right=Math.max(...cells.map(([u])=>u));
             const top=Math.min(...cells.map(([,v])=>v)),bottom=Math.max(...cells.map(([,v])=>v));
-            layer={art:roadArt(layout,left,top,right-left+1,bottom-top+1),signature};
+            layer={...roadArt(layout,left,top,right-left+1,bottom-top+1),signature};
             layers.set(chunk,layer);
           }
           layer.layout=roadLayout;
         }
-        if(layer.scale!==scale){
-          const previous=layer.bitmap;
-          if(previous?.drawable)layer.fallback={drawable:previous.drawable,pixels:previous.pixels};
-          previous?.dispose();
-          layer.scale=scale;
-          layer.bitmap=roadImage(layer.art,scale,()=>{layer.fallback=null;this._grassView=null;this._needsDraw=true;});
-        }
-        const art=layer.art,drawable=layer.bitmap.drawable||layer.fallback?.drawable;
+        const art=layer.art;
         if(c===this.ctx&&this._occluded(art.x,art.y,art.width,art.height))continue;
-        if(drawable)c.drawImage(drawable,art.x,art.y,art.width,art.height);
-        else for(const b of roads)this._decor(c,b,G.FC.BUILDINGS[b.type]);
+        c.drawImage(layer.bitmap.drawable,art.x,art.y,art.width,art.height);
       }
-      for(const [key,layer] of layers)if(layer.layout!==roadLayout&&!chunks.has(key)){layer.bitmap.dispose();layers.delete(key)}
       let pixels=0;
-      for(const layer of layers.values())pixels+=layer.bitmap.pixels+(layer.fallback?.pixels||0);
+      for(const layer of layers.values())pixels+=layer.bitmap.pixels;
       for(const [key,layer] of layers){
         if(layers.size<=16&&pixels<=8*1024*1024)break;
         if(chunks.has(key))continue;
-        pixels-=layer.bitmap.pixels+(layer.fallback?.pixels||0);
+        pixels-=layer.bitmap.pixels;
         layer.bitmap.dispose();layers.delete(key);
       }
     }
@@ -6192,7 +6003,7 @@ return function(ctx,world,b,record,q,draw){
       if(!b||this.placement)return;const d=G.FC.BUILDINGS[b.type]||{},w=b.w||d.w||1,h=b.h||d.h||1,z=b.type==='plot'?31:b.type==='kennel'?60:b.type==='office'?112:d.category==='decoration'?40:88,q=pt(b.x+w/2,b.y+h/2,z),name=`${G.FC.fenceLevel(b)?(b.type==='gate'?'Ворота':'Забор')+' · '+G.FC.FENCE_LEVELS[G.FC.fenceLevel(b)-1]:d.name||'Постройка'} · ур. ${G.FC.fenceLevel(b)||b.level||1}`;c.font='600 11px system-ui';const width=c.measureText(name).width+22;round(c,q.x-width/2,q.y-12,width,24,9,pal.labelBg,pal.labelBorder);c.fillStyle=pal.labelInk;c.textAlign='center';c.fillText(name,q.x,q.y+4);
     }
     _badgeArt(text,color,pal){
-      const scale=Math.min(5,Math.max(1,Math.ceil(this.dpr*this.camera.zoom)));
+      const scale=Math.min(5,Math.max(1,Math.ceil(this._assetScale||this.dpr*this.camera.zoom)));
       if(this._iconScale!==scale||this._iconPalette!==pal){
         this._iconScale=scale;this._iconPalette=pal;this._badgeCache=new Map()
       }
