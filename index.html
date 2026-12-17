@@ -2750,7 +2750,7 @@ const key = (x,y) => x + ',' + y;
 function swatch(p){
   if(p.tile)return p.tile;
   const tile=document.createElement('canvas');
-  tile.width=Math.round(p.width*3);tile.height=Math.round(p.height*3);
+  tile.width=Math.round(p.width*8);tile.height=Math.round(p.height*8);
   const c=tile.getContext('2d');
   c.scale(tile.width/p.width,tile.height/p.height);
   c.fillStyle=p.base;c.fillRect(0,0,p.width,p.height);
@@ -2908,29 +2908,35 @@ function roadArt(layout,x,y,w,h){
   const canvas=document.createElement('canvas');
   // One bounded raster per sector. Camera changes never invalidate it.
   canvas.width=Math.ceil(width*1.75);canvas.height=Math.ceil(height*1.75);
-  const c=canvas.getContext('2d');
-  c.scale(canvas.width/width,canvas.height/height);c.transform(...matrix);
-  c.beginPath();c.rect(x*size,y*size,w*size,h*size);c.clip();
-  c.save();c.clip(outline,'evenodd');c.save();c.translate(drop,drop);
+  const floors=[];
   for(const material of new Set(layout.values())){
     const group=patches.filter(p=>p.material===material);
     const path=new Path2D(group.map(p=>p.fill).join(''));
-    const p=pavingPatterns[material-1],tile=swatch(p),pattern=c.createPattern(tile,'repeat');
+    const p=pavingPatterns[material-1],tile=swatch(p),pattern=canvas.getContext('2d').createPattern(tile,'repeat');
     pattern.setTransform(new DOMMatrix().rotate(p.transform?45:0).scale(p.width/tile.width,p.height/tile.height));
-    c.fillStyle=pattern;c.fill(path);
-    if(material===4){
-      c.save();c.clip(path);
-      brickVerge(c,group.flatMap(p=>p.segments.filter(e=>!e.seam||layout.get(e.neighbor)!==material)));
-      c.restore();
-    }
+    const border=material===4?group.flatMap(p=>p.segments.filter(e=>!e.seam||layout.get(e.neighbor)!==material)):null;
+    floors.push({path,pattern,border});
   }
-  c.restore();
+  const walls=[new Path2D(),new Path2D()];
   for(const {p,q,ux,uy} of edges)if(ux-uy>0){
-    c.fillStyle=ux?'#786042':'#6a533a';c.fill(new Path2D(pathOf([p,q,lower(q),lower(p)])));
+    walls[ux?1:0].addPath(new Path2D(pathOf([p,q,lower(q),lower(p)])));
   }
-  c.restore();c.lineWidth=.65;c.strokeStyle='rgba(88,86,58,.65)';c.stroke(outline);
+  // Draw cached contours into the viewport at native resolution on close-ups.
+  function detail(c){
+    c.save();c.transform(...matrix);
+    c.beginPath();c.rect(x*size,y*size,w*size,h*size);c.clip();
+    c.save();c.clip(outline,'evenodd');c.save();c.translate(drop,drop);
+    for(const {path,pattern,border} of floors){
+      c.fillStyle=pattern;c.fill(path);
+      if(border){c.save();c.clip(path);brickVerge(c,border);c.restore()}
+    }
+    c.restore();c.fillStyle='#6a533a';c.fill(walls[0]);c.fillStyle='#786042';c.fill(walls[1]);
+    c.restore();c.lineWidth=.65;c.strokeStyle='rgba(88,86,58,.65)';c.stroke(outline);
+    c.restore();
+  }
+  const ctx=canvas.getContext('2d');ctx.scale(canvas.width/width,canvas.height/height);detail(ctx);
   const bitmap={drawable:canvas,pixels:canvas.width*canvas.height,dispose(){canvas.width=canvas.height=0;this.drawable=null}};
-  return {art:{x:pt(x,y+h).x-1,y:pt(x,y).y-1,width,height},bitmap};
+  return {art:{x:pt(x,y+h).x-1,y:pt(x,y).y-1,width,height},bitmap,detail};
 }
     return roadArt;
   })();
@@ -4238,12 +4244,12 @@ return function(ctx,world,b,record,q,draw){
         }
       }
       this._scaledGround=false;
-      if(buffer.width!==w||buffer.height!==h||this._grassView!==view||this._grassScale!==scale||this._grassTheme!==this.theme){
+      if(buffer.width!==w||buffer.height!==h||this._grassDetail!==(scale>1.75&&!this._zoomFrame)||this._grassView!==view||this._grassScale!==scale||this._grassTheme!==this.theme){
         if(buffer.width!==w)buffer.width=w;if(buffer.height!==h)buffer.height=h;
         const g=buffer.getContext('2d');if(!g){paint(c);return}
         g.resetTransform();g.clearRect(0,0,w,h);
         const m=c.getTransform();g.setTransform(m.a,m.b,m.c,m.d,m.e-x,m.f-y);
-        paint(g);this._grassTheme=this.theme;this._grassView=view;this._grassScale=scale
+        paint(g);this._grassDetail=scale>1.75&&!this._zoomFrame;this._grassTheme=this.theme;this._grassView=view;this._grassScale=scale
       }
       c.save();c.resetTransform();c.drawImage(buffer,x,y);c.restore()
     }
@@ -5840,33 +5846,48 @@ return function(ctx,world,b,record,q,draw){
       const data=G.FarmBuildingSprites?.layers?.[record.name]?.animals;if(!data)return;
       const mask=requestBuildingImage(data.mask,this);if(mask.status!=='ready')return;
       this._livestockLayers ||= new Map();
-      let layer=this._livestockLayers.get(record.name);
-      if(!layer){
-        const art=document.createElement('canvas');art.width=mask.image.naturalWidth;art.height=mask.image.naturalHeight/data.poses.length;
-        layer={art,g:art.getContext('2d')};this._livestockLayers.set(record.name,layer);
-        let pixels=0;
-        for(const v of this._livestockLayers.values())pixels+=v.art.width*v.art.height;
-        while(this._livestockLayers.size>1&&(this._livestockLayers.size>16||pixels>6000000)){
-         const key=this._livestockLayers.keys().next().value,canvas=this._livestockLayers.get(key).art;
-         pixels-=canvas.width*canvas.height;canvas.width=canvas.height=0;this._livestockLayers.delete(key)
-        }
-      }
-      const {art,g}=layer,rx=art.width/data.width,ry=art.height/data.height,origin=pt(b.x,b.y);
-      // The mask controls depth only. Existing animal frames/timing are unchanged.
+      const origin=pt(b.x,b.y),layers=this._livestockLayers;
+      const mw=mask.image.naturalWidth,mh=mask.image.naturalHeight/data.poses.length;
+      const size=this._animalSize(b.type),scale=7;
       for(let i=0;i<data.poses.length;i++){
-        const pose=data.poses[i];g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,art.width,art.height);
-        g.globalCompositeOperation='source-over';g.setTransform(rx,0,0,ry,-data.left*rx,-data.top*ry);this._animal(g,b.type,pose,pose.index);
-        g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(mask.image,0,i*art.height,art.width,art.height,0,0,art.width,art.height);g.globalCompositeOperation='source-over';
-        c.drawImage(art,origin.x+data.left,origin.y+data.top,data.width,data.height);
+        const pose=data.poses[i],key=record.name+'|'+i;
+        const frame=this._animalFrame(b.type,pose.index);
+        let layer=layers.get(key);
+        if(!layer){
+          // Keep the frame at full detail. Only the depth mask uses its own pixel grid.
+          const left=Math.max(data.left,Math.floor(pose.x-size/2-1));
+          const top=Math.max(data.top,Math.floor(pose.y+4-size*234/256-1));
+          const width=Math.min(data.left+data.width,Math.ceil(pose.x+size/2+1))-left;
+          const height=Math.min(data.top+data.height,Math.ceil(pose.y+5+size*22/256))-top;
+          if(width<=0||height<=0)continue;
+          const art=document.createElement('canvas');art.width=width*scale;art.height=height*scale;
+          layer={art,left,top,width,height,frame:-1};
+          if(layers.size>=48)layers.delete(layers.keys().next().value);
+          layers.set(key,layer);
+        }
+        const {art,left,top,width,height}=layer;
+        if(layer.frame!==frame){
+          const g=art.getContext('2d');g.resetTransform();g.clearRect(0,0,art.width,art.height);
+          g.setTransform(scale,0,0,scale,-left*scale,-top*scale);
+          this._animal(g,b.type,pose,pose.index,frame);
+          g.globalCompositeOperation='destination-in';
+          g.drawImage(mask.image,0,i*mh,mw,mh,data.left,data.top,data.width,data.height);
+          g.globalCompositeOperation='source-over';layer.frame=frame;
+        }
+        c.drawImage(art,origin.x+left,origin.y+top,width,height);
       }
     }
-    _animal(c,type,p,i){
-      const atlas=livestockAtlases[type];if(!atlas?.image?.naturalWidth)return;
+    _animalSize(type){return type==='coop'?11:type==='sheep'?21:30}
+    _animalFrame(type,i){
       // Species-specific idle poses. No gait and no periodic whole-body flips.
-      const t=Math.max(0,this._time||0),dir=i%2?1:-1;
-      const size=type==='coop'?11:type==='sheep'?21:30;
+      const t=Math.max(0,this._time||0);
       const timing=type==='coop'?[7.8,2.4]:type==='sheep'?[10.2,3.4]:[6.8,3.2];
       const clock=(t+i*2.37)%timing[0],frame=clock<timing[1]?Math.min(7,Math.floor(clock/timing[1]*8)):0;
+      return frame;
+    }
+    _animal(c,type,p,i,frame=this._animalFrame(type,i)){
+      const atlas=livestockAtlases[type];if(!atlas?.image?.naturalWidth)return;
+      const size=this._animalSize(type),dir=i%2?1:-1;
       c.save();c.translate(p.x,p.y);c.scale(dir,1);
       ellipse(c,0,2,type==='coop'?3.7:type==='sheep'?8.2:12,type==='coop'?1.5:2.3,'#24452c30');
       c.drawImage(atlas.image,frame%4*256,Math.floor(frame/4)*256,256,256,-size/2,4-size*234/256,size,size);
@@ -5919,7 +5940,9 @@ return function(ctx,world,b,record,q,draw){
         }
         const art=layer.art;
         if(c===this.ctx&&this._occluded(art.x,art.y,art.width,art.height))continue;
-        c.drawImage(layer.bitmap.drawable,art.x,art.y,art.width,art.height);
+        if(this.camera.zoom*this.dpr>1.75&&!this._zoomFrame){
+          c.save();c.translate(art.x,art.y);layer.detail(c);c.restore();
+        }else c.drawImage(layer.bitmap.drawable,art.x,art.y,art.width,art.height);
       }
       let pixels=0;
       for(const layer of layers.values())pixels+=layer.bitmap.pixels;
