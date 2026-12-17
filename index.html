@@ -880,7 +880,7 @@ const TUNING={"waterCost":1,"fertilizerReduction":0.28,"valleyExtra":1,"forestYi
 const safe=n=>Number.isFinite(n)?Math.min(SAFE,Math.max(0,Math.floor(n))):SAFE;
 const power=(n,p)=>safe(Math.exp(Math.min(Math.log(Math.max(1,n))*p,Math.log(SAFE))));
 const clone=o=>JSON.parse(JSON.stringify(o));
-const sum=o=>Object.values(o||{}).reduce((a,v)=>a+v,0);
+function sum(o){let n=0;for(const k in o)if(Object.hasOwn(o,k))n+=o[k];return n}
 const id=(s,prefix)=>prefix+(s.nextId++);
 const okay=(msg,data={})=>Object.assign({ok:true,msg},data);
 const fail=msg=>({ok:false,msg});
@@ -1022,7 +1022,16 @@ function built(s,b){return !b.constructionUntil||b.constructionUntil<=s.time;}
 function statsFor(s,b,overrideLevel){const l=overrideLevel||b.level;const batch=safe(1+Math.floor((l-1)/3));const speed=1+(ECONOMY.speedLimit-1)*(1-Math.exp(-(l-1)/5));let storage=safe((b.type==='complex'?90:30)*power(l,b.type==='complex'?2.4:1.2));return {level:l,speed,batch,queue:Math.min(256,2+Math.floor((l-1)/2)),storage,efficiency:ECONOMY.efficiencyLimit*(1-Math.exp(-(l-1)/9)),capacity:storageCapacity(b.type,l),workerPlaces:workerPlaces(b.type,l),production:safe(batch*speed*100)/100,newRecipes:b.type==='bakery'&&l>=2?['Домашняя сдоба']:[],automation:l>=4};}
 function storageCapacity(type,level){return type==='warehouse'?safe(220*power(level,1.35)):type==='house'?safe(40*power(level,1.12)):0;}
 function workerPlaces(type,level){return type==='house'?2+Math.floor((level-1)/2):type==='cottage'?3+Math.floor((level-1)*1.5):0;}
-function capacity(s){let total=ECONOMY.baseStorage;for(const type of ['house','warehouse'])for(const b of buildingsOfType(s,type))if(built(s,b))total+=storageCapacity(type,b.level);return safe(total);}
+function capacity(s){
+ const nav=navigationIndex(s),cached=nav.storage;
+ if(cached&&cached.base===ECONOMY.baseStorage&&s.time>=cached.at&&s.time<cached.until)return cached.total;
+ let total=ECONOMY.baseStorage,until=Infinity;
+ for(const type of ['house','warehouse'])for(const b of nav.byType.get(type)||[]){
+  if(built(s,b))total+=storageCapacity(type,b.level);else until=Math.min(until,b.constructionUntil);
+ }
+ nav.storage={at:s.time,until,total:safe(total),base:ECONOMY.baseStorage};
+ return nav.storage.total
+}
 function used(s){return sum(s.items)+(Array.isArray(s.workOrders)?s.workOrders.reduce((n,j)=>n+sum(j.items),0):0);}
 function freeSpace(s){return Math.max(0,capacity(s)-used(s));}
 function cropItem(item){return !!CROPS[ITEMS[item]?.base||item];}
@@ -1208,7 +1217,7 @@ function walkRoadAware(w,time,speeds,movement,baseSpeed,boost){
 }
 
 
-function workerCapacity(s){let total=0;for(const b of s.buildings)if(built(s,b))total+=workerPlaces(b.type,b.level);return safe(total);}
+function workerCapacity(s){let total=0;for(const t of ['house','cottage'])for(const b of buildingsOfType(s,t))if(built(s,b))total+=workerPlaces(b.type,b.level);return safe(total);}
 function itemValue(items){return Object.entries(items||{}).reduce((v,[k,n])=>v+(ITEMS[k]?.price||0)*n,0);}
 function canPay(s,cost){if(s.coins<(cost.coins||0))return false;for(let k of ['wood','stone'])if((s.items[k]||0)<(cost[k]||0))return false;return true;}
 function costReason(s,cost){if(s.coins<(cost.coins||0))return 'Недостаточно монет';for(let k of ['wood','stone'])if((s.items[k]||0)<(cost[k]||0))return 'Не хватает: '+ITEMS[k].name.toLowerCase();return '';}
@@ -1590,7 +1599,7 @@ function canApproach(s,w,b){
  const labels=walkRegions(walkableGrid(s));
  return reaches(approaches(s,navigationIndex(s),b),labels,labels[cellIndex(x,y)])
 }
-function findPath(s,w,b,boost,background=false){
+function findPath(s,w,b,boost,background=false,internal=false){
   const nav=navigationIndex(s),entry=approaches(s,nav,b);
   const {points:destinations,keys}=entry;
   if(!destinations.length)return null;
@@ -1609,7 +1618,10 @@ function findPath(s,w,b,boost,background=false){
   const boostAt=(x,y,cell)=>customBoost?boost(x,y):(sectorBoosts?.[cell]||baseBoost);
   const cacheKey=[start.x,start.y,b.x,b.y,b.w,b.h,approach,typeof boost==='function'?field.stamp:boost].join(':');
   const cached=customBoost?undefined:nav.paths.get(cacheKey);
-  if(cached!==undefined)return cached?.map(p=>({...p}))??null;
+  if(cached!==undefined){
+   // Workers consume waypoints by shifting the list. Only public callers need cloned points.
+   return (internal?cached?.slice():cached?.map(p=>({...p})))??null;
+  }
   const paths=nav.paths;
   const remember=path=>{
     if(nav.paths!==paths)return path;
@@ -1704,7 +1716,11 @@ function workerVisual(w){return workerVisuals.get(w)||null;}
 function neighborBonus(){return Math.min(TUNING.neighborGrowthMax,Math.max(0,SOCIAL.neighbors)*TUNING.neighborGrowthPer);}
 function dispatchBonus(s,where){const field=dispatchField(s);if(where)return field.values.get(landKey(Math.floor(where.x/CHUNK),Math.floor(where.y/CHUNK)))||0;return field.maxBoost-1;}
 function marketStats(b){return {capacity:safe(TUNING.marketCapacity*b.level),carry:TUNING.marketCarry,price:Math.min(1,TUNING.marketPriceBase+(b.level-1)*TUNING.marketPriceStep),interval:TUNING.marketInterval,batch:safe(TUNING.marketSaleBatch*b.level)};}
-function marketRoom(s,b){return Math.max(0,marketStats(b).capacity-sum(b.output)-s.workers.filter(w=>w.marketId===b.id).reduce((n,w)=>n+sum(w.cargo),0));}
+function marketRoom(s,b){
+ let room=marketStats(b).capacity-sum(b.output);
+ for(const w of s.workers)if(w.marketId===b.id)room-=sum(w.cargo);
+ return Math.max(0,room)
+}
 function marketJob(s,w){if(!['all','transport','market'].includes(w.task))return null;for(const market of buildingsOfType(s,'market')){if(!built(s,market)||market.settings.auto===false||w.buildingId&&w.buildingId!==market.id)continue;const room=marketRoom(s,market);if(room<1)continue;for(const[item,keep]of Object.entries(market.settings.limits||{})){const available=(s.items[item]||0)-keep;if(available>0&&ITEMS[item]?.price>0)return {market,item,qty:Math.min(available,room,TUNING.marketCarry)};}}return null;}
 function marketTick(s){for(const b of buildingsOfType(s,'market')){if(!built(s,b)||!sum(b.output))continue;const st=marketStats(b);if(!Number.isFinite(b.marketNextAt)){b.marketNextAt=s.time+st.interval;continue;}if(s.time<b.marketNextAt)continue;const cycles=1+Math.floor((s.time-b.marketNextAt)/st.interval);b.marketNextAt+=cycles*st.interval;let budget=Math.min(sum(b.output),st.batch*cycles);for(const[item,stored]of Object.entries(b.output)){if(budget<=0)break;const price=ITEMS[item].price*st.price*(s.event.type==='trader'?TUNING.traderSale:1);if(price<=0)continue;const n=Math.min(stored,budget,Math.floor((SAFE-s.coins)/price));if(n<=0)continue;const value=safe(n*price);b.output[item]-=n;if(!b.output[item])delete b.output[item];budget-=n;addCoins(s,value);s.stats.earned=safe(s.stats.earned+value);addXp(s,Math.floor(value/TUNING.saleXpDivisor));}}}
 function nearestHarvestWarehouse(s,w,boost){
@@ -1719,7 +1735,7 @@ function nearestHarvestWarehouse(s,w,boost){
   for(const {b,room} of slots){
     const available=room-(reserved.get(b.id)||0);
     if(available<=0)continue;
-    const path=findPath(s,w,b,boost);
+    const path=findPath(s,w,b,boost,false,true);
     if(!path)continue;
     let time=0;
     for(let i=1;i<path.length;i++){
@@ -1731,6 +1747,13 @@ function nearestHarvestWarehouse(s,w,boost){
   return nearest;
 }
 const taskRanks={water:0,harvest:1,well:2,weed:3};
+const shiftCache=new WeakMap();
+function byPriority(list){
+ const prev=shiftCache.get(list);
+ if(prev&&prev.workers.length===list.length&&list.every((w,i)=>prev.workers[i]===w&&prev.priority[i]===w.priority))return prev.order;
+ const order=list.slice().sort((a,b)=>(b.priority||1)-(a.priority||1));
+ shiftCache.set(list,{workers:list.slice(),priority:list.map(w=>w.priority),order});return order;
+}
 function workerTick(s,dt){
  // Share availability only within one simulation step, until an action changes stock.
  let dispatch;
@@ -1745,9 +1768,10 @@ function workerTick(s,dt){
  let routeBudget=5;
  const field=dispatchField(s),boost=field.boost;
  const batch=new Set((s.harvestBatch||[]).filter(id=>ripePlot(s,buildingById(s,id))));
- const reserved=new Set(s.workers.filter(w=>w.target&&w.action!=='home'&&w.action!=='marketReturn').map(w=>w.target+':'+w.action));
+ const reserved=new Set();
+ for(const w of s.workers)if(w.target&&w.action!=='home'&&w.action!=='marketReturn')reserved.add(w.target+':'+w.action);
  const clear=w=>{reserved.delete(w.target+':'+w.action);w.target=null;w.action=null;w.path=[];delete w.workUntil;};
- const route=(w,b,action,path=findPath(s,w,b,boost,!w.target&&action!=='home'&&!sum(w.cargo)?(action==='repair'||action==='extinguish'?10:w.priority||1):false))=>{if(path===PATH_PENDING)throw PATH_PENDING;if(!path)return false;w.target=b.id;w.action=action;w.path=path;w.atHome=false;delete w.workUntil;w.status=action==='home'?'Идёт домой':action==='marketReturn'?'Несёт груз на склад':action==='marketDeliver'?'Несёт товары на рынок':action==='marketPickup'?'Идёт за излишками':(WORK_LABELS[action]||'Работа')+' · идёт к объекту';const j=workOrderIndex(s).byId.get(w.orderId);if(j)j.status=w.name+': '+w.status;return true;};
+ const route=(w,b,action,path=findPath(s,w,b,boost,!w.target&&action!=='home'&&!sum(w.cargo)?(action==='repair'||action==='extinguish'?10:w.priority||1):false,true))=>{if(path===PATH_PENDING)throw PATH_PENDING;if(!path)return false;w.target=b.id;w.action=action;w.path=path;w.atHome=false;delete w.workUntil;w.status=action==='home'?'Идёт домой':action==='marketReturn'?'Несёт груз на склад':action==='marketDeliver'?'Несёт товары на рынок':action==='marketPickup'?'Идёт за излишками':(WORK_LABELS[action]||'Работа')+' · идёт к объекту';const j=workOrderIndex(s).byId.get(w.orderId);if(j)j.status=w.name+': '+w.status;return true;};
  const sendCargo=w=>{const warehouse=nearestHarvestWarehouse(s,w,boost);if(!warehouse){w.status='Ждёт места на доступном складе · груз сохранён';const j=workOrderIndex(s).byId.get(w.orderId);if(j)j.status=w.name+': '+w.status;w.waitUntil=s.time+TUNING.workerIdleSeconds;return false;}return route(w,warehouse.b,'marketReturn',warehouse.path);};
  const finishOrder=w=>{const j=workOrderIndex(s).byId.get(w.orderId);if(j&&!sum(j.remaining))cancelWork(s,j,false);delete w.orderId;};
  const pendingOrders=new Set(),preferred=serviceAssignments(s,clear);
@@ -1757,7 +1781,8 @@ function workerTick(s,dt){
    return sendCargo(w);
   }
   const {room,storageReady,tasks,markets}=availability();
-  const assigned=s.workOrders.length?new Set(s.workers.filter(v=>v!==w&&v.orderId).map(v=>v.orderId)):null;
+  const assigned=s.workOrders.length?new Set():null;
+  if(assigned)for(const v of s.workers)if(v!==w&&v.orderId)assigned.add(v.orderId);
   const index=workOrderIndex(s);
   const jobs=index.byPriority??=[...s.workOrders].sort((a,b)=>Number(b.action==='extinguish')-Number(a.action==='extinguish')||Number(['repair','extinguish'].includes(b.action))-Number(['repair','extinguish'].includes(a.action))||a.created-b.created);
   const assignOrders=emergency=>{for(const j of jobs){if(['repair','extinguish'].includes(j.action)!==emergency)continue;if(j.office&&preferred.get(j.id)!==w)continue;if(assigned.has(j.id)||pendingOrders.has(j.id))continue;if(['harvest','collect','well','forage','clear'].includes(j.action)&&!storageReady){j.status='Ждёт места на доступном складе';continue;}const b=buildingById(s,j.target);if(!b)continue;const site=j.site?{...j.site,id:b.id}:b;pendingOrders.add(j.id);if(route(w,site,j.action)){w.orderId=j.id;j.status=w.name+': '+w.status;return true;}pendingOrders.delete(j.id);j.status='Нет прохода к месту работы';}return false;};
@@ -1810,8 +1835,8 @@ function workerTick(s,dt){
   return false;
  };
  const baseSpeed=TUNING.workerSpeed+Math.min(TUNING.workerMaxBonus,(s.tech||0)*TUNING.workerTechSpeed);
- for(const w of [...s.workers].sort((a,b)=>(b.priority||1)-(a.priority||1))){
-  const movement=[{x:w.x,y:w.y}];workerMovements.set(w,movement);
+ for(const w of byPriority(s.workers)){
+  workerMovements.set(w,null);
   if(w.resident){w.unpaid=false;w.paidUntil=s.time;}
   else{if(!Number.isFinite(w.paidUntil))w.paidUntil=s.time+FARM_RULES.wageSeconds;if(s.time>=w.paidUntil){if(s.coins>=FARM_RULES.wage){s.coins-=FARM_RULES.wage;w.paidUntil=s.time+FARM_RULES.wageSeconds;w.unpaid=false;}else w.unpaid=true;}}
   if(w.orderId&&!workOrderIndex(s).byId.has(w.orderId))delete w.orderId;
@@ -1839,7 +1864,10 @@ function workerTick(s,dt){
    }
   }
   const b=buildingById(s,w.target);if(!b){clear(w);continue;}
-  if(w.path.length)walkRoadAware(w,dt,roadLayout(s).speedByCell,movement,baseSpeed,boost);
+  if(w.path.length){
+   const movement=[{x:w.x,y:w.y}];workerMovements.set(w,movement);
+   walkRoadAware(w,dt,roadLayout(s).speedByCell,movement,baseSpeed,boost);
+  }
   if(w.path.length)continue;
   const action=w.action,j=workOrderIndex(s).byId.get(w.orderId),site=j?.site||b,workBoost=1+dispatchBonus(s,site);
   if(action==='home'){w.atHome=true;clear(w);w.waitUntil=s.time+TUNING.workerIdleSeconds;continue;}
@@ -1898,10 +1926,10 @@ function processProduction(s){
   const order=nav.order??=new Map(s.buildings.map((b,i)=>[b,i]));
   nav.active=new Set([...nav.active].sort((a,b)=>order.get(a)-order.get(b)));nav.sorted=true
  }
- for(const b of nav.active){if(!producing(b)){nav.active.delete(b);continue}if(b.incident){const delta=Math.max(0,s.time-b.incident.lastPauseAt);for(const q of b.queue){q.start+=delta;q.end+=delta;}b.incident.lastPauseAt=s.time;}if(b.upgrade&&b.upgrade.end<=s.time){b.level=b.upgrade.toLevel;b.upgrade=null;s.stats.upgrades++;if(roadLevel(b))invalidateRoadSpeeds(s);else if(b.type==='automation')rerouteWorkers(s,false);}if(b.incident||!b.queue.length||b.queue[0].end>s.time||!built(s,b))continue;let room=statsFor(s,b).storage-sum(b.output);while(b.queue.length&&b.queue[0].end<=s.time){let q=b.queue[0],total=sum(q.outputs);if(total>room)break;for(let[k,n]of Object.entries(q.outputs))b.output[k]=(b.output[k]||0)+n;room-=total;b.queue.shift();addXp(s,q.xp||0);s.stats.produced=safe(s.stats.produced+total);}}}
+ for(const b of nav.active){if(!producing(b)){nav.active.delete(b);continue}if(b.incident){const delta=Math.max(0,s.time-b.incident.lastPauseAt);for(const q of b.queue){q.start+=delta;q.end+=delta;}b.incident.lastPauseAt=s.time;}if(b.upgrade&&b.upgrade.end<=s.time){b.level=b.upgrade.toLevel;b.upgrade=null;if(b.type==='warehouse'||b.type==='house')nav.storage=null;s.stats.upgrades++;if(roadLevel(b))invalidateRoadSpeeds(s);else if(b.type==='automation')rerouteWorkers(s,false);}if(b.incident||!b.queue.length||b.queue[0].end>s.time||!built(s,b))continue;let room=statsFor(s,b).storage-sum(b.output);while(b.queue.length&&b.queue[0].end<=s.time){let q=b.queue[0],total=sum(q.outputs);if(total>room)break;for(let[k,n]of Object.entries(q.outputs))b.output[k]=(b.output[k]||0)+n;room-=total;b.queue.shift();addXp(s,q.xp||0);s.stats.produced=safe(s.stats.produced+total);}}}
 function eventsTick(s){if(s.time<s.event.until)return;let index=(s.event.index||0)+1;const types=['calm','rain','trader','supply','pests'];s.event={type:types[index%types.length],until:s.time+TUNING.eventSeconds,index};if(s.event.type==='rain')for(let b of buildingsOfType(s,'plot'))if(b.plant&&!b.plant.watered)startGrowth(s,b.plant);}
 function step(s,seconds){migrateCare(s);if(!Number.isFinite(seconds)||seconds<=0)return s;let remaining=Math.min(seconds,86400*365); // one call is bounded; there is no offline time credit
-while(remaining>1e-8){let active=s.workers.length||s.buildings.some(b=>b.settings.auto||b.type==='plot');let dt=active?Math.min(1,remaining):Math.min(remaining,Math.max(.01,s.event.until-s.time));s.time=Math.min(SAFE,s.time+dt);remaining-=dt;for(const b of buildingsOfType(s,'plot')){if(b.plant&&!b.plant.watered){b.plant.start=s.time;b.plant.end=s.time+b.plant.duration;}weedTick(s,b,dt);}incidentTick(s);processProduction(s);officeTick(s);marketTick(s);eventsTick(s);if(s.workers.length)workerTick(s,dt);}return s;}
+while(remaining>1e-8){let active=s.workers.length||s.buildings.some(b=>b.settings.auto||b.type==='plot');let dt=active?Math.min(1,remaining):Math.min(remaining,Math.max(.01,s.event.until-s.time));s.time=Math.min(SAFE,s.time+dt);remaining-=dt;for(const b of buildingsOfType(s,'plot')){if(b.plant&&!b.plant.watered){b.plant.start=s.time;b.plant.end=s.time+b.plant.duration;}if(b.weedStage||!(s.time<b.weedAt))weedTick(s,b,dt);}incidentTick(s);processProduction(s);officeTick(s);marketTick(s);eventsTick(s);if(s.workers.length)workerTick(s,dt);}return s;}
 function actNow(s,action,p={}){if(!s||!p||typeof p!=='object')return fail('Некорректное действие');let b=p.id?buildingById(s,p.id):null;switch(action){
 case'marketLimit':{if(b?.type!=='market'||!ITEMS[p.item]||ITEMS[p.item].price<=0)return fail('Выберите товар и рынок');b.settings.limits=b.settings.limits||{};if(p.keep===null){delete b.settings.limits[p.item];return okay('Автопродажа товара отключена');}const keep=Number(p.keep);if(p.keep===''||!Number.isSafeInteger(keep)||keep<0||keep>SAFE)return fail('Запас должен быть целым неотрицательным числом');b.settings.limits[p.item]=keep;if(!b.settings.autoInitialized){b.settings.auto=true;b.settings.autoInitialized=true;}return okay('Запас на складе: '+keep+'. Излишки доставят помощники.');}
 case'feedDog':{if(b?.type!=='kennel'||!built(s,b))return fail('Сначала постройте будку');if(!Number.isSafeInteger(p.now)||p.now<0)return fail('Не удалось определить время кормления');if((s.items.feed||0)<TUNING.dogFeedCost)return fail('Нужен корм: '+TUNING.dogFeedCost);s.items.feed-=TUNING.dogFeedCost;b.dogFedUntil=p.now+TUNING.dogFeedHours*3600000;return okay('Собака накормлена и охраняет участок');}
@@ -1954,12 +1982,12 @@ default:return fail('Неизвестное действие');}}
 function validate(s){try{const officePlots=new Set();
 const bad=msg=>{throw new Error(msg);};const obj=(o,label)=>{if(!o||typeof o!=='object'||Array.isArray(o)||Object.getPrototypeOf(o)!==Object.prototype&&Object.getPrototypeOf(o)!==null)bad(label+': нужен объект');};const num=(n,label,min=0,max=SAFE,integer=false)=>{if(typeof n!=='number'||!Number.isFinite(n)||n<min||n>max||(integer&&!Number.isSafeInteger(n)))bad(label+': неверное число');};const str=(t,label,max=200)=>{if(typeof t!=='string'||t.length>max)bad(label+': неверный текст');};const arr=(a,label,max)=>{if(!Array.isArray(a)||a.length>max)bad(label+': неверный список');};const bool=(v,label)=>{if(typeof v!=='boolean')bad(label+': нужен логический флаг');};
 obj(s,'Сохранение');if(s.farmName!==undefined&&!validFarmName(s.farmName))bad('Название фермы: от 1 до '+FARM_NAME_LIMIT+' символов');if(s.version!==VERSION)bad('Версия сохранения не поддерживается');
-let walked=0;function walk(x,depth){if(++walked>8000000||depth>32)bad('Сохранение слишком сложное');if(x&&typeof x==='object'){for(let k of Object.keys(x)){if(['__proto__','prototype','constructor'].includes(k))bad('Опасное поле в сохранении');walk(x[k],depth+1);}}else if(typeof x==='number'&&!Number.isFinite(x))bad('В сохранении есть нечисловое значение');else if(['function','symbol','bigint','undefined'].includes(typeof x))bad('Неподдерживаемое значение');}walk(s,0);
+let walked=0;function walk(x,depth){if(++walked>8000000||depth>32)bad('Сохранение слишком сложное');if(x&&typeof x==='object'){for(let k of Object.keys(x)){if(k==='__proto__'||k==='prototype'||k==='constructor')bad('Опасное поле в сохранении');walk(x[k],depth+1);}}else if(typeof x==='number'&&!Number.isFinite(x))bad('В сохранении есть нечисловое значение');else if(x!==null&&typeof x!=='string'&&typeof x!=='number'&&typeof x!=='boolean')bad('Неподдерживаемое значение');}walk(s,0);
 num(s.seed,'Seed',0,4294967295,true);num(s.time,'Игровое время');num(s.level,'Уровень',1,SAFE,true);num(s.xp,'Опыт');num(s.coins,'Монеты');num(s.nextId,'Следующий номер',1,SAFE,true);num(s.tech,'Технология',0,technologyLevel(s.level),true);num(s.tutorial,'Обучение',0,4,true);num(s.lastAutomation,'Автоматизация',0,s.time);num(s.orderSerial,'Счётчик заказов',0,SAFE,true);
 function quantities(o,label){obj(o,label);for(let[k,n]of Object.entries(o)){if(!ITEMS[k])bad(label+': неизвестный товар '+k);num(n,label+' / '+k,0,SAFE,true);}}function cost(o,label){obj(o,label);for(let k of ['coins','wood','stone'])num(o[k],label+' / '+k,0,SAFE,true);}
 quantities(s.items,'Склад');obj(s.lands,'Земли');let keys=Object.keys(s.lands);if(keys.length<1||keys.length>WORLD_SECTORS||!s.lands['0,0'])bad('Некорректный список земель');for(let key of keys){let l=s.lands[key];obj(l,'Участок');num(l.cx,'Координата участка',WORLD_MIN,WORLD_MAX,true);num(l.cy,'Координата участка',WORLD_MIN,WORLD_MAX,true);if(key!==landKey(l.cx,l.cy))bad('Ключ участка не совпадает с координатами');arr(l.cleared,'Расчистка',256);if(new Set(l.cleared).size!==l.cleared.length)bad('Повтор расчищенного объекта');for(let n of l.cleared){str(n,'Природный объект',100);if(!n.startsWith(key+':')||!/^-?\d+,-?\d+:\d+$/.test(n))bad('Неизвестный расчищенный объект');}num(l.forageAt,'Сбор материалов');}
 arr(s.buildings,'Постройки',200000);arr(s.workers,'Работники',10000);arr(s.orders,'Заказы',100);obj(s.stats,'Статистика');for(let k of ['harvested','produced','orders','earned','built','upgrades','research'])num(s.stats[k],k);obj(s.event,'Событие');if(!['calm','rain','trader','supply','pests'].includes(s.event.type))bad('Неизвестное событие');num(s.event.until,'Срок события');num(s.event.index,'Номер события',0,SAFE,true);
-let allIds=new Set(),bIds=new Set(),maxId=0;function uniqueId(v,prefix){str(v,'Идентификатор',50);if(!new RegExp('^'+prefix+'[1-9][0-9]*$').test(v)||allIds.has(v))bad('Повтор или неверный идентификатор');allIds.add(v);maxId=Math.max(maxId,Number(v.slice(1)));}
+let allIds=new Set(),bIds=new Set(),maxId=0;function uniqueId(v,prefix){str(v,'Идентификатор',50);if(v[0]!==prefix||!/^.[1-9][0-9]*$/.test(v)||allIds.has(v))bad('Повтор или неверный идентификатор');allIds.add(v);maxId=Math.max(maxId,Number(v.slice(1)));}
 let occupied=new Map();let natureCache=new Map();function natural(cx,cy){let key=landKey(cx,cy);if(!natureCache.has(key))natureCache.set(key,landInfo(s,cx,cy).objects);return natureCache.get(key);}
 for(let b of s.buildings){obj(b,'Постройка');uniqueId(b.id,'b');bIds.add(b.id);let d=BUILDINGS[b.type];if(!d)bad('Неизвестная постройка');num(b.x,'X постройки',WORLD_MIN*CHUNK,(WORLD_MAX+1)*CHUNK-1,true);num(b.y,'Y постройки',WORLD_MIN*CHUNK,(WORLD_MAX+1)*CHUNK-1,true);num(b.level,'Уровень постройки',1,SAFE,true);num(b.rotation,'Поворот',0,3,true);let dim=dimensions(b.type,b.rotation);if(b.w!==dim.w||b.h!==dim.h)bad('Неверные границы постройки');if(b.type==='fishery'&&!fisherySite(s,b))bad('Рыбное хозяйство требует свободный пруд с береговым доступом');for(let c of occupiedChunks(b)){if(!inWorld(c.cx,c.cy))bad('Постройка за краем мира');if(!s.lands[landKey(c.cx,c.cy)])bad('Постройка на чужой земле');for(let o of natural(c.cx,c.cy))if(overlap(b,o)&&!(b.type==='fishery'&&o.type==='pond'&&fisheryPond(s,b)?.id===o.id))bad('Постройка пересекает природный объект');}for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){let key=x+','+y;if(!occupyBuildingCell(occupied,key,b.type))bad('Постройки пересекаются');}if(b.weedStage!==undefined)num(b.weedStage,'Сорняки',0,2,true);if(b.weedAt!==undefined)num(b.weedAt,'Таймер сорняков');num(b.constructionUntil,'Строительство');if(b.harvestStored!==undefined){if(b.type!=='warehouse')bad('Учёт урожая вне склада');quantities(b.harvestStored,'Запасы урожая');}if(b.marketNextAt!==undefined)num(b.marketNextAt,'Таймер рынка');if(b.dogFedUntil!==undefined)num(b.dogFedUntil,'Кормление собаки');if(b.settings?.limits!==undefined)quantities(b.settings.limits,'Запасы рынка');cost(b.investment,'Вложения');quantities(b.output,'Внутренний склад');obj(b.settings,'Настройки постройки');bool(b.settings.auto,'Автоповтор');if(b.settings.autoInitialized!==undefined)bool(b.settings.autoInitialized,'Первый запуск');if(!CROPS[b.settings.crop])bad('Неизвестная выбранная культура');if(!VARIETIES[b.settings.variety])bad('Неизвестный сорт');num(b.settings.priority,'Приоритет',1,3,true);if(!['balanced','volume','speed','thrift'].includes(b.settings.specialization))bad('Неверная специализация');num(b.settings.specializationGeneration,'Поколение специализации',0,SAFE,true);str(b.settings.recipe,'Выбранный рецепт',100);if(b.settings.recipe&&(!RECIPES[b.settings.recipe]||RECIPES[b.settings.recipe].building!==b.type)&&!(b.type==='complex'&&generationId(b.settings.recipe)))bad('Рецепт не принадлежит зданию');
 if(b.type==='office'){
@@ -2091,8 +2119,9 @@ function migrateCare(s){return upgradeSurfaceSave(s);}
 function validateLoaded(s){try{migrateCare(s);return validate(s);}catch(e){return {ok:false,msg:'Не удалось обновить сохранение: '+e.message};}}
 function dispatchField(s){
   const index=navigationIndex(s),previous=index.dispatch;
-  const settings=[TUNING.dispatchBase,TUNING.dispatchPerLevel,TUNING.dispatchMax].join(':');
-  if(previous&&previous.settings===settings&&s.time>=previous.time&&s.time<previous.nextAt)return previous;
+  const {dispatchBase,dispatchPerLevel,dispatchMax}=TUNING;
+  if(previous&&previous.dispatchBase===dispatchBase&&previous.dispatchPerLevel===dispatchPerLevel&&previous.dispatchMax===dispatchMax&&s.time>=previous.time&&s.time<previous.nextAt)return previous;
+  const settings=[dispatchBase,dispatchPerLevel,dispatchMax].join(':');
   const levels=new Map();let nextAt=Infinity;
   for(const b of index.byType.get('automation')||[]){
     if(!built(s,b)){nextAt=Math.min(nextAt,b.constructionUntil);continue;}
@@ -2111,7 +2140,7 @@ function dispatchField(s){
       boostByCell.fill(1+value,start,start+CHUNK);
     }
   }
-  return index.dispatch={maxBoost,boostByCell,time:s.time,nextAt,settings,stamp:settings+'|'+[...levels].sort().map(v=>v.join(':')).join('|'),values,
+  return index.dispatch={dispatchBase,dispatchPerLevel,dispatchMax,maxBoost,boostByCell,time:s.time,nextAt,settings,stamp:settings+'|'+[...levels].sort().map(v=>v.join(':')).join('|'),values,
     boost:(x,y)=>1+(values.get(landKey(Math.floor(x/CHUNK),Math.floor(y/CHUNK)))||0)};
 }
 const WORK_LABELS={plant:'Посадка',water:'Полив',fertilize:'Удобрение',weed:'Прополка',harvest:'Сбор урожая',collect:'Доставка продукции',well:'Набор воды',repair:'Ремонт',extinguish:'Тушение',forage:'Сбор дикоросов',clear:'Расчистка'};
@@ -2221,8 +2250,24 @@ function incidentCandidates(s){return navigationIndex(s).incidentSites??=s.build
 // A confirmed plan stores only fixed targets. No automatic expansion or resource holds.
 const officeLevel=b=>roadLevel(b)||b.level;
 const officeEligible=b=>b.type!=='office'&&(BUILDINGS[b.type].category!=='decoration'||roadLevel(b)||fenceLevel(b));
-const officeMembers=(s,o)=>s.buildings.filter(b=>officeSector(o)===officeSector(b)&&officeEligible(b));
-const officeRunning=(s,o)=>s.buildings.filter(b=>b.upgrade?.office===o.id);
+function district(s,o){
+ const nav=navigationIndex(s);
+ if(!nav.districts){
+  const areas=nav.districts=new Map();
+  for(const b of s.buildings){
+   const key=officeSector(b);let area=areas.get(key);
+   if(!area)areas.set(key,area={offices:[],members:[]});
+   if(b.type==='office')area.offices.push(b);else if(officeEligible(b))area.members.push(b);
+  }
+ }
+ return nav.districts.get(officeSector(o))
+}
+const officeMembers=(s,o)=>district(s,o)?.members.slice()||[];
+function officeRunning(s,o){
+ const list=[],nav=navigationIndex(s);
+ for(const b of nav.active&&nav.sorted?nav.active:s.buildings)if(b.upgrade?.office===o.id)list.push(b);
+ return list
+}
 const officeSpeed=o=>1+Math.min(24,o.level-1)*.05;
 const officeDiscount=o=>Math.min(20,o.level-1);
 const serviceDiscount=o=>Math.min(25,o.level);
@@ -2230,11 +2275,14 @@ const serviceOn=(o,k)=>o.settings[k]!==false;
 function reduced(cost,percent){
  return Object.fromEntries(Object.entries(cost).map(([k,v])=>[k,v?Math.max(1,Math.round(v*(100-percent)/100)):0]));
 }
-function officeStep(s,o,b){
+function officeStep(s,o,b,prices){
  if(!built(s,b)||b.upgrade||b.incident||officeLevel(b)>=o.level)return null;
+ const key=b.type+':'+b.level;
+ if(prices.has(key))return prices.get(key);
  const q=roadLevel(b)?roadUpgrade(s,b):fenceLevel(b)?fenceUpgrade(s,b):upgradePreview(s,b,true);
  if(!q.cost||q.requiredLevel>s.level||q.requiredTech>s.tech)return null;
- return {cost:reduced(q.cost,officeDiscount(o)),seconds:q.seconds?Math.max(1,Math.ceil(q.seconds/officeSpeed(o))):0};
+ const value={cost:reduced(q.cost,officeDiscount(o)),seconds:q.seconds?Math.max(1,Math.ceil(q.seconds/officeSpeed(o))):0};
+ prices.set(key,value);return value;
 }
 function officeQuote(s,o,kind,goal){
  const result={jobs:[],cost:{coins:0,wood:0,stone:0},steps:0,seconds:0,skip:0};
@@ -2242,13 +2290,13 @@ function officeQuote(s,o,kind,goal){
  const target=goal==='max'?o.level:Number(goal);
  if(goal!=='one'&&(!Number.isSafeInteger(target)||target<2||target>o.level))return result;
  const allowed=kind==='all'?null:new Set(Array.isArray(kind)?kind:[kind]);
- let longest=0,total=0;
+ const prices=new Map();let longest=0,total=0;
  for(const b of officeMembers(s,o)){
   if(allowed&&!allowed.has(b.type))continue;
   const start=officeLevel(b),limit=goal==='one'?Math.min(start+1,o.level):target;
   const sim={...b};let duration=0;
   while(officeLevel(sim)<limit){
-   const q=officeStep(s,o,sim);if(!q)break;
+   const q=officeStep(s,o,sim,prices);if(!q)break;
    for(const k in q.cost)result.cost[k]+=q.cost[k];
    duration+=q.seconds;result.steps++;sim.level++;
   }
@@ -2276,13 +2324,21 @@ function officeAction(s,action,p){
 }
 function runOffice(s,o){
  if(!o.plan?.length)return;
- const jobs=o.plan.map(j=>({j,b:buildingById(s,j.id)})).filter(({j,b})=>b&&officeEligible(b)&&officeSector(b)===officeSector(o)&&officeLevel(b)<j.to);
- jobs.sort((a,b)=>officeLevel(a.b)-officeLevel(b.b));
- let slots=o.level-officeRunning(s,o).length,instant=0,reason='';
- for(const {b} of jobs){
+ const jobs=[],prices=new Map(),sector=officeSector(o),nav=navigationIndex(s);
+ let sort=false,last=-1,slots=o.level-officeRunning(s,o).length,instant=0,reason='';
+ for(const j of o.plan){
+  const b=nav.byId.get(j.id);
+  if(!b||!officeEligible(b)||officeSector(b)!==sector)continue;
+  const level=officeLevel(b);if(level>=j.to)continue;
+  if(level<last)sort=true;
+  last=level;jobs.push(j);
+ }
+ if(sort)jobs.sort((a,b)=>officeLevel(nav.byId.get(a.id))-officeLevel(nav.byId.get(b.id)));
+ for(const job of jobs){
+  const b=nav.byId.get(job.id);
   if(slots<=0)break;
   if(b.upgrade)continue;
-  const q=officeStep(s,o,b);
+  const q=officeStep(s,o,b,prices);
   if(!q){reason=b.incident?'Нужен ремонт':'Проверьте уровень и технологии';continue}
   const shortage=costReason(s,q.cost);if(shortage){reason=shortage;continue}
   if(!q.seconds&&instant>=8)continue;
@@ -2291,16 +2347,18 @@ function runOffice(s,o){
   if(!q.seconds){
    instant++;b.level++;s.stats.upgrades++;if(roadLevel(b))invalidateRoadSpeeds(s);
   }else{
-   b.upgrade={office:o.id,duration:q.seconds,end:s.time+q.seconds,toLevel:b.level+1,cost:q.cost};
+   b.upgrade={office:o.id,duration:q.seconds,end:s.time+q.seconds,toLevel:b.level+1,cost:{...q.cost}};
    activateProduction(s,b);slots--;
   }
  }
- o.plan=jobs.filter(({b,j})=>officeLevel(b)+(b.upgrade?1:0)<j.to).map(t=>t.j);
+ let count=0;
+ for(const j of jobs){const b=nav.byId.get(j.id);if(officeLevel(b)+(b.upgrade?1:0)<j.to)jobs[count++]=j}
+ if(sort||count!==o.plan.length){jobs.length=count;o.plan=jobs}
  if(!o.plan.length)delete o.plan;
  officeMessages.set(o,reason);
 }
 const officeMessages=new WeakMap(),officeTimes=new WeakMap();
-function serviceOffice(s,b){return buildingsOfType(s,'office').find(o=>built(s,o)&&officeSector(o)===officeSector(b))}
+function serviceOffice(s,b){return district(s,b)?.offices.find(o=>built(s,o))}
 function officeTick(s){
  const offices=buildingsOfType(s,'office');if(!offices.length||s.time<(officeTimes.get(s)||0))return;
  officeTimes.set(s,s.time+1);
@@ -2316,7 +2374,9 @@ function officeTick(s){
 // Allocate emergency jobs once per dispatch. Keep loaded couriers and their orders intact.
 function serviceAssignments(s,clear){
  const winners=new Map(),claimed=new Set();
- const jobs=s.workOrders.filter(j=>j.office&&!s.workers.some(w=>w.orderId===j.id)).sort((a,b)=>(b.action==='extinguish')-(a.action==='extinguish'));
+ if(!s.workOrders.some(j=>j.office))return winners;
+ const assigned=new Set();for(const w of s.workers)if(w.orderId)assigned.add(w.orderId);
+ const jobs=s.workOrders.filter(j=>j.office&&!assigned.has(j.id)).sort((a,b)=>(b.action==='extinguish')-(a.action==='extinguish'));
  for(const j of jobs){
   const b=buildingById(s,j.target),o=buildingById(s,j.office);
   if(!b||o?.type!=='office'||officeSector(o)!==officeSector(b)){delete j.office;continue}
@@ -2357,8 +2417,11 @@ function act(s,action,p={}){
  return actNow(s,action,p);
 }
 
-function officeIncident(s,o){return incidentCandidates(s).some(b=>b.incident&&officeSector(b)===officeSector(o))}
-const FC={officeIncident,officeSector,officeLevel,officeMembers,officeRunning,officeSpeed,officeDiscount,serviceDiscount,serviceOn,officeQuote,officeMessages,serviceOffice,rowPlanner,constructRow,demolishRow,validateLoaded,layoutRevision,roadLayout,orchardCells,orchardRoads,fisheryPond,fisherySite,passableAt,upgradeSurfaceSave,CARE_VERSION,CARE,WORK_LABELS,migrateCare,paidWorkers,mainHouse,landLimit,marketLimit,pendingWork,incidentCost,hireCost,biomeAt,shareBuildingCell,occupyBuildingCell,ROAD_LEVELS,roadLevel,roadUpgrade,FENCE_LEVELS,fenceLevel,fenceUpgrade,FARM_RULES,buildPreview,cottageLimit,weedStage,roadSpeed,findPath,workerMovement,warehouseFreeSpace,SOCIAL,neighborBonus,dispatchBonus,marketStats,marketJob,TUNING,VERSION,CHUNK,SAFE,DEFAULT_FARM_NAME,FARM_NAME_LIMIT,normalizeFarmName,validFarmName,WORLD_MIN,WORLD_MAX,WORLD_RADIUS,WORLD_SECTORS,inWorld,ECONOMY,BUILDINGS,CROPS,VARIETIES,ITEMS,RECIPES,BIOMES,TASKS,workerVisual,create,step,act,levelNeed,technologyLevel,technology,statsFor,upgradePreview,specializePreview,demolishPreview,cropPreview,recipesFor,batchFor,used,capacity,freeSpace,workerCapacity,landInfo,frontier,checkPlace,validate,fmt,landOf,buildingById,itemValue,overlap};root.FC=FC;if(typeof module!=='undefined'&&module.exports)module.exports=FC;
+function officeIncident(s,o){
+ const area=district(s,o);
+ return !!area&&(area.members.some(b=>b.incident&&incidentSites.has(b.type))||area.offices.some(b=>b.incident&&incidentSites.has(b.type)));
+}
+const FC={buildingsOfType:(s,t)=>buildingsOfType(s,t).slice(),officeIncident,officeSector,officeLevel,officeMembers,officeRunning,officeSpeed,officeDiscount,serviceDiscount,serviceOn,officeQuote,officeMessages,serviceOffice,rowPlanner,constructRow,demolishRow,validateLoaded,layoutRevision,roadLayout,orchardCells,orchardRoads,fisheryPond,fisherySite,passableAt,upgradeSurfaceSave,CARE_VERSION,CARE,WORK_LABELS,migrateCare,paidWorkers,mainHouse,landLimit,marketLimit,pendingWork,incidentCost,hireCost,biomeAt,shareBuildingCell,occupyBuildingCell,ROAD_LEVELS,roadLevel,roadUpgrade,FENCE_LEVELS,fenceLevel,fenceUpgrade,FARM_RULES,buildPreview,cottageLimit,weedStage,roadSpeed,findPath,workerMovement,warehouseFreeSpace,SOCIAL,neighborBonus,dispatchBonus,marketStats,marketJob,TUNING,VERSION,CHUNK,SAFE,DEFAULT_FARM_NAME,FARM_NAME_LIMIT,normalizeFarmName,validFarmName,WORLD_MIN,WORLD_MAX,WORLD_RADIUS,WORLD_SECTORS,inWorld,ECONOMY,BUILDINGS,CROPS,VARIETIES,ITEMS,RECIPES,BIOMES,TASKS,workerVisual,create,step,act,levelNeed,technologyLevel,technology,statsFor,upgradePreview,specializePreview,demolishPreview,cropPreview,recipesFor,batchFor,used,capacity,freeSpace,workerCapacity,landInfo,frontier,checkPlace,validate,fmt,landOf,buildingById,itemValue,overlap};root.FC=FC;if(typeof module!=='undefined'&&module.exports)module.exports=FC;
 })(typeof globalThis!=='undefined'?globalThis:this);
 </script>
 <script>
@@ -3538,6 +3601,7 @@ return function(ctx,world,b,record,q,draw){
  }finally{c.restore();c=null}
 };
 })();
+  const ambientTypes=new Set(['mill','kennel','barn','coop','sheep','fountain','bakery','cheese','jam','house','cottage','fishery','pond_decor','sawmill','complex','automation','dairy']);
   class FarmWorld {
     constructor(canvas, options) {
       this.canvas=canvas; this.ctx=canvas.getContext('2d'); this.options=options; this.selectedId=null;
@@ -3668,7 +3732,7 @@ return function(ctx,world,b,record,q,draw){
       const motion=this._workerMotion??=new Map();
       motion.clear();
       for(const worker of s.workers||[]){
-        const points=G.FC.workerMovement(worker);
+        const points=G.FC.workerMovement(worker);if(!points){motion.set(worker.id,null);continue}
         let distance=0;
         for(let i=1;i<(points?.length||0);i++){
           distance+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);
@@ -3693,7 +3757,7 @@ return function(ctx,world,b,record,q,draw){
         const q=pt(w.x+.5,w.y+.5),r=this._drawBounds;
         if(q.x+70>=r.left&&q.x-70<=r.right&&q.y+60>=r.top&&q.y-115<=r.bottom)return true
       }
-      if(view.tall.some(b=>b.incident||b.queue?.length||b.upgrade||b.constructionUntil>this._drawnTime||b.type==='market'||b.type==='orchard'||b.output&&Object.keys(b.output).length))return true;
+      if((view.shownTall||view.tall).some(b=>b.incident||b.queue?.length||b.upgrade||b.constructionUntil>this._drawnTime||b.type==='market'||b.type==='orchard'||b.output&&Object.keys(b.output).length))return true;
       if((view.shownBeds||view.beds).some(b=>b.plant||b.upgrade||b.weedStage))return true;
       if(this._hadDynamic)return true;
       this._drawnTime=s.time;return false
@@ -3749,13 +3813,15 @@ return function(ctx,world,b,record,q,draw){
       if(sceneKey.screenX!==center.x||sceneKey.screenY!==center.y){
         sceneKey.screenX=center.x;sceneKey.screenY=center.y;
         const bounds=sceneKey.bounds=this._viewportBounds(center);
+        const visible=sceneKey.shownTall??=[];visible.length=0;
+        for(const b of tall)if(this._inViewport(b.x,b.y,b.w,b.h,bounds))visible.push(b);
         const shown=sceneKey.shownBeds??=[];shown.length=0;
         for(const b of beds){
           const x=(b.x-b.y)*TW/2,y=(b.x+b.y+1)*TH/2;
           if(x+45>=bounds.left&&x-45<=bounds.right&&y+40>=bounds.top&&y-85<=bounds.bottom)shown.push(b)
         }
       }
-      const visibleBeds=sceneKey.shownBeds;
+      const visibleBeds=sceneKey.shownBeds,visibleTall=sceneKey.shownTall||tall;
       if(!sceneKey.terrain){
       this._terrainVisible=[];
       const gx0=Math.floor(Math.min(...corners.map(p=>p.x))/16)-1,gx1=Math.ceil(Math.max(...corners.map(p=>p.x))/16)+1;
@@ -3786,7 +3852,7 @@ return function(ctx,world,b,record,q,draw){
         else if(drag.mode!=='plots'){if(w>=h){Y=a.y;h=1}else{X=a.x;w=1}}
         tile(c,X,Y,w,h,drag.mode==='erase'?'#fb453b77':'#f6d35399','#fff8d3',2);
       }
-      for(const land of lands)for(const w of this._workerIndex.get(land.key||`${land.cx},${land.cy}`)||[]){const b=this._byId.get(w.buildingId),display=this._displayWorker(w,workerAlpha),wx=Number.isFinite(display.x)?display.x+.5:(b?b.x+.5:7.5),wy=Number.isFinite(display.y)?display.y+.5:(b?b.y+1:5.5);if(w.atHome&&!display.moving)continue;
+      for(const land of lands)for(const w of this._workerIndex.get(land.key||`${land.cx},${land.cy}`)||[]){if(w.atHome&&!this._workerMotion?.get(w.id)?.distance)continue;const b=this._byId.get(w.buildingId),display=this._displayWorker(w,workerAlpha),wx=Number.isFinite(display.x)?display.x+.5:(b?b.x+.5:7.5),wy=Number.isFinite(display.y)?display.y+.5:(b?b.y+1:5.5);if(w.atHome&&!display.moving)continue;
         const p=pt(wx,wy);
         if(p.x+55<center.x-this.width/(2*z)||p.x-55>center.x+this.width/(2*z)||p.y+32<center.y-this.height/(2*z)||p.y-96>center.y+this.height/(2*z)||this._occluded(p.x-55,p.y-96,110,125))continue;
         people.push({kind:'worker',data:{...display,x:wx,y:wy,visual:G.FC.workerVisual(w)},depth:wx+wy+.3});}
@@ -3801,9 +3867,9 @@ return function(ctx,world,b,record,q,draw){
       for(const b of visibleBeds){if(this.options.chosen?.(b.id))tile(c,b.x,b.y,1,1,'#ffdc385e','#fff79a',2.4);if(!this.options.getMode?.())this._status(c,b,pal);}
       const ordered=this._orderPeople(objects,people,sceneKey);
       this._activeMotion=people.some(p=>p.data.moving||p.data.visual?.until>this._time)||this._effects.length>0;
-      this._ambientMotion=people.length>0||coastal||this._visibleWater||/rain|дожд|pest/.test(s.event?.type)||tall.some(b=>this._inViewport(b.x,b.y,b.w,b.h,sceneKey.bounds)&&(b.incident||['mill','kennel','barn','coop','sheep','fountain','bakery','cheese','jam','house','cottage','fishery','pond_decor','sawmill','complex','automation','dairy'].includes(b.type)))||visibleBeds.some(b=>b.plant?.watered&&z>=.6);
+      this._ambientMotion=people.length>0||coastal||this._visibleWater||/rain|дожд|pest/.test(s.event?.type)||visibleTall.some(b=>b.incident||ambientTypes.has(b.type))||visibleBeds.some(b=>b.plant?.watered&&z>=.6);
       this._eventSeen=s.event?.type;this._drawnTime=s.time;
-      this._hadDynamic=!this._ambientMotion&&(beds.some(b=>b.plant||b.upgrade||b.weedStage)||tall.some(b=>b.queue?.length||b.upgrade||b.constructionUntil>s.time||Object.keys(b.output||{}).length));
+      this._hadDynamic=!this._ambientMotion&&(visibleBeds.some(b=>b.plant||b.upgrade||b.weedStage)||visibleTall.some(b=>b.queue?.length||b.upgrade||b.constructionUntil>s.time||Object.keys(b.output||{}).length));
       this._paintScenery(c,ordered,s);
       for(const land of lands)if(!land.owned)this._landBadge(c,land,pal);
       for(const b of tall){if(b.type==='orchard'&&!this.options.getMode?.())this._watch(b);if(!this.options.getMode?.())this._status(c,b,pal);}
@@ -6167,7 +6233,10 @@ function recoverSoon(){
   retryCount++;void network.reconnect();
  },delay);
 }
-function temporary(e){return e.transport===true||[408,502,503,504].includes(e.status)}
+function temporary(e){
+ return e.transport===true||[408,502,503,504].includes(e.status)||
+  (e.status===500&&(!e.code||e.code==='SERVER_ERROR'));
+}
 function offline(error){
  stopRetry();
  retryNeeded=temporary(error);
@@ -6207,7 +6276,7 @@ async function request(path,body){
 function remember(s){const snapshot=JSON.stringify(s);recovery=JSON.parse(snapshot);try{localStorage.setItem(sessionKey+'_recovery',snapshot);}catch(_){} }
 let lastScheduled;
 function enqueue(fn){const task=lastScheduled=queue.catch(()=>{}).then(fn);queue=task.catch(()=>{});return task;}
-let acknowledged=null;
+let acknowledged=null,prepared=null;
 function acceptSnapshot(data){
  acknowledged=data.deltaVersion===1?{revision:data.revision,state:copy(data.state)}:null;
 }
@@ -6252,34 +6321,34 @@ function saveDelta(before,live){
  return {snapshot,patch:{version:1,set,rows,remove}}
 }
 // A checkpoint belongs to a single Telegram account and farm. Never replay actions.
-let bootError=null,checkpoint=null,orderSeq=0,confirmedSeq=0,openWarning='';
+let bootError=null,checkpoint=null,actionSeq=0,confirmedSeq=0,openWarning='';
 const journalKey=()=>sessionKey+'_pending_v1';
 function forgetCheckpoint(){
+ prepared=null;
  const old=checkpoint;checkpoint=null;
  try{
   if(old&&JSON.parse(localStorage.getItem(journalKey())||'null')?.token===old.token)localStorage.removeItem(journalKey());
  }catch(_){}
 }
-function changeSet(base,live){
- if(!base)return {state:copy(live)};
- return {patch:saveDelta(base,live).patch};
-}
-function checkpointNow(live){
+function emptyPatch(p){return !p.remove.length&&!Object.keys(p.rows).length&&!Object.keys(p.set).length}
+function checkpointNow(live,exact=false){
  if(!network.id||!live)return;
- const first=failedWrite||{revision,key:crypto.randomUUID(),...changeSet(acknowledged?.revision===revision?acknowledged.state:null,live)};
+ prepared=!failedWrite&&acknowledged?.revision===revision?{base:acknowledged,...saveDelta(acknowledged.state,live)}:null;
+ const first=failedWrite||{revision,key:crypto.randomUUID(),...(prepared?{patch:prepared.patch}:{state:copy(live)})};
  const entries=[{revision:first.revision,key:first.key,...(first.patch?{patch:first.patch}:{state:first.state})}];
- if(failedWrite&&failedSnapshot&&!equalValue(failedSnapshot,live)){
-  entries.push({revision:first.revision+1,key:crypto.randomUUID(),...changeSet(failedSnapshot,live)});
+ if(!exact&&failedWrite&&failedSnapshot){
+  const {patch}=saveDelta(failedSnapshot,live);
+  if(!emptyPatch(patch))entries.push({revision:first.revision+1,key:crypto.randomUUID(),patch});
  }
  checkpoint={farm:network.id,token:crypto.randomUUID(),entries};
  try{localStorage.setItem(journalKey(),JSON.stringify(checkpoint))}
  catch(_){status('warning','Не удалось записать копию на устройстве. Дождитесь сохранения на сервере.')}
 }
-network.beforeExit=()=>{if(enabled&&provider&&ready&&!busy&&(orderSeq!==confirmedSeq||failedWrite))checkpointNow(provider())};
-network.ordersConfirmed=()=>orderSeq===confirmedSeq;
-network.recordOrder=()=>{
+network.beforeExit=()=>{if(enabled&&provider&&ready&&!busy&&(actionSeq!==confirmedSeq||failedWrite))checkpointNow(provider())};
+network.actionsConfirmed=()=>actionSeq===confirmedSeq;
+network.recordAction=()=>{
  if(!enabled)return;
- orderSeq++;checkpointNow(provider());
+ actionSeq++;checkpointNow(provider());
 };
 async function reconcile(data){
  const log=checkpoint;
@@ -6289,7 +6358,7 @@ async function reconcile(data){
  if(data.revision!==first.revision){
   const done=log.entries.findIndex(e=>e.key===data.lastWrite&&e.revision+1===data.revision);
   if(done<0){
-   openWarning='Ферма изменилась на сервере. Проверьте последние заказы.';
+   openWarning='Ферма изменилась на сервере. Проверьте последние изменения.';
    forgetCheckpoint();return data;
   }
   pos=done+1;
@@ -6307,7 +6376,7 @@ async function reconcile(data){
    if(e.code==='STALE_STATE'){
     const current=await openSession(null,false);
     if(current.lastWrite===entry.key&&current.revision===entry.revision+1){data=current;continue}
-    openWarning='Ферма изменилась на сервере. Проверьте последние заказы.';
+    openWarning='Ферма изменилась на сервере. Проверьте последние изменения.';
     forgetCheckpoint();return current;
    }
    if(e.code==='INVALID_SAVE'||e.status===413||e.status===400){
@@ -6347,15 +6416,22 @@ async function write(live,key=crypto.randomUUID(),base=revision){
  const payload={session,revision:base,key};
  let snapshot;
  if(acknowledged?.revision===base){
-  const next=saveDelta(acknowledged.state,live);snapshot=next.snapshot;payload.patch=next.patch;
+  const reused=prepared&&prepared.base===acknowledged&&checkpoint?.entries.length===1&&equalValue(prepared.snapshot,live);
+  const next=reused?prepared:saveDelta(acknowledged.state,live);
+  if(reused)payload.key=checkpoint.entries[0].key;
+  prepared=null;snapshot=next.snapshot;payload.patch=next.patch;
+  if(!busy&&!failedWrite&&!checkpoint&&actionSeq===confirmedSeq&&emptyPatch(next.patch)){
+   await request('/api/session/ping',{session,revision:base});leaseAt=performance.now();return true;
+  }
  }else payload.state=snapshot=copy(live);
- const seq=orderSeq;
+ const seq=actionSeq;
  failedWrite=payload;failedSnapshot=snapshot;
- if(seq!==confirmedSeq||checkpoint)checkpointNow(live);
+ if((seq!==confirmedSeq||checkpoint)&&checkpoint?.entries[0]?.key!==payload.key)checkpointNow(live,true);
  const data=await sendSave(payload);revision=data.revision;network.id=data.id;failedWrite=null;failedSnapshot=null;confirmedSeq=seq;
- if(orderSeq===seq)forgetCheckpoint();
- else checkpointNow(live);
  acknowledged=revision===base+1?{revision,state:snapshot}:null;leaseAt=performance.now();
+ if(actionSeq===seq)forgetCheckpoint();
+ else checkpointNow(live);
+ 
  if(nativeSave&&performance.now()-lastBackup>30000){lastBackup=performance.now();void nativeSave(snapshot);}
  status('saved','Прогресс сохранён на сервере.');return true;
 }
@@ -6387,6 +6463,8 @@ network.install=(getState,setState,onStatus)=>{
   if(pendingSave?.source===state&&pendingSave.task===lastScheduled)return pendingSave.task;
   const entry={source:state};pendingSave=entry;
   entry.task=enqueue(async()=>{
+   // The local journal is already durable. Coalesce a short burst before sending.
+   if(!document.hidden&&actionSeq!==confirmedSeq)await new Promise(resolve=>setTimeout(resolve,75));
    if(pendingSave===entry)pendingSave=null;
    if(!ready||busy||state!==provider())return false;
    try{return await write(state)}catch(e){offline(e);return false}
@@ -6419,7 +6497,7 @@ network.reconnect=(takeover=false)=>{
   try{
    // Open first, even if the previous save never received a response.
    const data=await recoverSession(await openSession(null,takeover));
-   failedWrite=null;failedSnapshot=null;confirmedSeq=orderSeq;
+   failedWrite=null;failedSnapshot=null;confirmedSeq=actionSeq;
    const valid=FC.validateLoaded(data.state);if(!valid.ok)throw new Error(valid.msg);
    acceptSnapshot(data);revision=data.revision;network.id=data.id;replace(data.state);
    ready=true;retryCount=0;errorCode='';network.error='';leaseAt=performance.now();status('saved','Связь восстановлена.');network.showWarning();
@@ -6437,7 +6515,7 @@ network.resetFarm=()=>enqueue(async()=>{
   catch(e){if(e.status&&e.status<500)throw e;data=await request('/api/session/reset',payload)}
   const valid=FC.validateLoaded(data.state);
   if(!valid.ok||data.revision!==revision+1||data.id!==network.id)throw new Error('Проверьте состояние фермы после переподключения.');
-  acceptSnapshot(data);revision=data.revision;forgetCheckpoint();confirmedSeq=orderSeq;failedWrite=null;recovery=null;
+  acceptSnapshot(data);revision=data.revision;forgetCheckpoint();confirmedSeq=actionSeq;failedWrite=null;recovery=null;
   try{localStorage.removeItem(sessionKey+'_recovery')}catch(_){}
   replace(data.state,true);leaseAt=lastBackup=performance.now();network.error='';
   void Promise.resolve(nativeSave(data.state)).then(ok=>{if(ok===false)status('warning','Новая ферма на сервере. Резервную копию пока не удалось обновить.')}).catch(()=>{lastBackup=0});
@@ -6822,8 +6900,10 @@ function prodList(list,part){
 
 // Display order belongs to the local UI. Game and server keep their original order IDs.
 function boardSlots(){
- const active=state.orders.filter(o=>!o.completed),left=new Map(active.map(o=>[o.id,o]));
+ const active=state.orders.filter(o=>!o.completed);
  const saved=preferences.board,old=saved?.seed===state.seed&&Array.isArray(saved.ids)?saved.ids:[];
+ if(active.length===old.length&&active.every((o,i)=>o.id===old[i]))return active;
+ const left=new Map(active.map(o=>[o.id,o]));
  const slots=active.map((_,i)=>{const o=left.get(old[i]);if(o)left.delete(o.id);return o});
  const rest=left.values(),out=slots.map(o=>o||rest.next().value);
  if(old.length!==out.length||out.some((o,i)=>old[i]!==o.id))savePreferences({board:{seed:state.seed,ids:out.map(o=>o.id)}});
@@ -6838,7 +6918,8 @@ function cardHTML(obj,stamp,build){
 function renderOrders(part){
  const titles={tutorial:'Первый шаг',bulk:'Большая поставка',local:'Соседи',trader:'Торговец'};
  return '<div class="orderBoard">'+boardSlots().map((o,i)=>{
-  const stamp=JSON.stringify([i,o,Object.keys(o.requirements).map(k=>state.items[k]),FarmBalance.stamp]);
+  let stamp=[i,o.id,o.kind,o.reward,o.xp,FarmBalance.stamp].join('|');
+  for(const k in o.requirements)stamp+='|'+k+':'+o.requirements[k]+':'+(o.delivered[k]||0)+':'+(state.items[k]||0);
   return part('slot'+i,cardHTML(o,stamp,()=>{
   const full=doneOrder(o),sent=sumGoods(o.delivered);
   let deliver=0;
@@ -7177,7 +7258,9 @@ function updateSettingsSaveStatus(){
 }
 
 let pendingSince=null;
+const criticalActions=new Set(['build','move','clear','demolish','land','upgrade','hire','fire','sell','buy','research','order','skipOrder','officeStart','officeCancel','officeToggle','harvestAll','cancelWork','renameFarm','specialize','marketLimit','enqueue']);
 function scheduleSave(critical=false){
+ if(critical)FarmNet.recordAction();
  clearTimeout(saveTimer);
  const now=performance.now();pendingSince??=now;
  const flush=()=>{pendingSince=null;FarmSaves.save(state)};
@@ -7196,7 +7279,7 @@ function perform(action,p={},quiet=false){if(!state)return;
     reportAction('Для новых дорожек требуется обновить сервер фермы.',true);
     return {ok:false};
   }
-if(FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy)){reportAction('Дождитесь подтверждения сервера.',true);return {ok:false};}if(visitState){reportAction('Вы осматриваете чужую ферму.',true);return {ok:false};}let r;try{r=FC.act(state,action,p);}catch(e){console.error(e);r={ok:false,msg:'Действие не выполнено: '+e.message};}if(r.ok){if(action==='order'||action==='skipOrder')FarmNet.recordOrder();clearActionFeedback();chirp();if(['build','move','demolish','clear','land','hire','fire'].includes(action))world.refresh?.();scheduleSave(['build','demolish','land','upgrade','hire','fire','sell','buy','research','order'].includes(action));
+if(FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy)){reportAction('Дождитесь подтверждения сервера.',true);return {ok:false};}if(visitState){reportAction('Вы осматриваете чужую ферму.',true);return {ok:false};}let r;try{r=FC.act(state,action,p);}catch(e){console.error(e);r={ok:false,msg:'Действие не выполнено: '+e.message};}if(r.ok){clearActionFeedback();chirp();if(['build','move','demolish','clear','land','hire','fire'].includes(action))world.refresh?.();scheduleSave(criticalActions.has(action));
  if((FC.WORK_LABELS[action]&&['farm','map','inventory'].includes(section))||['feedDog','upgrade','land','demolish','harvestAll'].includes(action)){
   dismiss();toast(r.queued?'Поручение принято':r.msg||'Готово');return r
  }
@@ -7206,7 +7289,7 @@ if(FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy)){reportAction('Дождите
   if(!FarmNet.enabled)toast(message);
   else{
    toast('Сохраняем заказ…');
-   FarmSaves.flush().then(()=>{if(FarmNet.ready&&FarmNet.ordersConfirmed())toast(message)});
+   FarmSaves.flush().then(()=>{if(FarmNet.ready&&FarmNet.actionsConfirmed())toast(message)});
   }
  }
  else if(['skipOrder','sell','buy','hire','normalize','research'].includes(action))toast(r.msg||'Готово');
@@ -7215,7 +7298,7 @@ function showPanel(){if(!visible())previousPanelScope='';const entering=!visible
 function hidePanel(){mountedRows=[];if(visible()&&previousPanelScope){ux.scroll.set(previousPanelScope,$('panelBody').scrollTop);if(previousPanelScope.startsWith('build::'))storeBuildOffsets()}if(visible()&&innerWidth<981)exitUI($('panel'));layoutPending=true;clearActionFeedback();document.body.classList.add('wideMap');if($('panel').contains(document.activeElement))document.activeElement.blur();$('panel').classList.add('mobile-hidden');$('panel').inert=true;syncBack(); }
 function setSection(value){resetMode();if(value==='development')savePreferences({seenLevel:state.level});clearActionFeedback();section=value;selectedNature=null;selectedId=null;if(world)world.selectedId=null;if(value!=='build')cancelPlacement();showPanel();render(true);}
 function cancelPlacement(){stopGesture();clearActionFeedback();placement=null;if(world)world.setPlacement(null);$('placementBar').classList.add('hide');$('stage').classList.remove('tools');}
-function startPlacement(type,moveId){stopGesture();ux.follow=null;ux.multi=false;clearActionFeedback();const b=moveId?state.buildings.find(b=>b.id===moveId):null;placement={type,moveId:moveId||null,rotation:b?.rotation||0};world.setPlacement(placement);renderPlacement();hidePanel();ux.quick=false;
+function startPlacement(type,moveId){stopGesture();ux.follow=null;ux.multi=false;clearActionFeedback();const b=moveId?FC.buildingById(state,moveId):null;placement={type,moveId:moveId||null,rotation:b?.rotation||0};world.setPlacement(placement);renderPlacement();hidePanel();ux.quick=false;
 
  render(true);reportAction(moveId?'Выберите новое место. Очереди и содержимое сохранятся.':'Нажмите на свободную землю для размещения.');}
 
@@ -7533,7 +7616,7 @@ function renderPanel(){
   else if(section==='top'){head=header('Топ ферм');body=renderTop();}
   else if(section==='visit'&&visitState){head=header(visitState.farmName);body=renderVisit();}
   else if(section==='farm'){
-    const b=selectedId?state.buildings.find(b=>b.id===selectedId):null;
+    const b=selectedId?FC.buildingById(state,selectedId):null;
     if(b){head=header(buildingTitle(b)+(b.level&&!FC.roadLevel(b)&&!FC.fenceLevel(b)?' · ур. '+b.level:''));body=renderBuilding(b);}
     else if(selectedNature){head=header('Природный объект');body=renderNature()+workCards((state.workOrders||[]).filter(j=>j.p.natureId===selectedNature.id));}
     else{head=header('Обзор фермы');body=renderJournal();}
@@ -7678,7 +7761,10 @@ function officePanel(o){
   }
   const kind=[...groups.keys()].filter(k=>draft.selected.has(k));
   const select=(key,label,options)=>'<label>'+label+'<select data-office="'+key+'" data-id="'+id+'">'+options.map(([k,v])=>'<option value="'+k+'" '+(String(k)===draft[key]?'selected':'')+'>'+h(v)+'</option>').join('')+'</select></label>';
-  const q=FC.officeQuote(state,o,kind,draft.goal);
+  let stamp=[FC.layoutRevision(state),FarmBalance.stamp,state.level,state.tech,o.level,o.constructionUntil>state.time,draft.goal,...kind].join('|');
+  for(const b of items)stamp+='|'+b.id+':'+b.level+':'+Number(!!(b.upgrade||b.incident||b.constructionUntil>state.time));
+  if(draft.stamp!==stamp){draft.quote=FC.officeQuote(state,o,kind,draft.goal);draft.stamp=stamp}
+  const q=draft.quote;
   return block(workPicker(id,draft,groups,kind,items.length)+
    select('goal','Повысить',[['one','На один уровень'],['max','До уровня конторы · '+o.level],...Array.from({length:Math.min(500,Math.max(0,o.level-2))},(_,i)=>[i+2,'До уровня '+(i+2)])])+
    (!kind.length?note('Выберите группу или отдельный тип построек.'):q.steps?officeSummary(q)+btn('Проверить и запустить','officeReview',{id,kind,goal:draft.goal},'full secondary'):note('Нет доступных улучшений. Проверьте уровни построек, технологии и состояние зданий.'))+
@@ -7730,7 +7816,7 @@ const marketGroups=()=>{
  return [{id:'crops',name:'Культуры · все сорта',items:sellable.filter(k=>crops.has(k))},{id:'products',name:'Продукция и корм',items:sellable.filter(k=>!crops.has(k)&&!resources.has(k))},{id:'resources',name:'Материалы и удобрения',items:sellable.filter(k=>resources.has(k))},{id:'all',name:'Все продаваемые товары',items:sellable}];
 };
 function marketSetLimits(id,selection,keep){
- const group=selection.startsWith('group:')?marketGroups().find(g=>g.id===selection.slice(6)):null,items=group?group.items:[selection],b=state.buildings.find(b=>b.id===id),n=Number(keep);
+ const group=selection.startsWith('group:')?marketGroups().find(g=>g.id===selection.slice(6)):null,items=group?group.items:[selection],b=FC.buildingById(state,id),n=Number(keep);
  if(b?.type!=='market'||keep!==null&&(keep===''||!Number.isSafeInteger(n)||n<0||n>FC.SAFE)||!items.length||items.some(k=>!FC.ITEMS[k]||FC.ITEMS[k].price<=0)){reportAction('Выберите товар или группу и целый неотрицательный запас.',true);return;}
  for(const item of items)FC.act(state,'marketLimit',{id,item,keep:keep===null?null:n});scheduleSave();render(true);reportAction(keep===null?'Лимиты убраны.':group?'Для каждого товара группы установлен запас '+fmt(n)+'.':'Лимит сохранён.');
 }
@@ -7869,7 +7955,7 @@ function renderInventory(part){
 out+=tabs('stock',{items:'Запасы',buy:'Купить',market:'Автопродажа'});
 if(ux.stock==='items')return out+stockList(part);
 if(ux.stock==='market'){
-const markets=state.buildings.filter(b=>b.type==='market');
+const markets=FC.buildingsOfType(state,'market');
 if(!markets.length)return out+note('Постройте рынок для автоматической продажи.')+btn('Рынок','buildingCard',{type:'market'},'full');
 const market=markets.find(b=>b.id===ux.market)||markets[0];ux.market=market.id;
 return out+(markets.length>1?tabs('market',Object.fromEntries(markets.map(b=>[b.id,b.x+'/'+b.y]))):'')+renderMarket(market)}
@@ -7887,7 +7973,7 @@ return out+(markets.length>1?tabs('market',Object.fromEntries(markets.map(b=>[b.
   return out;
 }
 function showUpgrade(id){
-  const b=state.buildings.find(b=>b.id===id);if(!b)return;
+  const b=FC.buildingById(state,id);if(!b)return;
   if(FC.roadLevel(b)){
     const p=FC.roadUpgrade(state,b),next=FC.ROAD_LEVELS[p.toLevel-1];
     if(!next)return;
@@ -7915,7 +8001,7 @@ function showUpgrade(id){
   openModal('Модернизация постройки',body,p.available?'Улучшить за '+fmt(p.cost.coins)+' монет':'',()=>perform('upgrade',{id}));
 }
 function showDemolish(id){
-  const b=state.buildings.find(b=>b.id===id);if(!b)return;const p=FC.demolishPreview(state,b);
+  const b=FC.buildingById(state,id);if(!b)return;const p=FC.demolishPreview(state,b);
   const refundCoins=Math.floor((b.investment.coins||0)*FC.ECONOMY.demolitionRate),cancelCoins=b.queue.reduce((v,q)=>v+(q.coins||0),0)+(b.plant?.paidCoins||0);
   let body='<p class="small">Вы собираетесь убрать <b>'+h(FC.BUILDINGS[b.type].name)+'</b> уровня '+b.level+'.</p><div class="card gold topgap"><b class="small">Возврат за постройку и улучшения — '+Math.round(FC.ECONOMY.demolitionRate*100)+'%</b><div class="cost-line">'+cost({coins:refundCoins,wood:p.refund?.wood||0,stone:p.refund?.stone||0},false)+'</div>'+note('Возврат меньше фактически оплаченных вложений. Стартовые бесплатные здания не создают монеты при сносе.')+'</div>';
   if(b.type==='office'&&b.plan?.length)body+=note('Очередь конторы будет удалена. Оплаченные улучшения завершатся.',true);if(p.queueCount||Object.values(b.output).some(n=>n>0)||b.plant)body+='<div class="card white topgap"><b class="small">Содержимое и отменённые партии</b>'+goods(p.returns)+ (cancelCoins?'<div class="cost-line">Возврат оплаты семян и партий: '+cost({coins:cancelCoins},false)+'</div>':'')+note(p.consequences||'Содержимое возвращается на склад.')+'</div>';
@@ -7937,7 +8023,7 @@ function showResearch(){
   openModal(t.name,'<div class="card gold"><div class="row spread"><b>Поколение '+t.next+'</b><span class="badge">Уровень '+t.requiredLevel+'</span></div><p class="small muted topgap">'+h(t.benefit)+'</p><div class="cost-line">'+cost(t.cost)+'</div></div><p class="note topgap">Действующие партии сохраняют условия. Следующий проект откроется ещё через 25 уровней. Для новых преимуществ производства выбирайте соответствующий рецепт и специализацию.</p>'+(t.reason?'<p class="note danger topgap">'+h(t.reason)+'</p>':''),t.available?'Исследовать технологию':'',()=>perform('research'));
 }
 function showSpecialization(id,value){
-  const b=state.buildings.find(b=>b.id===id);if(!b)return;
+  const b=FC.buildingById(state,id);if(!b)return;
   const p=FC.specializePreview(state,b,value);
   const body='<p class="small muted">Специализация применяется к новым партиям. Оплаченная очередь остаётся прежней.</p><div class="cost-line">'+cost({coins:p.cost})+'</div><table class="compare"><thead><tr><th>Параметр</th><th>Сейчас</th><th>После смены</th></tr></thead><tbody><tr><td>Время партии</td><td>'+secs(p.now?.duration)+'</td><td>'+secs(p.after?.duration)+'</td></tr><tr><td>Добавленная прибыль/мин</td><td>'+fmt(p.now?.profitPerMinute)+'</td><td>'+fmt(p.after?.profitPerMinute)+'</td></tr></tbody></table><b class="small">Ингредиенты после смены</b>'+goods(p.after?.inputs)+'<b class="small">Результат после смены</b>'+goods(p.after?.outputs)+(p.reason?note(p.reason,true):'');
   openModal('Специализация производства',body,p.available?'Применить специализацию':'',()=>perform('specialize',{id,value}));
@@ -8103,20 +8189,20 @@ if(action==='hidePanel'){if(visitState)hidePanel();else dismiss();return}
   if(action==='landPreview'){showLandPreview(p.cx,p.cy);return;}
   if(action==='landFocus'){if(!FC.inWorld(p.cx,p.cy))return;selectedLand={cx:p.cx,cy:p.cy};world.focus(p.cx*16+8,p.cy*16+8);updateLandTitle();hidePanel();render(true);return;}
 if(action==='arrange'){if(arranging)return dismiss();dismiss();arranging=true;render(true);return}
-  if(action==='moveStart'){const b=state.buildings.find(b=>b.id===p.id);if(b)startPlacement(b.type,b.id);return;}
-  if(action==='rotateBuilding'){const b=state.buildings.find(b=>b.id===p.id);if(b){startPlacement(b.type,b.id);placement.rotation=(b.rotation+1)%4;world.setPlacement(placement);renderPlacement();reportAction('Нажмите на свободное место, чтобы подтвердить поворот.');}return;}
+  if(action==='moveStart'){const b=FC.buildingById(state,p.id);if(b)startPlacement(b.type,b.id);return;}
+  if(action==='rotateBuilding'){const b=FC.buildingById(state,p.id);if(b){startPlacement(b.type,b.id);placement.rotation=(b.rotation+1)%4;world.setPlacement(placement);renderPlacement();reportAction('Нажмите на свободное место, чтобы подтвердить поворот.');}return;}
   if(action==='rotatePlacement'){clearActionFeedback();if(placement){placement.rotation=(placement.rotation+1)%4;world.setPlacement(placement);renderPlacement();}return;}
 if(action==='cancelPlacement'){back();return}
   if(action==='upgradePreview'){showUpgrade(p.id);return;}
   if(action==='demolishPreview'){showDemolish(p.id);return;}
   if(action==='researchPreview'){showResearch();return;}
-  if(action==='specializationRefresh'){const b=state.buildings.find(b=>b.id===p.id);if(b)showSpecialization(b.id,b.settings.specialization);return;}
+  if(action==='specializationRefresh'){const b=FC.buildingById(state,p.id);if(b)showSpecialization(b.id,b.settings.specialization);return;}
 if(action==='focusBuilding'){const b=by(p.id);if(b){world.focus(b.x+b.w/2,b.y+b.h/2);focusCard(b)}return}
   if(action==='productionTab'){lists.clear();workerTab=!!p.workers;render(true);return;}
   if(action==='workerWeeding'){const w=state.workers.find(w=>w.id===p.id);if(w)perform('worker',{id:w.id,weeding:w.weeding===false});return;}
   if(action==='fireWorker'){const w=state.workers.find(w=>w.id===p.id);if(w)openModal('Отпустить помощника?',note(w.name+' перестанет работать. Для повторного найма потребуется оплата.'),'Отпустить',()=>perform('fire',{id:p.id}));return;}
   if(action==='workers'){ux.team='all';workerTab=true;setSection('production');return;}
-  if(action==='toggleAuto'){const b=state.buildings.find(b=>b.id===p.id);if(b)perform('setting',{id:b.id,key:'auto',value:!b.settings.auto});return;}
+  if(action==='toggleAuto'){const b=FC.buildingById(state,p.id);if(b)perform('setting',{id:b.id,key:'auto',value:!b.settings.auto});return;}
   
   
   if(action==='buyQty'){const n=Number($('buyQty-'+p.item)?.value);perform('buy',{item:p.item,qty:n});return;}
