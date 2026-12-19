@@ -20,10 +20,7 @@
 </script>
 <style>
 
-:root{--mint:#e6eddf;--gold:#e8b953;--orange:#ca7442;--danger:#b65342;}
-html[data-theme="dark"]{--mint:#26362b;--orange:#d68a58;--danger:#d97a63;--shadow:0 14px 34px #00000055;
-}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;}body{font-size:14px}button,input,select{font:inherit}button{cursor:pointer;border:0;color:inherit;touch-action:manipulation}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e6ae43;outline-offset:3px}button:disabled{cursor:not-allowed;opacity:.48}button,select{min-height:44px}button{transition:background .16s,transform .16s}button:active:not(:disabled){transform:translateY(1px)}svg{vertical-align:middle;flex-shrink:0}h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:700}h2{font-size:24px;}h3{font-size:16px;line-height:1.4}p{line-height:1.55}.tiny{font-size:11px}.small{font-size:12px}.serif{font-family:Georgia,"Times New Roman",serif}.hide{display:none!important}.line{height:1px;background:var(--line);margin:17px 0}.row{display:flex;align-items:center;gap:9px}.spread{justify-content:space-between}.wrap{flex-wrap:wrap}.grow{flex:1}.topgap{margin-top:12px}.gap6{gap:6px}.stack{display:flex;flex-direction:column;gap:11px}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;}body{font-size:14px}button,input,select{font:inherit}button{cursor:pointer;border:0;color:inherit;touch-action:manipulation}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e6ae43;outline-offset:3px}button:disabled{cursor:not-allowed;opacity:.48}button,select{min-height:44px}button{transition:background .16s,transform .16s}button:active:not(:disabled){transform:translateY(1px)}svg{vertical-align:middle;flex-shrink:0}h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:700}h2{font-size:24px;}h3{font-size:16px;line-height:1.4}p{line-height:1.55}.tiny{font-size:11px}.small{font-size:12px}.serif{font-family:Georgia,"Times New Roman",serif}.hide{display:none!important}.line{height:1px;background:var(--line);margin:17px 0}.row{display:flex;align-items:center;gap:9px}.spread{justify-content:space-between}.wrap{flex-wrap:wrap}.grow{flex:1}.topgap{margin-top:12px}.stack{display:flex;flex-direction:column;gap:11px}
 .app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:88px minmax(0,1fr)}.header{min-width:0;display:flex;align-items:center;justify-content:space-between;padding:0 27px 0 24px;gap:18px;background:var(--paper);z-index:20}.brand{display:flex;align-items:center;gap:12px;min-width:218px}.brand-mark{width:48px;height:48px;display:grid;place-items:center;}.brand-name{font-size:21px;font-weight:700;}.brand-sub{font-size:10px;letter-spacing:2.3px;margin-top:5px;text-transform:uppercase}.hud{min-width:0;display:flex;align-items:center;gap:8px;flex:1;justify-content:center}.resource{display:flex;gap:8px;align-items:center;border:1px solid transparent;padding:7px 10px;background:transparent;text-align:left}.resource-value{display:block;font-weight:700;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}.resource-label{font-size:10px;display:block;margin-top:2px}.resource-ico{width:29px;height:29px;display:grid;place-items:center;font-size:16px}.level-chip{display:flex;align-items:center;gap:9px;min-width:150px;margin-left:5px}.level-medal{font-weight:700;width:42px;height:42px;display:grid;place-items:center;position:relative}.xp-track{height:5px;border-radius:5px;width:100%;overflow:hidden;margin-top:5px}.xp-fill{height:100%;background:#7d9e58;transition:width .2s}.header-tools{display:flex;}.icon-btn{width:44px;height:44px;display:grid;place-items:center;}
 .workspace{min-width:0;display:grid;grid-template-columns:88px minmax(0,1fr) 344px;min-height:0}.rail{display:flex;flex-direction:column;align-items:center;gap:5px;padding:24px 8px 14px;background:var(--paper);z-index:10}.nav-btn{width:71px;min-height:69px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;font-size:10px}.nav-btn svg{width:23px;height:23px}.nav-btn.active:before{content:"";position:absolute;left:0;width:3px;height:31px;background:#7c985d;border-radius:0 3px 3px 0}.rail-bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}.save-dot{width:7px;height:7px;border-radius:50%;background:#7c995e}.save-dot.bad{background:#d36f49}.rail-version{font-size:9px}
 .stage{position:relative;overflow:hidden;background:#bed697;min-width:0;touch-action:none}canvas#world{width:100%;height:100%;display:block;touch-action:none;outline:none}.stage-top{position:absolute;top:21px;left:22px;right:22px;display:flex;justify-content:space-between;pointer-events:none;gap:12px}.world-heading{background:#fffdf1ed;pointer-events:auto}.world-heading h2{font-size:19px;font-family:Georgia,"Times New Roman",serif;letter-spacing:-.3px}.world-heading .small{font-size:10px;}.weather{pointer-events:auto;min-width:104px;background:#fffdf1e8;}.weather-ico{font-size:22px}.weather .small{font-size:10px}.stage-controls{position:absolute;right:19px;bottom:87px;display:flex;flex-direction:column;background:#fffdf3eb;}.stage-controls button{font-size:22px;}.tool-pill{background:#fffdf5ef;min-height:47px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;}.tool-pill.active{background:var(--pine);}.placement-bar{position:absolute;bottom:82px;left:50%;transform:translateX(-50%);width:min(92%,420px);background:var(--pine);padding:13px 16px;z-index:4}.placement-bar button{background:#ffffff1c;padding:0 12px}.pause-card{pointer-events:auto;background:#fffdf3f5;padding:27px 32px;text-align:center;max-width:340px;}.pause-card h2{font-family:Georgia,serif;margin:12px 0 8px}.pause-card .btn{margin:18px auto 0}
@@ -93,29 +90,29 @@ html,body,.app,.workspace{overflow:clip}
 .header-tools .icon-btn,.stage-controls button{width:44px;height:44px;min-width:44px;min-height:44px}.resource{min-width:44px;min-height:44px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 /* Wooden interface skin. Layout and all world rendering remain unchanged. */
-:root{--wood-shadow:#542a10;--pine:#20583b;--deep:#21492f;--leaf:#496a35;--muted:var(--wood-muted);--paper:var(--wood);--cream:#6b3e20;--line:#9b632d;--shadow:0 5px 0 #48240bb0,0 8px 15px #24160655;}
-html[data-theme="dark"]{--wood-shadow:#1d0d06;--pine:#397748;--deep:#e0c889;--leaf:#c4cf8b;--ink:var(--wood-text);--muted:var(--wood-muted);--paper:var(--wood);--cream:#24150e;--line:#936332;--gold:#e9bd65}
+:root{--wood-shadow:#542a10;--pine:#20583b;--paper:var(--wood);--cream:#6b3e20;--line:#9b632d;}
+html[data-theme="dark"]{--wood-shadow:#1d0d06;--pine:#397748;--ink:var(--wood-text);--paper:var(--wood);--cream:#24150e;--line:#936332;}
 body{font-family:Georgia,"Times New Roman",serif;color:var(--wood-text);background:var(--cream)}
 button,input,select{font-family:inherit}h1,h2,h3,.brand-name{font-family:Georgia,"Times New Roman",serif;letter-spacing:0;text-shadow:0 1px 0 #fff2}
 html body :is(.header,.rail,.panel,.modal,.world-heading,.weather,.stage-controls,.tool-pill,.pause-card,.placement-bar){background-color:var(--wood)!important;background-image:var(--nails),var(--timber),linear-gradient(90deg,var(--wood-dark),var(--wood-light) 6%,var(--wood) 50%,var(--wood-light) 94%,var(--wood-dark))!important;color:var(--wood-text)!important;backdrop-filter:none}
 html body .header{padding-top:3px;padding-bottom:3px}
-html body :is(.brand-name,.brand-sub,.panel-head h2,.panel-head p,.world-heading h2,.weather,.muted,.note,.generation-label,.catalog-desc,.catalog-level,.form-label,.empty,.help-section p,.help-section li,.compare th,.stat span,.crop-option small,.section-title .small,.milestone p,.resource-label,.rail-version){color:var(--wood-muted)}
+html body :is(.brand-name,.brand-sub,.panel-head h2,.panel-head p,.world-heading h2,.weather,.muted,.note,.form-label,.empty,.help-section p,.help-section li,.compare th,.stat span,.crop-option small,.section-title .small,.milestone p,.resource-label,.rail-version){color:var(--wood-muted)}
 html body :is(.brand-name,.panel-head h2,.world-heading h2){color:var(--wood-text)}
 .brand-mark,.level-medal{background:linear-gradient(140deg,#36724a,#10462e);border:2px solid #173d26;box-shadow:inset 0 1px 3px #ffffb855,0 2px 3px #40220b70;border-radius:12px;color:#fff0bd}
 html body :is(.panel-head,.modal-head){border-color:var(--wood-edge);}
-html body :is(.card,.card.white,.card.gold,.card.soft,.card.blue,.card.danger,.stat,.catalog-item,.catalog-item.locked,.recipe,.crop-option,.land-card,.order-card,.order-card.large,.worker-card,.output-box){background-color:var(--wood-inset)!important;background-image:var(--timber)!important;background-size:340px 64px!important;border:1px solid var(--wood-edge)!important;border-radius:8px;box-shadow:inset 0 1px 1px #fff5,0 2px 2px #3b190b40;color:var(--wood-text)!important}
+html body :is(.card,.card.white,.card.gold,.card.soft,.card.blue,.card.danger,.stat,.recipe,.crop-option){background-color:var(--wood-inset)!important;background-image:var(--timber)!important;background-size:340px 64px!important;border:1px solid var(--wood-edge)!important;border-radius:8px;box-shadow:inset 0 1px 1px #fff5,0 2px 2px #3b190b40;color:var(--wood-text)!important}
 html body :is(.btn,.btn.secondary,.btn.gold,.btn.ghost,.btn.danger,.tab,.nav-btn,.stage-controls button,.placement-bar button){color:var(--wood-text)!important;background-color:var(--wood)!important;background-image:var(--timber),linear-gradient(var(--wood-light),var(--wood-dark))!important;background-size:340px 64px,auto!important;border:2px solid var(--wood-edge)!important;border-radius:6px;box-shadow:inset 0 1px 0 var(--wood-highlight),inset 0 -2px 2px #4b220c66,0 2px 0 var(--wood-shadow);font-weight:700;text-shadow:0 1px #fff2}
 html body :is(.nav-btn.active,.tab.active,.tool-pill.active){background-color:var(--wood-shadow)!important;background-image:var(--nails),var(--timber),linear-gradient(#8e542c,#4b260f)!important;color:#ffe3a0!important;border-color:#49260f!important;box-shadow:inset 0 0 0 1px #c28a4a,inset 0 0 10px #1d0e0999,0 2px 3px #28110599!important}
 html body .nav-btn.active:before{display:none}
-html body :is(.btn,.tab,.nav-btn,.tool-pill,.catalog-item,.crop-option):hover:not(:disabled){filter:brightness(1.09)}
+html body :is(.btn,.tab,.nav-btn,.tool-pill,.crop-option):hover:not(:disabled){filter:brightness(1.09)}
 html body :is(.icon-btn,.icon-btn:hover,.icon-btn.active){color:var(--wood-text);background:transparent;border-radius:5px}
 html body .resource{border-radius:6px;border-right:1px solid #79471d55;color:var(--wood-text)}
 html body .resource:hover{background:#e9bb6e33}
 html body .resource-ico{background:linear-gradient(#fff0bf,#e4ba70);border:2px solid #fff0bb;box-shadow:0 1px 2px #693d23;border-radius:50%;color:#3e220b}
-html body :is(.round-ico,.round-ico.gold,.catalog-icon,.locked .catalog-icon,.object-art,.land-swatch,.inventory-icon,.ingredient,.key,.badge,.badge.gold,.badge.lock){background:#73451c25;color:var(--wood-text);border-radius:6px}
+html body :is(.round-ico,.round-ico.gold,.object-art,.ingredient,.key,.badge,.badge.gold,.badge.lock){background:#73451c25;color:var(--wood-text);border-radius:6px}
 html body :is(.search,.number,select){background:var(--wood-inset);color:var(--wood-text);border:2px solid var(--wood-edge);border-radius:6px;box-shadow:inset 0 2px 4px #37190b44}
 html body :is(.progress-track,.xp-track){background:#39231166;border:1px solid #784e2b;box-shadow:inset 0 1px 3px #170e0a55}
-html body :is(.task-line,.inventory-line,.queue-row,.order-reward,.compare td,.compare th){border-color:#96673566}
+html body :is(.compare td,.compare th){border-color:#96673566}
 html body .loading-screen{background:var(--wood);background-image:var(--timber);color:var(--wood-text)}
 html body .modal-root{background:#21130999}
 html body .tool-pill{font-weight:700}
@@ -126,7 +123,7 @@ html body .panel-body::-webkit-scrollbar-thumb{background:var(--wood-edge)}
 :root{--wood-edge:#805029;--wood-highlight:#f2ce93;--wood-text:#321a08;--wood-muted:#684421;--nails:radial-gradient(circle at 7px 7px,#e5d4a4 0 1px,#9c967d 1.5px 2.5px,#5e4b32 3px,transparent 3.8px),radial-gradient(circle at calc(100% - 7px) 7px,#e5d4a4 0 1px,#9c967d 1.5px 2.5px,#5e4b32 3px,transparent 3.8px),radial-gradient(circle at 7px calc(100% - 7px),#e5d4a4 0 1px,#9c967d 1.5px 2.5px,#5e4b32 3px,transparent 3.8px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#e5d4a4 0 1px,#9c967d 1.5px 2.5px,#5e4b32 3px,transparent 3.8px)}
 html[data-theme="dark"]{--wood-edge:#301b0f;}
 html body :is(.header,.rail,.panel,.modal,.world-heading,.weather,.stage-controls,.tool-pill,.pause-card,.placement-bar){border-radius:7px;}
-html body :is(.card,.stat,.catalog-item,.recipe,.crop-option,.land-card,.order-card,.worker-card,.output-box){background-size:240px 48px!important}
+html body :is(.card,.stat,.recipe,.crop-option){background-size:240px 48px!important}
 html body :is(.btn,.tab,.placement-bar button){background-size:240px 48px,auto!important;border-width:1px!important;box-shadow:inset 0 1px 0 var(--wood-highlight),inset 0 -2px 2px #4b220c40,0 1px 0 var(--wood-shadow)}
 html body .nav-btn{position:relative;background:transparent!important;border:0!important;border-right:1px solid #70431c66!important;box-shadow:inset -1px 0 #ffe0a522!important;border-radius:0;text-shadow:none;padding:6px 2px;overflow-wrap:anywhere;line-height:1.05}
 html body .nav-btn:last-of-type{border-right:0!important}
@@ -169,9 +166,9 @@ html body :is(.header,.rail,.panel,.modal,.world-heading,.weather,.stage-control
 box-shadow:inset 0 0 0 1px var(--wood-highlight),inset 3px 0 3px #fff1,inset -3px 0 4px #34170735,inset 0 -3px 2px #49200850,0 2px 0 var(--wood-shadow),0 4px 7px #24140c45!important;
 border:3px solid var(--wood-edge)!important;
 }
-html body :is(.card,.card.white,.card.gold,.card.soft,.card.blue,.card.danger,.catalog-item,.catalog-item.locked,.recipe,.crop-option,.worker-card,.stat,.order-card,.land-card){background-image:var(--timber),linear-gradient(100deg,#fff1,transparent 40%,#35180608)!important;background-size:240px 48px,100% 100%!important;line-height:1.45}
+html body :is(.card,.card.white,.card.gold,.card.soft,.card.blue,.card.danger,.recipe,.crop-option,.stat){background-image:var(--timber),linear-gradient(100deg,#fff1,transparent 40%,#35180608)!important;background-size:240px 48px,100% 100%!important;line-height:1.45}
 html body :is(.panel-head,.modal-head){background:linear-gradient(#fff1,#46200812)!important;border-bottom:2px solid var(--wood-edge);box-shadow:0 1px var(--wood-highlight);padding-top:19px;padding-bottom:17px}
-html body :is(.catalog-desc,.catalog-name,.note,.small,.muted){text-shadow:none}
+html body :is(.note,.small,.muted){text-shadow:none}
 html body .nav-btn:not(.active){background:transparent!important;border:0!important;border-right:1px solid #70431c66!important;box-shadow:inset -1px 0 #ffe0a522!important;border-radius:0!important}
 html body .nav-btn span{display:block;width:100%;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:manual;line-height:1.1}
 html body .stage-controls button{background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #81532670!important;border-radius:0!important}
@@ -423,8 +420,8 @@ html:not([data-theme=dark]) .supplyLine .enough{color:#254c1e}
 html body #panel .orderBoard .ticketActions .finish,html body #panel .orderBoard .ticketActions .partial{color:#fff9dd!important;text-shadow:0 1px 2px #281406}
 html:not([data-theme=dark]) body #panelBody .action-feedback.is-error{color:#74220c}
 /* Carved controls and paper inserts */
-:root{--ink:#452812;--paperA:#fff1c8;--paperB:#edc385;--rim:#946133;--quietInk:#664223;--good:#23562a;--lack:#852e16}
-html[data-theme=dark]{--ink:#fff1cc;--paperA:#724926;--paperB:#593519;--rim:#40200d;--quietInk:#ffdda0;--good:#c8f49f;--lack:#ffc39d}
+:root{--ink:#452812;--rim:#946133;--quietInk:#664223;--good:#23562a;--lack:#852e16}
+html[data-theme=dark]{--ink:#fff1cc;--rim:#40200d;--quietInk:#ffdda0;--good:#c8f49f;--lack:#ffc39d}
 html body :is(.header,.panel,.modal,.rail,.placement-bar){font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 html body :is(.panel,.modal,.header,.rail,.placement-bar) button{font-family:inherit;font-variant-numeric:tabular-nums}
 html body :is(.panel,.modal) :is(h2,h3),html body .header .brand-name{font-family:Georgia,serif}
@@ -613,7 +610,7 @@ html body #panel .uxSell .uxRow{margin:1px 0 5px}
 html body #panel .uxSell .btn{padding:4px;min-height:34px;font-size:12px}
 html body #panel .uxSell input{height:22px}
 html body #panel .uxSell .farmArt{height:16px;width:16px}
-html body #panel .dispatch{display:flex;align-items:center;gap:5px;margin:6px 0;background:#30190022;border-radius:7px;padding:6px;font-size:12px}
+html body #panel .dispatch{display:flex;align-items:center;gap:5px;background:#30190022;border-radius:7px;font-size:12px}
 html body #panel .dispatch>div{flex:1;min-width:0}
 html body #panel .dispatch small{display:block;line-height:16px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
 html body #panel .dispatch .btn{flex:0 0 99px;padding:4px;font-size:11px;min-height:39px}
@@ -623,8 +620,6 @@ html body #panel .slots .emptySlot{background:#34170012!important;box-shadow:ins
 .emptySlot b{font-size:19px}.jobSlot .progress-track{height:5px;margin:0}.jobSlot b{overflow-wrap:anywhere;line-height:1.2}
 html body #panel .ruleSpace{height:35px;overflow:auto}.ruleSpace .note{font-size:11px;line-height:1.3}
 html body #panel .sheetPage .mini-grid{margin:0}
-html body #panel .sheetPage .stat{padding:6px}
-html body #panel .sheetPage .recipe{padding:8px}
 html body #panel .sheetPage .recipe .uxRow>.btn{padding:4px}
 html body #stage .quotes small,html body #stage .trackStatus{display:block;margin:4px 0;font-size:11px;line-height:1.3}
 html body #stage #placementBar{display:block;padding:9px 12px}
@@ -1150,7 +1145,7 @@ function layoutRevision(s){return navigationIndex(s).revision;}
 function invalidateRoadSpeeds(s,b){
  const nav=navigationIndex(s);
  if(nav.roadLayout)(nav.changedRoads??=new Set()).add(b);
- nav.paths=null;nav.pathRoads=null;
+ // roadLayout batches speed changes. findPath retires only affected entries.
 }
 function speedLayer(time,nextAt,gardenPaths,speedByCell){
  return {time,nextAt,gardenPaths,speedByCell,get speeds(){
@@ -1172,7 +1167,31 @@ function roadLayout(s){
    for(const b of changed)if(built(s,b))setSpeed(grid,b);
    const paths=previous.gardenPaths.length?makeOrchardRoads(buildingsOfType(s,'orchard').filter(b=>built(s,b)),index.roads.filter(b=>built(s,b))):[];
    for(const p of paths)setSpeed(grid,p);
-   return index.roadLayout=speedLayer(s.time,previous.nextAt,paths,grid);
+   const layer=speedLayer(s.time,previous.nextAt,paths,grid);
+   // A road may also change the path inside a connected orchard. Fall back to
+   // comparing all visible signatures when such connections are present.
+   if(!paths.length&&!previous.gardenPaths.length){
+     const dirty=new Set();
+     for(const b of changed){
+       for(let y=Math.floor((b.y-2)/CHUNK);y<=Math.floor((b.y+b.h+1)/CHUNK);y++)
+         for(let x=Math.floor((b.x-2)/CHUNK);x<=Math.floor((b.x+b.w+1)/CHUNK);x++)dirty.add(x+','+y);
+     }
+     layer.prevGrid=previous.speedByCell;layer.dirty=dirty;
+     // Keep a route only if the change is outside the entire expanded search
+     // area plus its one-cell frontier. An off-path shortcut still invalidates it.
+     if(index.paths&&index.pathRoads===previous){
+       const keep=new Map();
+       for(const [key,entry] of index.paths){
+         const a=entry.area;
+         if(!a)continue;
+         let valid=true;
+         for(const b of changed)if(b.x<=a.r+1&&b.x+b.w>=a.l&&b.y<=a.d+1&&b.y+b.h>=a.t){valid=false;break}
+         if(valid)keep.set(key,entry)
+       }
+       index.paths=keep;index.pathRoads=layer;
+     }
+   }
+   return index.roadLayout=layer;
   }
   let nextAt=Infinity;
   const ready=b=>{if(built(s,b))return true;nextAt=Math.min(nextAt,b.constructionUntil);return false;};
@@ -1537,7 +1556,7 @@ function rerouteWorkers(s,obstaclesChanged=true,moved=null){
 }
 // One shared grid per layout. Results belong only to the cache that requested them.
 const PATH_PENDING=Symbol('path pending');
-let pathThread,threadGrid,pathId=0;
+let pathThread,threadGrid,pathId=0,pathRetryAt=0,pathFailures=0;
 const pathJobs=new Map(),routeBacklog=[];
 let pumpScheduled=false;
 function requestRoutes(){
@@ -1556,24 +1575,27 @@ function drainRoutes(){
     for(let i=1;i<routeBacklog.length;i++)if(routeBacklog[i].priority>routeBacklog[index].priority)index=i
    }
    const job=routeBacklog.splice(index,1)[0];
-   if(!job.valid()){clearTimeout(job.timer);continue}
+   if(!job.valid())continue;
    const {id,start,destinations,maxSpeed,tiles,speed,boosts}=job;
    if(threadGrid?.tiles!==tiles||threadGrid.speedByCell!==speed||threadGrid.boosts!==boosts){
     threadGrid={tiles,speedByCell:speed,boosts};pathThread.postMessage(threadGrid)
    }
    pathJobs.set(id,job);
+   // Time the actual solve, not the queue. Old timers must not stop a new thread.
+   job.timer=setTimeout(()=>{if(pathJobs.get(id)===job)stopPathThread()},1500);
    pathThread.postMessage({id,start,destinations,maxSpeed})
   }
  }catch{stopPathThread()}
 }
 function stopPathThread(){
-  pathThread?.terminate();pathThread=null;threadGrid=null;
+  const old=pathThread;pathThread=undefined;threadGrid=null;
+  if(old){old.onmessage=old.onerror=old.onmessageerror=null;old.terminate()}
+  pathRetryAt=performance.now()+Math.min(15000,500*2**Math.min(5,pathFailures++));
   for(const job of pathJobs.values())clearTimeout(job.timer);
-  for(const job of routeBacklog)clearTimeout(job.timer);
   pathJobs.clear();routeBacklog.length=0;
 }
 function queuePath(paths,key,remember,start,destinations,tiles,speed,boosts,maxSpeed,priority,valid){
-  if(pathThread===null||typeof Worker==='undefined')return false;
+  if(typeof Worker==='undefined'||performance.now()<pathRetryAt)return false;
   try{
     if(!pathThread){
       const code=`const GRID_MIN=${GRID_MIN},GRID_STRIDE=${GRID_STRIDE},PATH_DIRECTIONS=${JSON.stringify(PATH_DIRECTIONS)},FARM_RULES={movementMax:${FARM_RULES.movementMax}};
@@ -1585,14 +1607,14 @@ function queuePath(paths,key,remember,start,destinations,tiles,speed,boosts,maxS
         if(data.tiles){grid=data;return;}
         const {id,start,destinations,maxSpeed}=data;
         const keys=new Set(destinations.map(p=>cellIndex(p.x,p.y)));
-        postMessage({id,path:solveRoute(start,destinations,keys,grid.tiles,grid,(_,__,cell)=>grid.boosts?.[cell]||1,maxSpeed)});
+        const area={};postMessage({id,path:solveRoute(start,destinations,keys,grid.tiles,grid,(_,__,cell)=>grid.boosts?.[cell]||1,maxSpeed,area),area});
       };`;
       const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
       try{pathThread=new Worker(url);}finally{URL.revokeObjectURL(url);}
       pathThread.onerror=pathThread.onmessageerror=stopPathThread;
       pathThread.onmessage=({data})=>{
         const job=pathJobs.get(data.id);if(!job)return;
-        clearTimeout(job.timer);pathJobs.delete(data.id);if(job.valid())job.remember(data.path);drainRoutes();
+        pathFailures=0;clearTimeout(job.timer);pathJobs.delete(data.id);if(job.valid())job.remember(data.path,data.area);drainRoutes();
       };
     }
     for(const job of pathJobs.values())if(job.paths===paths&&job.key===key)return true;
@@ -1600,13 +1622,10 @@ function queuePath(paths,key,remember,start,destinations,tiles,speed,boosts,maxS
       job.priority=Math.max(priority,job.priority);return true
     }
     const job={id:++pathId,paths,key,remember,start,destinations,tiles,speed,boosts,maxSpeed,priority,valid,since:performance.now()};
-    job.timer=setTimeout(()=>{
-      if(pathJobs.has(job.id))stopPathThread();
-      else{
-       const i=routeBacklog.indexOf(job);
-       if(i!==-1){routeBacklog.splice(i,1);if(job.valid())stopPathThread()}
-      }
-    },1500);
+    if(routeBacklog.length>=64){
+      for(let i=routeBacklog.length-1;i>=0;i--)if(!routeBacklog[i].valid())routeBacklog.splice(i,1);
+      if(routeBacklog.length>=64)return false;
+    }
     routeBacklog.push(job);requestRoutes();return true;
   }catch{stopPathThread();return false;}
 }
@@ -1678,25 +1697,31 @@ function findPath(s,w,b,boost,background=false,internal=false){
   const cached=customBoost?undefined:nav.paths.get(cacheKey);
   if(cached!==undefined){
    // Workers consume waypoints by shifting the list. Only public callers need cloned points.
-   return (internal?cached?.slice():cached?.map(p=>({...p})))??null;
+   return (internal?cached.path?.slice():cached.path?.map(p=>({...p})))??null;
   }
   const paths=nav.paths;
-  const remember=path=>{
+  const remember=(path,area)=>{
     if(nav.paths!==paths)return path;
     if(!customBoost){
       if(nav.paths.size>=256)nav.paths.delete(nav.paths.keys().next().value);
-      nav.paths.set(cacheKey,path?.map(p=>({...p}))??null);
+      nav.paths.set(cacheKey,{path:path?.map(p=>({...p}))??null,area});
     }
     return path;
   };
   // A* minimizes travel time. Dirt distance breaks equal-time ties in favor of roads.
   const maxSpeed=Math.min(FARM_RULES.movementMax,(typeof boost==='function'?field.maxBoost:boost)*(1+ROAD_LEVELS.at(-1).speed));
-  if(background&&boost===field.boost&&destinations.every(p=>Math.abs(p.x-start.x)+Math.abs(p.y-start.y)>=12)
-     &&queuePath(paths,cacheKey,remember,start,destinations,tiles,roads.speedByCell,sectorBoosts,maxSpeed,Number(background),
+  if(background&&boost===field.boost&&destinations.every(p=>Math.abs(p.x-start.x)+Math.abs(p.y-start.y)>=12)){
+    if(queuePath(paths,cacheKey,remember,start,destinations,tiles,roads.speedByCell,sectorBoosts,maxSpeed,Number(background),
         ()=>navigation.get(s)===nav&&nav.paths===paths&&nav.roadLayout===roads&&nav.dispatch===field))return PATH_PENDING;
-  return remember(solveRoute(start,destinations,keys,tiles,roads,boostAt,maxSpeed));
+    // Only defer new assignments, never a worker already carrying goods.
+    if(internal&&typeof Worker!=='undefined'&&nav.fallbackBudget<=0)return PATH_PENDING;
+    if(internal&&typeof Worker!=='undefined')nav.fallbackBudget--;
+  }
+  const area={};
+  return remember(solveRoute(start,destinations,keys,tiles,roads,boostAt,maxSpeed,area),area);
 }
-function solveRoute(start,destinations,keys,tiles,roads,boostAt,maxSpeed){
+function solveRoute(start,destinations,keys,tiles,roads,boostAt,maxSpeed,area){
+  area.l=area.r=start.x;area.t=area.d=start.y;
   // The heap contains insertion indices, preserving the original tie order.
   // Immutable parent indices also survive a cheaper second visit to a cell.
   let pool=solveRoute.pool;
@@ -1753,7 +1778,10 @@ function solveRoute(start,destinations,keys,tiles,roads,boostAt,maxSpeed){
       }
       return path.reverse()
     }
-    const a=roads.speedByCell[at]||1,boost=boostAt(at%GRID_STRIDE+GRID_MIN-1,Math.floor(at/GRID_STRIDE)+GRID_MIN-1,at);
+    const sx=at%GRID_STRIDE+GRID_MIN-1,sy=Math.floor(at/GRID_STRIDE)+GRID_MIN-1;
+    if(sx<area.l)area.l=sx;if(sx>area.r)area.r=sx;
+    if(sy<area.t)area.t=sy;if(sy>area.d)area.d=sy;
+    const a=roads.speedByCell[at]||1,boost=boostAt(sx,sy,at);
     for(let i=0;i<PATH_DIRECTIONS.length;i++){
       const cell=at+PATH_DIRECTIONS[i];
       if(!tiles[cell])continue;
@@ -1783,12 +1811,12 @@ function marketJob(s,w){if(!['all','transport','market'].includes(w.task))return
 function marketTick(s){const nav=navigationIndex(s);
  if(nav.marketWake>s.time)return;
  nav.marketWake=Infinity;
- for(const b of buildingsOfType(s,'market')){if(!sum(b.output))continue;
+ for(const b of nav.byType.get('market')||[]){const qty=sum(b.output);if(!qty)continue;
  if(!built(s,b)){nav.marketWake=Math.min(nav.marketWake,b.constructionUntil);continue}
  const st=marketStats(b);
- if(!Number.isFinite(b.marketNextAt))b.marketNextAt=s.time+st.interval;
- nav.marketWake=Math.min(nav.marketWake,b.marketNextAt);
- if(s.time<b.marketNextAt)continue;const cycles=1+Math.floor((s.time-b.marketNextAt)/st.interval);b.marketNextAt+=cycles*st.interval;let budget=Math.min(sum(b.output),st.batch*cycles);for(const[item,stored]of Object.entries(b.output)){if(budget<=0)break;const price=ITEMS[item].price*st.price*(s.event.type==='trader'?TUNING.traderSale:1);if(price<=0)continue;const n=Math.min(stored,budget,Math.floor((SAFE-s.coins)/price));if(n<=0)continue;const value=safe(n*price);b.output[item]-=n;if(!b.output[item])delete b.output[item];budget-=n;addCoins(s,value);s.stats.earned=safe(s.stats.earned+value);addXp(s,Math.floor(value/TUNING.saleXpDivisor));}}}
+ if(!Number.isFinite(b.marketNextAt)){markRow(b);b.marketNextAt=s.time+st.interval}
+ if(s.time<b.marketNextAt){nav.marketWake=Math.min(nav.marketWake,b.marketNextAt);continue}
+ markRow(b);const cycles=1+Math.floor((s.time-b.marketNextAt)/st.interval);b.marketNextAt+=cycles*st.interval;nav.marketWake=Math.min(nav.marketWake,b.marketNextAt);let budget=Math.min(qty,st.batch*cycles);for(const[item,stored]of Object.entries(b.output)){if(budget<=0)break;const price=ITEMS[item].price*st.price*(s.event.type==='trader'?TUNING.traderSale:1);if(price<=0)continue;const n=Math.min(stored,budget,Math.floor((SAFE-s.coins)/price));if(n<=0)continue;const value=safe(n*price);b.output[item]-=n;if(!b.output[item])delete b.output[item];budget-=n;addCoins(s,value);s.stats.earned=safe(s.stats.earned+value);addXp(s,Math.floor(value/TUNING.saleXpDivisor));}}}
 function nearestHarvestWarehouse(s,w,boost,slots){
   const reserved=new Map();
   for(const other of s.workers){
@@ -1854,9 +1882,10 @@ function workerTick(s,dt){
   return dispatch
  }
  upkeepOrders(s);
- let routeBudget=5;
+ let routeBudget=5;navigationIndex(s).fallbackBudget=3;
  const field=dispatchField(s),boost=field.boost;
- const batch=new Set((s.harvestBatch||[]).filter(id=>ripePlot(s,buildingById(s,id))));
+ const batch=new Set();
+ if(s.harvestBatch)for(const id of s.harvestBatch)if(ripePlot(s,buildingById(s,id)))batch.add(id);
  const reserved=new Set();
  for(const w of s.workers)if(w.target&&w.action!=='home'&&w.action!=='marketReturn')reserved.add(w.target+':'+w.action);
  const clear=w=>{reserved.delete(w.target+':'+w.action);w.target=null;w.action=null;w.path=[];delete w.workUntil;};
@@ -1875,7 +1904,9 @@ function workerTick(s,dt){
   const {room,storageReady,tasks,markets}=availability();
   const index=workOrderIndex(s);
   const jobs=index.byPriority??=[...s.workOrders].sort((a,b)=>Number(b.action==='extinguish')-Number(a.action==='extinguish')||Number(['repair','extinguish'].includes(b.action))-Number(['repair','extinguish'].includes(a.action))||a.created-b.created);
-  const assignOrders=emergency=>{for(const j of jobs){if(['repair','extinguish'].includes(j.action)!==emergency)continue;if(j.office&&preferred.get(j.id)!==w)continue;const owner=assigned.get(j.id);if((owner&&owner!==w&&owner.orderId===j.id)||pendingOrders.has(j.id))continue;if(['harvest','collect','well','forage','clear'].includes(j.action)&&!storageReady){j.status='Ждёт места на доступном складе';continue;}const b=buildingById(s,j.target);if(!b)continue;const site=j.site?{...j.site,id:b.id}:b;pendingOrders.add(j.id);if(route(w,site,j.action)){release(w);w.orderId=j.id;assigned.set(j.id,w);j.status=w.name+': '+w.status;return true;}pendingOrders.delete(j.id);j.status='Нет прохода к месту работы';}return false;};
+  const assignOrders=emergency=>{
+   const list=emergency?(index.urgent??=jobs.filter(j=>j.action==='repair'||j.action==='extinguish')):(index.normal??=jobs.filter(j=>j.action!=='repair'&&j.action!=='extinguish'));
+   for(const j of list){if(j.office&&preferred.get(j.id)!==w)continue;const owner=assigned.get(j.id);if((owner&&owner!==w&&owner.orderId===j.id)||pendingOrders.has(j.id))continue;if(['harvest','collect','well','forage','clear'].includes(j.action)&&!storageReady){j.status='Ждёт места на доступном складе';continue;}const b=buildingById(s,j.target);if(!b)continue;const site=j.site?{...j.site,id:b.id}:b;pendingOrders.add(j.id);if(route(w,site,j.action)){release(w);w.orderId=j.id;assigned.set(j.id,w);j.status=w.name+': '+w.status;return true;}pendingOrders.delete(j.id);j.status='Нет прохода к месту работы';}return false;};
   if(assignOrders(true))return true;
   if(w.unpaid)return false;
   for(const id of batch){const b=buildingById(s,id);if(storageReady&&b&&!index.byTarget.has(id)&&!reserved.has(id+':harvest')&&canApproach(s,w,b)){
@@ -1888,16 +1919,14 @@ function workerTick(s,dt){
   const key=w.task+':'+(w.weeding!==false);
   let choices=tasks.get(key);
   if(!choices){
-   choices=[];
+   const groups=new Map();
    for(const b of navigationIndex(s).workSites){
     const action=taskFor(s,w,b,room);
-    if(action&&(storageReady||!['harvest','collect','well'].includes(action)))choices.push({b,action,lock:b.id+':'+action,rank:taskRanks[action]??4,priority:b.settings.priority||1});
-   }
-   const groups=new Map();
-   for(const t of choices){
-    const k=t.rank+':'+t.priority;
-    if(!groups.has(k))groups.set(k,{rank:t.rank,priority:t.priority,items:[]});
-    groups.get(k).items.push(t)
+    if(!action||!storageReady&&['harvest','collect','well'].includes(action))continue;
+    const rank=taskRanks[action]??4,priority=b.settings.priority||1,k=rank+':'+priority;
+    let group=groups.get(k);
+    if(!group)groups.set(k,group={rank,priority,items:[]});
+    group.items.push({b,action,lock:b.id+':'+action})
    }
    choices=[...groups.values()].sort((a,b)=>a.rank-b.rank||b.priority-a.priority);
    tasks.set(key,choices)
@@ -2022,30 +2051,64 @@ function processProduction(s){
  const nav=navigationIndex(s);
  if(nav.productionWake>s.time)return;
  if(!nav.active){nav.active=new Set(s.buildings.filter(producing));nav.sorted=true}
- nav.productionWake=Infinity;
  if(!nav.sorted){
-  // Keep the original completion order, including simultaneous upgrades.
+  // Simultaneous completions must retain their original building order.
   const order=nav.order??=new Map(s.buildings.map((b,i)=>[b,i]));
-  nav.active=new Set([...nav.active].sort((a,b)=>order.get(a)-order.get(b)));nav.sorted=true
+  nav.active=new Set([...nav.active].sort((a,b)=>order.get(a)-order.get(b)));nav.sorted=true;
  }
- for(const b of nav.active){if(!producing(b)){nav.active.delete(b);continue}nav.productionWake=Math.min(nav.productionWake,b.incident?0:b.upgrade?.end??Infinity,b.queue[0]?.end??Infinity);
- if(b.incident||b.upgrade?.end<=s.time||b.queue[0]?.end<=s.time)markRow(b);
- if(b.incident){const delta=Math.max(0,s.time-b.incident.lastPauseAt);for(const q of b.queue){q.start+=delta;q.end+=delta;}b.incident.lastPauseAt=s.time;}if(b.upgrade&&b.upgrade.end<=s.time){b.level=b.upgrade.toLevel;b.upgrade=null;if(b.type==='warehouse'||b.type==='house')nav.storage=null;s.stats.upgrades++;if(roadLevel(b))invalidateRoadSpeeds(s,b);else if(b.type==='automation')rerouteWorkers(s,false);}if(b.incident||!b.queue.length||b.queue[0].end>s.time||!built(s,b))continue;let room=statsFor(s,b).storage-sum(b.output);while(b.queue.length&&b.queue[0].end<=s.time){let q=b.queue[0],total=sum(q.outputs);if(total>room)break;for(let[k,n]of Object.entries(q.outputs))b.output[k]=(b.output[k]||0)+n;room-=total;b.queue.shift();addXp(s,q.xp||0);s.stats.produced=safe(s.stats.produced+total);}}}
+ let wake=Infinity;
+ for(const b of nav.active){
+  if(b.incident){
+   markRow(b);
+   const delta=Math.max(0,s.time-b.incident.lastPauseAt);
+   for(const q of b.queue){q.start+=delta;q.end+=delta}
+   b.incident.lastPauseAt=s.time;
+  }
+  if(b.upgrade?.end<=s.time){
+   markRow(b);b.level=b.upgrade.toLevel;b.upgrade=null;s.stats.upgrades++;
+   if(b.type==='warehouse'||b.type==='house')nav.storage=null;
+   if(roadLevel(b))invalidateRoadSpeeds(s,b);
+   else if(b.type==='automation')rerouteWorkers(s,false);
+  }
+  if(!b.incident&&b.queue[0]?.end<=s.time&&built(s,b)){
+   let room=statsFor(s,b).storage-sum(b.output);
+   while(b.queue.length&&b.queue[0].end<=s.time){
+    const q=b.queue[0],total=sum(q.outputs);
+    if(total>room)break;
+    markRow(b);
+    for(const k of Object.keys(q.outputs))b.output[k]=(b.output[k]||0)+q.outputs[k];
+    room-=total;b.queue.shift();addXp(s,q.xp||0);s.stats.produced=safe(s.stats.produced+total);
+   }
+  }
+  if(!producing(b)){nav.active.delete(b);continue}
+  // A finished batch with no room sleeps until pickup, upgrade or repair.
+  // Those actions wake production explicitly, without polling every tick.
+  if(b.incident)wake=0;
+  if(b.upgrade)wake=Math.min(wake,b.upgrade.end);
+  if(b.queue.length){
+   const due=Math.max(b.queue[0].end,b.constructionUntil||0);
+   if(due>s.time)wake=Math.min(wake,due)
+  }
+ }
+ nav.productionWake=wake;
+}
 function tickPlots(s,dt){
  const nav=navigationIndex(s);
- if(nav.plotWake>s.time)return;
- let next=Infinity;
- for(const b of nav.byType.get('plot')||[]){
+ // Weed deadlines are sparse. In between, only dry and slowed plots need time updates.
+ const scan=!nav.timedPlots||!(nav.plotWake>s.time);
+ const plots=scan?nav.byType.get('plot')||[]:nav.timedPlots;
+ if(!scan&&!plots.size)return;
+ if(scan){nav.timedPlots=new Set();nav.plotWake=Infinity}
+ for(const b of plots){
   const p=b.plant;
-  if(p&&!p.watered){markRow(b);p.start=s.time;p.end=s.time+p.duration;next=0}
+  if(p&&!p.watered){markRow(b);p.start=s.time;p.end=s.time+p.duration}
   if((b.weedStage&&p?.watered&&p.end>s.time-dt)||!Number.isFinite(b.weedAt)||s.time>=b.weedAt){
-   if(b.weedStage&&p?.watered&&p.end>s.time-dt)markRow(b);
-   weedTick(s,b,dt)
+   markRow(b);weedTick(s,b,dt)
   }
-  if(b.weedStage&&p?.watered&&p.end>s.time)next=0;
-  if(!(b.weedStage>=2))next=Math.min(next,b.weedAt||0);
+  if(p&&(!p.watered||b.weedStage&&p.end>s.time))nav.timedPlots.add(b);
+  else if(!scan)nav.timedPlots.delete(b);
+  if(!(b.weedStage>=2))nav.plotWake=Math.min(nav.plotWake,b.weedAt||0);
  }
- nav.plotWake=next;
 }
 function eventsTick(s){if(s.time<s.event.until)return;let index=(s.event.index||0)+1;const types=['calm','rain','trader','supply','pests'];s.event={type:types[index%types.length],until:s.time+TUNING.eventSeconds,index};if(s.event.type==='rain')for(let b of buildingsOfType(s,'plot'))if(b.plant&&!b.plant.watered){markRow(b);startGrowth(s,b.plant);navigationIndex(s).plotWake=0;}}
 function step(s,seconds){migrateCare(s);if(!Number.isFinite(seconds)||seconds<=0)return s;let remaining=Math.min(seconds,86400*365); // one call is bounded; there is no offline time credit
@@ -2197,7 +2260,7 @@ function fisherySite(s,b){const pond=fisheryPond(s,b);if(!pond)return false;
  if(s.buildings.some(o=>o.id!==b.id&&o.type==='fishery'&&fisheryPond(s,o)?.id===pond.id))return false;
  return entrancePoints(s,b).length>0;
 }
-function upgradeSurfaceSave(s){
+function migrateCare(s){
  // One transition from the currently deployed test save. Normal validation
  // below only accepts the bounded current schema; no off-map data is retained.
  if(s.careVersion===CARE_VERSION)return s;
@@ -2205,7 +2268,7 @@ function upgradeSurfaceSave(s){
  const oldCare=s.careVersion;if(oldCare!==undefined&&oldCare!==1)throw new Error('Неизвестная версия правил');const home=s.buildings.find(b=>b.type==='house');if(!home)throw new Error('В сохранении нет основного дома');
  if(oldCare===undefined)initializeCare(s);
  const report={lands:0,buildings:0,fisheriesMoved:0,fisheriesRemoved:0};
- const all=Object.values(s.lands).filter(l=>inWorld(l.cx,l.cy)),kept=new Map(),limit=Math.max(1,Math.min(WORLD_SECTORS,home.level));
+ const kept=new Map(),limit=Math.max(1,Math.min(WORLD_SECTORS,home.level));
  if(!s.lands['0,0'])throw new Error('Нет начального участка');
  const pending=[s.lands['0,0']];while(pending.length&&kept.size<limit){const l=pending.shift(),key=landKey(l.cx,l.cy);if(kept.has(key))continue;kept.set(key,l);for(const [dx,dy]of [[1,0],[0,1],[-1,0],[0,-1]]){const n=s.lands[landKey(l.cx+dx,l.cy+dy)];if(n&&inWorld(n.cx,n.cy)&&!kept.has(landKey(n.cx,n.cy)))pending.push(n);}}
  report.lands=Object.keys(s.lands).length-kept.size;s.lands=Object.fromEntries(kept);
@@ -2235,7 +2298,6 @@ function upgradeSurfaceSave(s){
  s.farmName=s.farmName||DEFAULT_FARM_NAME;s.careVersion=CARE_VERSION;s.surfaceUpdate=report;navigation.delete(s);return s;
 }
 
-function migrateCare(s){return upgradeSurfaceSave(s);}
 function validateLoaded(s){try{migrateCare(s);return validate(s);}catch(e){return {ok:false,msg:'Не удалось обновить сохранение: '+e.message};}}
 function dispatchField(s){
   const index=navigationIndex(s),previous=index.dispatch;
@@ -2283,6 +2345,7 @@ function workOrderIndex(s){
   return index;
 }
 function pendingWork(s,b){return workOrderIndex(s).byTarget.get(b.id)?.slice()||[];}
+function pendingCount(s,b){return workOrderIndex(s).byTarget.get(b.id)?.length||0;}
 function cancelWork(s,job,refund=true){
  const found=(s.workOrders||[]).find(j=>j.id===job.id);if(!found)return false;if(refund&&s.coins+(job.coins||0)>SAFE){job.status='Потратьте часть монет для возврата резерва';return false;}
  s.workOrders=s.workOrders.filter(j=>j!==found);
@@ -2331,12 +2394,13 @@ function queueWork(s,action,p={}){
  for(const[k,n]of Object.entries(items))if((s.items[k]||0)<n)return fail('Нужно: '+ITEMS[k].name+' ×'+n);
  s.coins-=coins;for(const[k,n]of Object.entries(items))removeItem(s,k,n);
  const j={id:id(s,'j'),key,action,target:b.id,created:s.time,coins,items,p:clone(p),status:'Ждёт свободного помощника',remaining:remaining||{},terms:terms||null,site};
- s.workOrders.push(j);index.count++;index.byId.set(j.id,j);index.byKey.set(key,j);index.byPriority=null;
+ s.workOrders.push(j);index.count++;index.byId.set(j.id,j);index.byKey.set(key,j);index.byPriority=index.urgent=index.normal=null;
  if(!j.site){const group=index.byTarget.get(j.target)||[];group.push(j);index.byTarget.set(j.target,group)}
  for(const w of s.workers)if(!w.target){markRow(w);w.waitUntil=s.time;}
  return okay('Поручение: '+WORK_LABELS[action],{id:b.id,orderId:j.id,queued:true});
 }
 function upkeepOrders(s){
+ if(!s.workOrders.length)return;
  for(const j of [...s.workOrders]){
   const b=buildingById(s,j.target);let stale=!b;
   if(!j.site&&b){if(j.action==='plant')stale=!!b.plant;if(j.action==='water')stale=!b.plant||b.plant.watered;if(j.action==='fertilize')stale=!b.plant||b.plant.fertilized||ripePlot(s,b);if(j.action==='weed')stale=!weedStage(b);if(j.action==='repair')stale=!b.incident;if(j.action==='extinguish')stale=b.incident?.type!=='fire';}
@@ -2353,7 +2417,7 @@ function finishWork(s,w,b,j){
  }else if(action==='fertilize'){const c=b.plant;if(!c||!c.watered||c.fertilized||c.end<=s.time)return false;const progress=Math.max(0,Math.min(.999999,(s.time-c.start)/(c.end-c.start))),left=(c.end-s.time)*(1-j.terms.reduction);c.fertilized=true;c.end=s.time+left;c.start=s.time-progress*left/(1-progress);
  }else if(action==='repair'||action==='extinguish'){
   if(!b.incident)return false;
-  if(action==='extinguish'){b.incident.type='breakdown';delete b.incident.suspended;}else{const o=serviceOffice(s,b);b.incident=null;b.incidentProtectedUntil=s.time+CARE.incidentProtection*(o?1+Math.min(24,o.level-1)/24:1);}
+  if(action==='extinguish'){b.incident.type='breakdown';delete b.incident.suspended;}else{const o=serviceOffice(s,b);b.incident=null;navigationIndex(s).incidents=null;navigationIndex(s).productionWake=0;b.incidentProtectedUntil=s.time+CARE.incidentProtection*(o?1+Math.min(24,o.level-1)/24:1);}
  }else{
   // Restore escrow only for the atomic low-level action; the order no longer
   // counts that escrow toward storage while the action consumes it.
@@ -2482,7 +2546,8 @@ function serviceOffice(s,b){return district(s,b)?.offices.find(o=>built(s,o))}
 function officeTick(s){
  const offices=buildingsOfType(s,'office');if(!offices.length||s.time<(officeTimes.get(s)||0))return;
  officeTimes.set(s,s.time+1);
- for(const b of incidentCandidates(s)){
+ const nav=navigationIndex(s);
+ for(const b of nav.incidents??=incidentCandidates(s).filter(b=>b.incident)){
   if(!b.incident||b.incident.suspended||workOrderIndex(s).byKey.has(b.id+':incident'))continue;
   const o=serviceOffice(s,b),a=b.incident.type==='fire'?'extinguish':'repair';
   if(!o||!serviceOn(o,a))continue;
@@ -2527,6 +2592,7 @@ function incidentTick(s){
  const blocked=new Set(incidentCandidates(s).filter(b=>b.incident).map(officeSector));
  const options=incidentCandidates(s).filter(b=>!blocked.has(officeSector(b))&&built(s,b)&&!b.upgrade&&(b.incidentProtectedUntil||0)<=s.time);
  if(!options.length)return;const serial=++s.incidentSerial,b=options[Math.floor(hash(s.seed,91,serial)*options.length)];
+ navigationIndex(s).incidents=null;
  b.incident={type:fireSites.has(b.type)&&hash(s.seed,92,serial)<.25?'fire':'breakdown',since:s.time,lastPauseAt:s.time};activateProduction(s,b);
 }
 function act(s,action,p={}){
@@ -2541,7 +2607,7 @@ function officeIncident(s,o){
  const area=district(s,o);
  return !!area&&(area.members.some(b=>b.incident&&incidentSites.has(b.type))||area.offices.some(b=>b.incident&&incidentSites.has(b.type)));
 }
-const FC={rowRevision,buildingsOfType:(s,t)=>buildingsOfType(s,t).slice(),officeIncident,officeSector,officeLevel,officeMembers,officeRunning,officeSpeed,officeDiscount,serviceDiscount,serviceOn,officeQuote,officeMessages,serviceOffice,rowPlanner,constructRow,demolishRow,validateLoaded,layoutRevision,roadLayout,orchardCells,orchardRoads,fisheryPond,fisherySite,passableAt,upgradeSurfaceSave,CARE_VERSION,CARE,WORK_LABELS,migrateCare,paidWorkers,mainHouse,landLimit,marketLimit,pendingWork,incidentCost,hireCost,biomeAt,shareBuildingCell,occupyBuildingCell,ROAD_LEVELS,roadLevel,roadUpgrade,FENCE_LEVELS,fenceLevel,fenceUpgrade,FARM_RULES,buildPreview,cottageLimit,weedStage,roadSpeed,findPath,workerMovement,warehouseFreeSpace,SOCIAL,neighborBonus,dispatchBonus,marketStats,marketJob,TUNING,VERSION,CHUNK,SAFE,DEFAULT_FARM_NAME,FARM_NAME_LIMIT,normalizeFarmName,validFarmName,WORLD_MIN,WORLD_MAX,WORLD_RADIUS,WORLD_SECTORS,inWorld,ECONOMY,BUILDINGS,CROPS,VARIETIES,ITEMS,RECIPES,BIOMES,TASKS,workerVisual,create,step,act,levelNeed,technologyLevel,technology,statsFor,upgradePreview,specializePreview,demolishPreview,cropPreview,recipesFor,batchFor,used,capacity,freeSpace,workerCapacity,landInfo,frontier,checkPlace,validate,fmt,landOf,buildingById,itemValue,overlap};root.FC=FC;if(typeof module!=='undefined'&&module.exports)module.exports=FC;
+const FC={rowRevision,buildingsOfType:(s,t)=>buildingsOfType(s,t).slice(),officeIncident,officeSector,officeLevel,officeMembers,officeRunning,officeSpeed,officeDiscount,serviceDiscount,serviceOn,officeQuote,officeMessages,serviceOffice,rowPlanner,constructRow,demolishRow,validateLoaded,layoutRevision,roadLayout,orchardCells,orchardRoads,fisheryPond,fisherySite,passableAt,upgradeSurfaceSave:migrateCare,CARE_VERSION,CARE,WORK_LABELS,migrateCare,paidWorkers,mainHouse,landLimit,marketLimit,pendingWork,pendingCount,incidentCost,hireCost,biomeAt,shareBuildingCell,occupyBuildingCell,ROAD_LEVELS,roadLevel,roadUpgrade,FENCE_LEVELS,fenceLevel,fenceUpgrade,FARM_RULES,buildPreview,cottageLimit,weedStage,roadSpeed,findPath,workerMovement,warehouseFreeSpace,SOCIAL,neighborBonus,dispatchBonus,marketStats,marketJob,TUNING,VERSION,CHUNK,SAFE,DEFAULT_FARM_NAME,FARM_NAME_LIMIT,normalizeFarmName,validFarmName,WORLD_MIN,WORLD_MAX,WORLD_RADIUS,WORLD_SECTORS,inWorld,ECONOMY,BUILDINGS,CROPS,VARIETIES,ITEMS,RECIPES,BIOMES,TASKS,workerVisual,create,step,act,levelNeed,technologyLevel,technology,statsFor,upgradePreview,specializePreview,demolishPreview,cropPreview,recipesFor,batchFor,used,capacity,freeSpace,workerCapacity,landInfo,frontier,checkPlace,validate,fmt,landOf,buildingById,itemValue,overlap};root.FC=FC;if(typeof module!=='undefined'&&module.exports)module.exports=FC;
 })(typeof globalThis!=='undefined'?globalThis:this);
 </script>
 <script>
@@ -3236,6 +3302,24 @@ function roadArt(layout,x,y,w,h){
     }
     return available;
   }
+  // Keep the entire request + decode in a bounded slot. Pending entries are
+  // shared by all buildings, and current views outrank off-screen preloads.
+  const imageJobs=[];
+  let imageLoads=0;
+  function pumpImages(){
+    if(document.hidden)return;
+    while(imageLoads<5&&imageJobs.length){
+      let pick=0;
+      for(let i=1;i<imageJobs.length;i++){
+        const a=imageJobs[i],b=imageJobs[pick];
+        if(a.used>b.used||a.used===b.used&&a.priority>b.priority)pick=i;
+      }
+      const record=imageJobs.splice(pick,1)[0];
+      imageLoads++;
+      const start=record.begin;delete record.begin;start()
+    }
+  }
+  document.addEventListener('visibilitychange',pumpImages);
   function requestBuildingImage(name,world,tier=''){
     const file=tier+name;
     const cfg=G.FarmBuildingSprites||BUILDING_SPRITE_DEFAULTS;
@@ -3251,7 +3335,7 @@ function roadArt(layout,x,y,w,h){
       clearTimeout(record.timer);record.status=status;if(status==='ready')buildingImageVersion++;
       // Also repaint a failed probe so the next fallback can be tried.
       for(const target of record.watchers)target._needsDraw=true;
-      record.watchers.clear();settle();
+      record.watchers.clear();settle();imageLoads--;queueMicrotask(pumpImages);
     };
     image.onload=()=>{
       if(record.status!=='loading')return;
@@ -3261,13 +3345,16 @@ function roadArt(layout,x,y,w,h){
       else ready();
     };
     image.onerror=()=>finish('missing');
-    record.timer=setTimeout(()=>finish('missing'),15000);
-    image.src=(cfg.folder||'assets/buildings').replace(/\/$/,'')+'/'+file+(cfg.assetVersion?'?v='+encodeURIComponent(cfg.assetVersion):'');
-    return record;
+    record.priority=/-(shadow|animals-mask)\.webp$/.test(name)?2:world._inFrame?1:0;
+    record.begin=()=>{
+      record.timer=setTimeout(()=>finish('missing'),15000);
+      image.src=(cfg.folder||'assets/buildings').replace(/\/$/,'')+'/'+file+(cfg.assetVersion?'?v='+encodeURIComponent(cfg.assetVersion):'');
+    };
+    imageJobs.push(record);pumpImages();return record;
   }
   let buildingImageVersion=0,paintEpoch=0,nextSweep=0;
   function trimImages(now,world,suspended=false){
-   if(!suspended&&now<nextSweep)return;
+   if(!suspended&&(world._zoomFrame||now<nextSweep))return;
    nextSweep=now+4000;
    let pixels=0;const cold=[];
    for(const [key,r] of BUILDING_IMAGES){
@@ -3277,7 +3364,7 @@ function roadArt(layout,x,y,w,h){
    }
    // Soft aggregate pixel budget. Never evict a visible bitmap during a gesture.
    const area=c=>c?c.width*c.height:0;
-   let retained=area(world._grass);
+   let retained=area(world._grass)+area(world._roadPass?.image);
    for(const c of world._layerPool||[])retained+=area(c);
    for(const v of world._roadImages?.values()||[])retained+=v.bitmap.pixels;
    retained+=area(world._plantAtlas);
@@ -3303,9 +3390,12 @@ function roadArt(layout,x,y,w,h){
     if(cfg.enabled===false||G.FC.fenceLevel(b)||b.type==='orchard')return null;
     if(cfg!==spriteConfig){spriteConfig=cfg;knownSpriteLevels=new Map();BUILDING_RESOLUTIONS.clear();}
     const level=Math.min(Number.MAX_SAFE_INTEGER,Math.max(1,Math.floor(Number(b.level)||1)));
-    const tier=(world._assetScale||world.camera.zoom*world.dpr)<=1.35?'small/':'';
+    const scale=world._assetScale||world.camera.zoom*world.dpr;
+    // Keep an already decoded full frame through small zoom oscillations.
+    const tier=scale<=(world._fullSprites?1.18:1.35)?'small/':'';
     const rotation=((Math.floor(Number(b.rotation)||0)%4)+4)%4,key=tier+b.type+'|'+level+'|'+rotation;
     let state=BUILDING_RESOLUTIONS.get(key);
+    if(state?.exhausted)return null;
     if(!state){
       const upper=spriteLevels(cfg,b.type);
       state={queue:buildingImageCandidates(b.type,level,rotation,upper),upper,record:null,version:-1};
@@ -3320,11 +3410,13 @@ function roadArt(layout,x,y,w,h){
       // Only request views included in the published sprite inventory.
       do {
         next=state.queue.next();
-        if(next.done)return null;
+        if(next.done){state.exhausted=true;return null}
       } while(cfg.placements && !Object.hasOwn(cfg.placements,next.value));
       state.record=requestBuildingImage(next.value,world,tier);
     }
-    if(state.record.status==='ready'){state.record.used=paintEpoch;return state.record}
+    state.record.used=paintEpoch;
+    if(state.record.status==='ready')return state.record;
+    if(world._inFrame&&!state.record.priority)state.record.priority=1;
     state.record.watchers.add(world);
     if(!allowCachedFallback)return state.record;
     if(state.version!==buildingImageVersion){
@@ -3398,7 +3490,7 @@ function roadArt(layout,x,y,w,h){
   const incidentFX=(()=>{
 let c,t,clock,fire,metal,cache;
 const tau=2*Math.PI,{sin,cos,min,max,abs,floor}=Math;
-const clamp=v=>min(1,max(0,v)),mix=(a,b,k)=>a+(b-a)*k,frac=x=>x-floor(x),noise=i=>frac(43758.5453*sin(i*127.1+3.1)),ease=x=>clamp(x)**2*(3-2*clamp(x)),smooth=(a,b,t)=>ease((t-a)/(b-a)),pulse=(a,b,d,e,t)=>smooth(a,b,t)*(1-smooth(d,e,t));
+const clamp=v=>min(1,max(0,v)),frac=x=>x-floor(x),noise=i=>frac(43758.5453*sin(i*127.1+3.1)),ease=x=>clamp(x)**2*(3-2*clamp(x)),smooth=(a,b,t)=>ease((t-a)/(b-a)),pulse=(a,b,d,e,t)=>smooth(a,b,t)*(1-smooth(d,e,t));
 function save(fn){c.save();fn();c.restore()}
 function at(x,y,r,scale,fn){save(()=>{c.translate(x,y);c.rotate(r);c.scale(scale,scale);fn()})}
 function alpha(a,fn){if(a>0)save(()=>{c.globalAlpha*=clamp(a);fn()})}
@@ -3670,7 +3762,7 @@ return function(ctx,world,b,record,q,draw){
       if(!repeat)this._zoomUntil=0;
     }
     setPlacement(p){this.placement=p?{...p}:null;this._previewKey='';this.canvas.style.cursor=p?'crosshair':'grab';}
-    refresh(){this._indexStamp=-1;this._landCache.clear();this._previewKey='';this._sceneryKey=null;this._needsDraw=true;}
+    refresh(){this._indexStamp=-1;this._groundKey=null;this._landCache.clear();this._previewKey='';this._sceneryKey=null;this._needsDraw=true;}
     destroy(){for(const [target,name,fn,opts] of this._listeners)target.removeEventListener(name,fn,opts);this._observer?.disconnect();}
     _screen(p){const center=pt(this.camera.x,this.camera.y);return{x:this.width/2+(p.x-center.x)*this.camera.zoom,y:this.height/2+(p.y-center.y)*this.camera.zoom};}
     _world(screen){const center=pt(this.camera.x,this.camera.y),x=(screen.x-this.width/2)/this.camera.zoom+center.x,y=(screen.y-this.height/2)/this.camera.zoom+center.y;return{x:x/TW+y/TH,y:y/TH-x/TW};}
@@ -3688,16 +3780,41 @@ return function(ctx,world,b,record,q,draw){
       this._limitCamera();this._needsDraw=true;this.options.onView?.(this.view)
     }
     _cell(p){const v=this._world(p);return {x:Math.floor(v.x),y:Math.floor(v.y)}}
+    // Anchor the world under the initial midpoint. Project the latest pair just
+    // once per displayed frame, even when the OS alternates pointer events.
+    _beginPinch(){
+      const [a,b]=this._pointers.values();
+      const p={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+      this._pinch={anchor:this._world(p),distance:Math.max(3,Math.hypot(a.x-b.x,a.y-b.y)),zoom:this.camera.zoom};
+    }
+    _applyPinch(){
+      if(!this._pinchPending||!this._pinch||this._pointers.size<2)return;
+      this._pinchPending=false;
+      const [a,b]=this._pointers.values(),g=this._pinch;
+      const x=(a.x+b.x-this.width)/2,y=(a.y+b.y-this.height)/2;
+      const distance=Math.max(3,Math.hypot(a.x-b.x,a.y-b.y));
+      const target=g.zoom*distance/g.distance,z=clamp(target,.38,2.4);
+      this.camera.zoom=z;
+      this.camera.x=g.anchor.x-(x/TW+y/TH)/z;
+      this.camera.y=g.anchor.y-(y/TH-x/TW)/z;
+      const cx=this.camera.x,cy=this.camera.y;
+      this._limitCamera();
+      if(z!==target||cx!==this.camera.x||cy!==this.camera.y)this._beginPinch();
+      this._zoomUntil=performance.now()+125;
+      this._needsDraw=true;this.options.onView?.(this.view);
+    }
     _bind(){
       const c=this.canvas;
       this._listen(c,'pointerdown',e=>{
         if(e.button>2)return;
-        const p=this._coords(e),pan=e.button>0||this.options.hand(),hit=this._pick(p);
+        const p=this._coords(e),pan=e.button>0||this.options.hand();
+        if(this._pointers.size>1)return;
+        const hit=this._pointers.size?null:this._pick(p);
         this._pointers.set(e.pointerId,p);
-        this._drag={start:p,last:p,moved:false,hit,pan,mode:pan?'':this.options.strokeMode(hit)};
+        this._drag={start:p,last:p,moved:false,hit,pan,mode:pan||!hit?'':this.options.strokeMode(hit)};
         this._multi=this._pointers.size>1;
         this.hover=this._world(p);
-        if(this._multi){this._drag.moved=true;this.options.interruptLine()}
+        if(this._multi){this._beginPinch();this._drag.moved=true;this.options.interruptLine()}
         try{c.setPointerCapture(e.pointerId)}catch{}
         c.style.cursor='grabbing'
       });
@@ -3708,10 +3825,7 @@ return function(ctx,world,b,record,q,draw){
         this._pointers.set(e.pointerId,p);
         if(this._pointers.size>1){
           this._multi=true;d.moved=true;
-          const other=[...this._pointers].find(([id])=>id!==e.pointerId)[1];
-          const a=Math.hypot(prev.x-other.x,prev.y-other.y),b=Math.hypot(p.x-other.x,p.y-other.y);
-          if(a>3&&b>3)this._zoomAt(this.camera.zoom*b/a,{x:(prev.x+other.x)/2,y:(prev.y+other.y)/2});
-          this._pan((p.x-prev.x)/2,(p.y-prev.y)/2);return
+          this._pinchPending=true;this._needsDraw=true;return
         }
         if(this._multi||d.cancel)return;
         if(!d.moved&&Math.hypot(p.x-d.start.x,p.y-d.start.y)>6){d.moved=true;if(!d.mode)this.options.manualPan()}
@@ -3723,9 +3837,10 @@ return function(ctx,world,b,record,q,draw){
       const up=(e,cancel=false)=>{
         if(!this._pointers.has(e.pointerId))return;
         const d=this._drag,p=this._coords(e),valid=!cancel&&!this._multi&&!d.cancel;
+        if(this._multi){this._applyPinch();this._pinch=null;this._pinchPending=false;}
         this._pointers.delete(e.pointerId);
-        if(this._multi&&this._pointers.size<2){this._zoomUntil=0;this._needsDraw=true;}
-        if(this._scaledGround)this._needsDraw=true;
+        if(this._multi)this._zoomUntil=0;
+        this._needsDraw=true;
         if(!this._pointers.size){this._drag=null;this._multi=false;c.style.cursor=this.placement?'crosshair':'grab'}
         if(!valid){this.options.interruptLine();return}
         if(d.moved&&d.mode)this.options.strokeEnd(d.mode,d.hit,this._cell(p),d);
@@ -3769,7 +3884,9 @@ return function(ctx,world,b,record,q,draw){
         }
       }
       this._workerIndex.clear();
-      for(const w of s.workers||[]){const key=`${Math.floor((Number.isFinite(w.x)?w.x:7.5)/CHUNK)},${Math.floor((Number.isFinite(w.y)?w.y:5.5)/CHUNK)}`;if(!this._workerIndex.has(key))this._workerIndex.set(key,[]);this._workerIndex.get(key).push(w);}
+      for(const w of s.workers||[]){
+        if(w.atHome&&!this._workerMotion?.get(w.id)?.distance)continue;
+        const key=`${Math.floor((Number.isFinite(w.x)?w.x:7.5)/CHUNK)},${Math.floor((Number.isFinite(w.y)?w.y:5.5)/CHUNK)}`;if(!this._workerIndex.has(key))this._workerIndex.set(key,[]);this._workerIndex.get(key).push(w);}
     }
     finishWorkers(s){
       // workerTick already records the exact waypoints traversed during this step.
@@ -3791,19 +3908,25 @@ return function(ctx,world,b,record,q,draw){
       for(let i=1;i<m.points.length;i++){const a=m.points[i-1],b=m.points[i],length=Math.hypot(b.x-a.x,b.y-a.y);if(distance<=length&&length>0){const t=distance/length;return {...w,x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,moving:alpha<1,lookTarget:b};}distance-=length;}
       return w;
     }
-    releaseBackground(){
-      this._zoomUntil=0;this._zoomFrame=null;this._assetScale=0;
+    _resetScene(){
       for(const canvas of this._layerPool||[])canvas.width=canvas.height=0;
       this._layerPool=[];this._layerView=null;this._runs=null;
-      this._grass=null;this._grassView=null;this._scaledGround=false;
+      this._grass=null;this._groundKey=null;
       this._clearRoadImages();this._sceneryKey=null;this._viewGeometry=null;
       this._smallModels?.clear();this._modelCache?.clear();this._bakeryCache?.clear();
       this._livestockLayers?.clear();this._plantFrames?.clear();this._plantAtlas=null;this._terrainDetailCache?.clear();
       this._sortedScenery=null;this._occluders=null;this._landCache.clear();
-      trimImages(performance.now(),this,true);this._needsDraw=true;this._sheetSurface=null;
+      this._workerMotion=null;this._gaits?.clear();this._spriteRects=null;
+      this._previewKey='';this._previewResult=null;this._sheetSurface=null;
+      this._animalWake=Infinity;this._needsDraw=true;
     }
-    sceneChanges(s){
-      if(this._activeMotion||this._ambientMotion)return true;
+    releaseBackground(){
+      this._zoomUntil=0;this._zoomFrame=null;this._assetScale=0;
+      this._resetScene();
+      trimImages(performance.now(),this,true);
+    }
+    sceneChanges(s,clock){
+      if(this._activeMotion||this._ambientMotion||clock>=this._animalWake)return true;
       if(this._drawnTime===s.time)return false;
       const view=this._viewGeometry;
       if(!view||view.rev!==G.FC.layoutRevision(s)||view.roads!==G.FC.roadLayout(s)||this._eventSeen!==s.event?.type)return true;
@@ -3819,25 +3942,26 @@ return function(ctx,world,b,record,q,draw){
     }
     draw(now,visualTime,workerAlpha=1){
       // Keep asset resolution stable during a gesture. Draw the live world at its real size.
-      this._zoomFrame=this._zoomUntil>performance.now();
+      this._zoomFrame=!!this._pinch||this._zoomUntil>performance.now();
       if(!this._zoomFrame||!this._assetScale)this._assetScale=this.camera.zoom*this.dpr;
+      this._fullSprites=this._assetScale>(this._fullSprites?1.18:1.35);
       const s=this.options.getState();if(!s||!G.FC||this.width<2)return;
       const pal=this.palette[this.theme]||this.palette.light;
-      paintEpoch++;trimImages(now,this);
-      if(this._lastState!==s||s.time<this._lastTime){this._lastState=s;this._clearRoadImages();
-       this._bakeryCache?.clear();this._livestockLayers?.clear();this._smallModels?.clear();
-       this._viewGeometry=null;this._sortedScenery=null;this._occluders=null;
-       for(const layer of this._layerPool||[])layer.width=layer.height=0;
-       this._plantFrames?.clear();this._plantAtlas=null;this._layerPool=[];this._grass=null;this._grassView=null;this._runs=null;this._layerView=null;this._previewKey='';this._landCache.clear();this._terrainDetailCache?.clear();this._modelCache?.clear();this._sceneryKey=null;this._workerMotion=null;this._gaits?.clear();this._observed.clear();this._effects=[];this._indexStamp=-1;}
+      paintEpoch++;trimImages(now,this);this._inFrame=true;
+      if(this._lastState!==s||s.time<this._lastTime){
+        this._lastState=s;this._resetScene();
+        this._observed.clear();this._effects=[];this._indexStamp=-1;
+      }
+      this._animalWake=Infinity;
       this._lastTime=s.time; this._time=Number.isFinite(visualTime)?visualTime:Number(s.time)||0;this._s=s;const layoutRevision=G.FC.layoutRevision(s);this._reindex(s,layoutRevision);const landCount=Object.keys(s.lands||{}).length;if(this._landCount!==landCount){this._landCount=landCount;this._landCache.clear();}
       const c=this.ctx;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.fillStyle='#88b94f';c.fillRect(0,0,this.width,this.height);
       const center=pt(this.camera.x,this.camera.y);c.save();c.translate(this.width/2,this.height/2);c.scale(this.camera.zoom,this.camera.zoom);c.translate(-center.x,-center.y);c.lineJoin='round';c.lineCap='round';
-      const z=this.camera.zoom,margin=48,old=this._viewGeometry;
+      const z=this.camera.zoom,old=this._viewGeometry,margin=this._zoomFrame?92:48;
       const roadLayout=G.FC.roadLayout(s);
-      const reuse=this._sceneryKey!=null&&old?.roads===roadLayout&&old.rev===layoutRevision&&old.w===this.width&&old.h===this.height&&(z>=.5)===(old.z>=.5)&&
-        Math.abs(center.x-old.center.x)*z<=margin&&Math.abs(center.y-old.center.y)*z<=margin&&
-        Math.abs(center.x-old.center.x)+(this.width/2+100)/z<=(this.width/2+100+margin)/old.z&&
-        Math.abs(center.y-old.center.y)+(this.height/2+150)/z<=(this.height/2+150+margin)/old.z&&z<=old.z*1.12;
+      const reuse=this._sceneryKey!=null&&old?.roads===roadLayout&&(this._zoomFrame||old.margin===margin)&&old.rev===layoutRevision&&old.w===this.width&&old.h===this.height&&(z>=.5)===(old.z>=.5)&&
+        Math.abs(center.x-old.center.x)*z<=old.margin&&Math.abs(center.y-old.center.y)*z<=old.margin&&
+        Math.abs(center.x-old.center.x)+(this.width/2+100)/z<=(this.width/2+100+old.margin)/old.z&&
+        Math.abs(center.y-old.center.y)+(this.height/2+150)/z<=(this.height/2+150+old.margin)/old.z&&z<=old.z*(this._zoomFrame?1.26:1.12);
       if(!reuse){
         const bounds=this._viewportBounds(center),pad=margin/z;
         this._drawBounds={left:bounds.left-pad,right:bounds.right+pad,top:bounds.top-pad,bottom:bounds.bottom+pad};
@@ -3848,6 +3972,9 @@ return function(ctx,world,b,record,q,draw){
         const lands=[],objects=[],buildings=[],groundPaths=[];
         this._wilderness(objects,corners);
         for(let cy=minY;cy<=maxY;cy++)for(let cx=minX;cx<=maxX;cx++){
+          const px=(cx-cy)*CHUNK*TW/2,py=(cx+cy)*CHUNK*TH/2,q=this._drawBounds;
+          if(px+CHUNK*TW/2+320<q.left||px-CHUNK*TW/2-320>q.right||
+             py+CHUNK*TH+220<q.top||py-320>q.bottom)continue;
           const land=this._land(s,cx,cy);
           lands.push(land);
           for(const o of land.objects||[]){
@@ -3867,7 +3994,7 @@ return function(ctx,world,b,record,q,draw){
         buildings.sort((a,b)=>(a.x+a.y+(a.w||1)+(a.h||1))-(b.x+b.y+(b.w||1)+(b.h||1)));
         const edge=(WORLD_MAX+1)*CHUNK;
         const coastal=corners.some(p=>p.x>=edge-1||p.y>=edge-1);
-        this._viewGeometry={lands,objects,buildings,groundPaths,roads:roadLayout,center,corners,rev:layoutRevision,w:this.width,h:this.height,z,coastal,
+        this._viewGeometry={lands,objects,buildings,groundPaths,margin,roads:roadLayout,center,corners,rev:layoutRevision,w:this.width,h:this.height,z,coastal,
           beds:objects.filter(o=>o.kind==='building'&&o.data.type==='plot').map(o=>o.data),
           tall:buildings.filter(b=>b.type!=='plot'&&!this._isPath(b)&&!G.FC.fenceLevel(b)),
           ponds:objects.filter(o=>o.kind==='nature'&&o.data.type==='pond')};
@@ -3888,21 +4015,22 @@ return function(ctx,world,b,record,q,draw){
           if(x+45>=bounds.left&&x-45<=bounds.right&&y+40>=bounds.top&&y-85<=bounds.bottom)shown.push(b)
         }
       }
-      const visibleBeds=sceneKey.shownBeds,visibleTall=sceneKey.shownTall||tall;
+      const visibleBeds=sceneKey.shownBeds,visibleTall=sceneKey.shownTall;
       if(!sceneKey.terrain){
-      this._terrainVisible=[];
-      const gx0=Math.floor(Math.min(...corners.map(p=>p.x))/16)-1,gx1=Math.ceil(Math.max(...corners.map(p=>p.x))/16)+1;
-      const gy0=Math.floor(Math.min(...corners.map(p=>p.y))/16)-1,gy1=Math.ceil(Math.max(...corners.map(p=>p.y))/16)+1;
-      for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++)if(!G.FC.inWorld(gx,gy))this._recordTerrain(gx,gy);
-      for(const land of lands)this._recordTerrain(land.cx,land.cy);
-      sceneKey.terrain=this._terrainVisible;
-      sceneKey.shadows=buildings.filter(b=>['barn','coop','sheep'].includes(b.type));
-      sceneKey.byId=new Map(buildings.map(b=>[b.id,b]));
-      sceneKey.paths=new Map(groundPaths.map(b=>[b.id,b]));
+        this._terrainVisible=[];
+        const gx0=Math.floor(Math.min(...corners.map(p=>p.x))/16)-1,gx1=Math.ceil(Math.max(...corners.map(p=>p.x))/16)+1;
+        const gy0=Math.floor(Math.min(...corners.map(p=>p.y))/16)-1,gy1=Math.ceil(Math.max(...corners.map(p=>p.y))/16)+1;
+        for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++)if(!G.FC.inWorld(gx,gy))this._recordTerrain(gx,gy);
+        for(const land of lands)this._recordTerrain(land.cx,land.cy);
+        sceneKey.terrain=this._terrainVisible;
+        sceneKey.peopleLands=lands.filter(l=>this._inViewport(l.cx*CHUNK,l.cy*CHUNK,CHUNK,CHUNK));
+        sceneKey.shadows=buildings.filter(b=>['barn','coop','sheep'].includes(b.type));
+        sceneKey.byId=new Map(buildings.map(b=>[b.id,b]));
+        sceneKey.paths=new Map(groundPaths.map(b=>[b.id,b]));
       }
       this._terrainVisible=sceneKey.terrain;
       const selected=sceneKey.byId.get(this.selectedId);
-      if(z>=.5)this._paintTerrain(c,sceneKey,center);else{this._grass=null;this._scaledGround=false}
+      if(z>=.5)this._paintTerrain(c,sceneKey,center);else{this._grass=null;this._groundKey=null}
       if(coastal)this._coast(c,corners);
       if(coastal||z<.5){this._roads(c,groundPaths,roadLayout);this._ownershipBoundary(c,s)}
       const dispatcher=['automation','office'].includes(selected?.type)?selected:null;if(dispatcher){const cx=Math.floor(dispatcher.x/16),cy=Math.floor(dispatcher.y/16);tile(c,cx*16,cy*16,16,16,'#d9e8a421','#dce4a3',1);}
@@ -3919,7 +4047,8 @@ return function(ctx,world,b,record,q,draw){
         else if(drag.mode!=='plots'){if(w>=h){Y=a.y;h=1}else{X=a.x;w=1}}
         tile(c,X,Y,w,h,drag.mode==='erase'?'#fb453b77':'#f6d35399','#fff8d3',2);
       }
-      for(const land of lands)for(const w of this._workerIndex.get(land.key||`${land.cx},${land.cy}`)||[]){if(w.atHome&&!this._workerMotion?.get(w.id)?.distance)continue;const b=this._byId.get(w.buildingId),display=this._displayWorker(w,workerAlpha),wx=Number.isFinite(display.x)?display.x+.5:(b?b.x+.5:7.5),wy=Number.isFinite(display.y)?display.y+.5:(b?b.y+1:5.5);if(w.atHome&&!display.moving)continue;
+      for(const land of sceneKey.peopleLands)for(const w of this._workerIndex.get(land.key)||[]){
+        const b=this._byId.get(w.buildingId),display=this._displayWorker(w,workerAlpha),wx=Number.isFinite(display.x)?display.x+.5:(b?b.x+.5:7.5),wy=Number.isFinite(display.y)?display.y+.5:(b?b.y+1:5.5);if(w.atHome&&!display.moving)continue;
         const p=pt(wx,wy);
         if(p.x+55<center.x-this.width/(2*z)||p.x-55>center.x+this.width/(2*z)||p.y+32<center.y-this.height/(2*z)||p.y-96>center.y+this.height/(2*z)||this._occluded(p.x-55,p.y-96,110,125))continue;
         people.push({kind:'worker',data:{...display,x:wx,y:wy,visual:G.FC.workerVisual(w)},depth:wx+wy+.3});}
@@ -3928,7 +4057,7 @@ return function(ctx,world,b,record,q,draw){
       // Keep all non-water objects depth-sorted as before.
       this._visibleWater=false;
       for(const o of ponds)this._nature(c,o.data,s.seed);
-      for(const b of sceneKey.shadows)this._structureShadow(c,b);
+      for(const b of sceneKey.shadows)if(this._inViewport(b.x,b.y,b.w,b.h,sceneKey.bounds))this._structureShadow(c,b);
       // Plots and their badges belong below people; tall scenery keeps depth sorting.
       for(const b of visibleBeds){this._building(c,b);if(!this.options.getMode?.()||this.options.multi?.())this._watch(b);}
       for(const b of visibleBeds){if(this.options.chosen?.(b.id))tile(c,b.x,b.y,1,1,'#ffdc385e','#fff79a',2.4);if(!this.options.getMode?.())this._status(c,b,pal);}
@@ -3939,7 +4068,7 @@ return function(ctx,world,b,record,q,draw){
       this._hadDynamic=!this._ambientMotion&&(visibleBeds.some(b=>b.plant||b.upgrade||b.weedStage)||visibleTall.some(b=>b.queue?.length||b.upgrade||b.constructionUntil>s.time||Object.keys(b.output||{}).length));
       this._paintScenery(c,ordered,s);
       for(const land of lands)if(!land.owned)this._landBadge(c,land,pal);
-      for(const b of tall){if(b.type==='orchard'&&!this.options.getMode?.())this._watch(b);if(!this.options.getMode?.())this._status(c,b,pal);}
+      for(const b of visibleTall){if(b.type==='orchard'&&!this.options.getMode?.())this._watch(b);if(!this.options.getMode?.())this._status(c,b,pal);}
       if(!this.options.multi?.())this._selectionLabel(c,selected,pal);
       const plan=this.options.preview?.();
       if(plan){
@@ -3967,7 +4096,7 @@ return function(ctx,world,b,record,q,draw){
         const gradient=c.createRadialGradient(this.width/2,this.height*.45,Math.min(this.width,this.height)*.25,this.width/2,this.height/2,Math.max(this.width,this.height)*.76);
         gradient.addColorStop(0,pal.vig0);gradient.addColorStop(1,pal.vig1);this._vignette=gradient;
       }
-      c.fillStyle=this._vignette;c.fillRect(0,0,this.width,this.height);
+      c.fillStyle=this._vignette;c.fillRect(0,0,this.width,this.height);this._inFrame=false;
     }
     _occluded(x,y,w,h){
       const mask=this.cover;if(!mask)return false;
@@ -3986,7 +4115,8 @@ return function(ctx,world,b,record,q,draw){
     _animated(b){
       if(b.incident)return true;
       if(!ambientTypes.has(b.type)&&b.type!=='apiary')return false;
-      if(b.type==='mill'||b.type==='kennel'||b.type==='barn'||b.type==='coop'||b.type==='sheep'||b.type==='fountain')return true;
+      if(b.type==='mill'||b.type==='kennel'||b.type==='fountain')return true;
+      if(livestockAtlases[b.type])return false; // _animalFrame schedules the next pose.
       const frame=optionalBuildingImage(b,this);
       return frame?.status!=='ready'||!!SPRITE_CHIMNEYS[frame.name];
     }
@@ -4001,12 +4131,17 @@ return function(ctx,world,b,record,q,draw){
     }
     _paintScenery(c,list,s){
       // A layer covers only consecutive objects. A worker inside it splits the run.
-      const view=this._viewGeometry,stamp=[this.camera.zoom,this.dpr,this.theme,buildingImageVersion,this.selectedId,!!this.placement].join('|');
+      const view=this._viewGeometry,stamp=[this.dpr,this.theme,buildingImageVersion,this.selectedId,!!this.placement].join('|');
       const padding=Math.ceil(49*this.dpr),width=c.canvas.width+2*padding,height=c.canvas.height+2*padding;
       const limit=Math.min(3,Math.floor(2600000/(width*height)));
       const center=pt(this.camera.x,this.camera.y),scale=this.camera.zoom*this.dpr;
       const dx=(view.center.x-center.x)*scale,dy=(view.center.y-center.y)*scale;
-      if(this._layerView!==view||this._layerStamp!==stamp){
+      // Reproject only complete runs. Moving workers still split static layers.
+      const ratio=scale/this._layerScale;
+      const left=(c.canvas.width-width*ratio)/2+dx,top=(c.canvas.height-height*ratio)/2+dy;
+      const fits=left<=0&&top<=0&&left+width*ratio>=c.canvas.width&&top+height*ratio>=c.canvas.height;
+      if(this._layerView!==view||this._layerStamp!==stamp||(!this._zoomFrame&&ratio!==1)){
+        this._layerScale=scale;
         this._layerView=view;this._layerStamp=stamp;this._runs=new Map();
       }
       const prev=this._runs,next=new Map(),pool=this._layerPool??=[];
@@ -4025,7 +4160,11 @@ return function(ctx,world,b,record,q,draw){
           const same=old&&old.last===last&&old.length===length&&old.levels===levels;
           const run={last,length,levels,age:same?old.age+1:1};
           next.set(first,run);
-          if(run.age>=3){
+          if(this._zoomFrame){
+            if(same&&fits&&ratio>=.84&&ratio<=1.2&&old.layer&&old.layer.width===width&&old.layer.height===height){
+              run.layer=layer=old.layer;slot++;
+            }
+          }else if(run.age>=3){
             layer=pool[slot]??=document.createElement('canvas');
             slot++;
             if(!same||old.layer!==layer||layer.width!==width||layer.height!==height){
@@ -4043,7 +4182,12 @@ return function(ctx,world,b,record,q,draw){
             run.layer=layer;
           }
         }
-        if(layer){c.save();c.resetTransform();c.drawImage(layer,dx-padding,dy-padding);c.restore();}
+        if(layer){
+          c.save();c.resetTransform();
+          if(this._zoomFrame)c.drawImage(layer,left,top,width*ratio,height*ratio);
+          else c.drawImage(layer,dx-padding,dy-padding);
+          c.restore();
+        }
         for(;i<j;i++){
           const o=list[i];
           if(!layer)this._paintObject(c,o,s);
@@ -4185,17 +4329,21 @@ return function(ctx,world,b,record,q,draw){
       return {left:center.x-halfWidth,right:center.x+halfWidth,top:center.y-halfHeight,bottom:center.y+halfHeight};
     }
     async preloadVisibleBuildingSprites(){
-      const bounds=this._viewportBounds(),unique=new Map();
+      const bounds=this._viewportBounds(),unique=new Map(),centre=pt(this.camera.x,this.camera.y);
+      const distance=b=>{const p=pt(b.x+b.w/2,b.y+b.h/2);return (p.x-centre.x)**2+(p.y-centre.y)**2};
       for(const b of this.options.getState()?.buildings||[]){
         const def=G.FC.BUILDINGS[b.type]||{};
-        if(!this._isPath(b)&&!G.FC.fenceLevel(b)&&this._inViewport(b.x,b.y,b.w||def.w||1,b.h||def.h||1,bounds))unique.set(buildingImageName(b),b);
+        if(!this._isPath(b)&&!G.FC.fenceLevel(b)&&this._inViewport(b.x,b.y,b.w||def.w||1,b.h||def.h||1,bounds)){
+          const key=buildingImageName(b),prev=unique.get(key);
+          if(!prev||distance(b)<distance(prev))unique.set(key,b)
+        }
       }
       if(!unique.size)return;
       // Optional art should never hold the whole farm on the loading screen.
       let waiting=true,timer;
       const deadline=new Promise(resolve=>{timer=setTimeout(resolve,4000);});
       try{
-        await Promise.race([deadline,Promise.all([...unique.values()].map(async b=>{
+        await Promise.race([deadline,Promise.all([...unique.values()].sort((a,b)=>distance(a)-distance(b)).map(async b=>{
           while(waiting){
             const record=optionalBuildingImage(b,this,false);
             if(record?.status!=='loading'){
@@ -4220,7 +4368,8 @@ return function(ctx,world,b,record,q,draw){
       return ({meadow:0,valley:1,industrial:1,rocky:2,shore:3,flowers:0,forest:4})[biome]??0;
     }
     _paintTerrain(c,view,center){
-      const size=Math.ceil(this.dpr*49),w=c.canvas.width+2*size,h=c.canvas.height+2*size;
+      const cw=c.canvas.width,ch=c.canvas.height,scale=this.camera.zoom*this.dpr;
+      const pad=Math.ceil(this.dpr*49),w=cw+2*pad,h=ch+2*pad;
       const paint=ctx=>{
         for(const t of this._terrainVisible)this._terrainDetails(ctx,t.cx,t.cy);
         if(!view.coastal){
@@ -4228,30 +4377,28 @@ return function(ctx,world,b,record,q,draw){
           this._roads(ctx,view.groundPaths,view.roads);this._ownershipBoundary(ctx,this._s);ctx.restore()
         }
       };
-      if(w*h>1800000){this._grass=null;this._scaledGround=false;paint(c);return}
-      const buffer=this._grass??=document.createElement('canvas');
-      const scale=this.camera.zoom*this.dpr;
-      const x=(view.center.x-center.x)*scale-size,y=(view.center.y-center.y)*scale-size;
-      // During a pinch, only the ground may use a nearby raster scale.
-      // All coordinates, foreground sprites and hit tests keep the current transform.
-      const ratio=scale/this._grassScale;
-      if(this._multi&&this._pointers.size>=2&&this._grassView===view&&this._grassTheme===this.theme&&
-         buffer.width===w&&buffer.height===h&&ratio!==1&&Math.abs(ratio-1)<=.05){
-        const left=x+w*(1-ratio)/2,top=y+h*(1-ratio)/2;
-        if(left<=0&&top<=0&&left+w*ratio>=c.canvas.width&&top+h*ratio>=c.canvas.height){
-          c.save();c.resetTransform();c.drawImage(buffer,left,top,w*ratio,h*ratio);c.restore();
-          this._scaledGround=true;return;
+      if(w*h>3200000){this._grass=null;this._groundKey=null;paint(c);return}
+      const buffer=this._grass??=document.createElement('canvas'),k=this._groundKey;
+      const detail=scale>1.75&&!this._zoomFrame;
+      // Anchor to the raster's own centre. A change to the set of visible
+      // objects alone does not invalidate the ground already inside the buffer.
+      if(k&&k.roads===view.roads&&k.rev===view.rev&&k.coast===view.coastal&&
+          k.theme===this.theme&&k.w===w&&k.h===h&&buffer.width===w&&buffer.height===h){
+        const r=scale/k.scale,dx=(k.x-center.x)*scale,dy=(k.y-center.y)*scale;
+        const x=dx+(cw-w*r)/2,y=dy+(ch-h*r)/2;
+        if((r===1&&detail===k.detail||this._zoomFrame&&r>=.84&&r<=1.23)&&
+            x<=0&&y<=0&&x+w*r>=cw&&y+h*r>=ch){
+          c.save();c.resetTransform();c.drawImage(buffer,x,y,w*r,h*r);c.restore();
+          return
         }
       }
-      this._scaledGround=false;
-      if(buffer.width!==w||buffer.height!==h||this._grassDetail!==(scale>1.75&&!this._zoomFrame)||this._grassView!==view||this._grassScale!==scale||this._grassTheme!==this.theme){
-        if(buffer.width!==w)buffer.width=w;if(buffer.height!==h)buffer.height=h;
-        const g=buffer.getContext('2d');if(!g){paint(c);return}
-        g.resetTransform();g.clearRect(0,0,w,h);
-        const m=c.getTransform();g.setTransform(m.a,m.b,m.c,m.d,m.e-x,m.f-y);
-        paint(g);this._grassDetail=scale>1.75&&!this._zoomFrame;this._grassTheme=this.theme;this._grassView=view;this._grassScale=scale
-      }
-      c.save();c.resetTransform();c.drawImage(buffer,x,y);c.restore()
+      if(buffer.width!==w)buffer.width=w;if(buffer.height!==h)buffer.height=h;
+      const g=buffer.getContext('2d');if(!g){this._groundKey=null;paint(c);return}
+      g.resetTransform();g.clearRect(0,0,w,h);
+      const m=c.getTransform();g.setTransform(m.a,m.b,m.c,m.d,m.e+pad,m.f+pad);
+      paint(g);
+      this._groundKey={roads:view.roads,rev:view.rev,coast:view.coastal,theme:this.theme,w,h,scale,detail,x:center.x,y:center.y};
+      c.save();c.resetTransform();c.drawImage(buffer,-pad,-pad);c.restore()
     }
     _terrainDetails(c,cx,cy){
       if(cx>WORLD_MAX||cy===WORLD_MAX+1)return;
@@ -4286,7 +4433,7 @@ return function(ctx,world,b,record,q,draw){
     }
     _recordTerrain(cx,cy){
       const q=this._drawBounds,p0=pt(cx*16,cy*16);
-      if(q&&(p0.x+500<q.left||p0.x-500>q.right||p0.y+510<q.top||p0.y-30>q.bottom))return;
+      if(q&&(p0.x+600<q.left||p0.x-600>q.right||p0.y+610<q.top||p0.y-130>q.bottom))return;
       this._terrainVisible.push({cx,cy});
     }
     _grid(c,lands,pal){c.save();c.globalAlpha=.65;for(const l of lands)if(l.owned){const x=l.cx*16,y=l.cy*16;for(let i=1;i<16;i++){line(c,[pt(x+i,y),pt(x+i,y+16)],pal.grid,.65);line(c,[pt(x,y+i),pt(x+16,y+i)],pal.grid,.65);}}c.restore();}
@@ -4301,9 +4448,14 @@ return function(ctx,world,b,record,q,draw){
       else if(o.type==='rock')this._rock(c,o,seed);
       else if(o.type==='flowers')this._flowers(c,o,seed);
     }
+    _outside(x,y,w,h){
+      const q=this._viewGeometry?.bounds;
+      return q&&(x+w<q.left||x>q.right||y+h<q.top||y>q.bottom);
+    }
     _natureSprite(c,kind,index,p,scale=1){
       const f=NATURE_FRAMES[kind][index],image=f.image;if(!image?.naturalWidth)return;
       const r=f.width/f.w*scale;
+      if(c===this.ctx&&this._outside(p.x-f.anchorX*r,p.y-f.anchorY*r,f.w*r,f.h*r))return;
       c.drawImage(image,f.x,f.y,f.w,f.h,p.x-f.anchorX*r,p.y-f.anchorY*r,f.w*r,f.h*r);
     }
     _rock(c,o,seed){
@@ -4319,6 +4471,7 @@ return function(ctx,world,b,record,q,draw){
       if(!image?.naturalWidth)return;
       scale*=.9+hash(Math.floor(x*17),Math.floor(y*17),71)*.2;
       const ratio=frame.height/frame.h*scale;
+      if(c===this.ctx&&this._outside(p.x-frame.anchorX*ratio,p.y-frame.anchorY*ratio,frame.w*ratio,frame.h*ratio))return;
       c.drawImage(image,frame.x,frame.y,frame.w,frame.h,
         p.x-frame.anchorX*ratio,p.y-frame.anchorY*ratio,frame.w*ratio,frame.h*ratio);
     }
@@ -4580,7 +4733,7 @@ return function(ctx,world,b,record,q,draw){
       }
       const scenery=this._sortedScenery;
       if(!people.length)return scenery;
-      const slots=sceneKey.workerSlots??=new Map();slots.clear();
+      const slots=sceneKey.workerSlots??=new Map();for(const slot of slots.values())slot.length=0;
       for(const person of people){
         const p=person.data,px=p.x-p.y;
         let start=0,end=scenery.length;
@@ -4602,7 +4755,7 @@ return function(ctx,world,b,record,q,draw){
       const ordered=sceneKey.paintOrder??=[];ordered.length=0;
       for(let i=0;i<=scenery.length;i++){
         const group=slots.get(i);
-        if(group)ordered.push(...group.sort((a,b)=>a.depth-b.depth));
+        if(group?.length===1)ordered.push(group[0]);else if(group?.length)ordered.push(...group.sort((a,b)=>a.depth-b.depth));
         if(i<scenery.length)ordered.push(scenery[i]);
       }
       return ordered;
@@ -4673,6 +4826,8 @@ return function(ctx,world,b,record,q,draw){
       const q=this._spriteRect(b,record);c.drawImage(shadow.image,q.x,q.y,q.width,q.height);
     }
     _spriteRect(b,record){
+      const cache=this._spriteRects??=new WeakMap(),old=cache.get(b);
+      if(old&&old.name===record.name&&old.x===b.x&&old.y===b.y&&old.w===b.w&&old.h===b.h&&old.cfg===G.FarmBuildingSprites)return old.rect;
       const cfg=G.FarmBuildingSprites||{},d=G.FC.BUILDINGS[b.type]||{},
         base=cfg.placements?.[record.name],custom=cfg.overrides?.[b.type]||{},view=cfg.overrides?.[record.name]||{},
         placement={...(base||{}),...custom,...view},origin=pt(b.x,b.y);
@@ -4687,7 +4842,9 @@ return function(ctx,world,b,record,q,draw){
       const pivot=pt(b.x+(b.w||d.w||1)/2,b.y+(b.h||d.h||1)/2);
       const x=pivot.x+(origin.x+dx-pivot.x)*scale+(Number(placement.offsetX)||0),
         y=pivot.y+(origin.y+dy-pivot.y)*scale+(Number(placement.offsetY)||0);
-      return {x,y,width:width*scale,height:height*scale};
+      const rect={x,y,width:width*scale,height:height*scale};
+      cache.set(b,{name:record.name,x:b.x,y:b.y,w:b.w,h:b.h,cfg:G.FarmBuildingSprites,rect});
+      return rect;
     }
     _buildingSprite(c,b,record,ghost){
       const cfg=G.FarmBuildingSprites||{},d=G.FC.BUILDINGS[b.type]||{},q=this._spriteRect(b,record),{x,y}=q,sw=q.width,sh=q.height;
@@ -4769,6 +4926,7 @@ return function(ctx,world,b,record,q,draw){
       c.beginPath();c.arc(-2,-2,4,0,Math.PI*2);c.fillStyle='#d5b87d';c.fill();c.restore();
     }
     _building(c,b,ghost=false){
+      if(c===this.ctx&&!ghost&&b.type!=='plot'&&!this._inViewport(b.x,b.y,b.w,b.h,this._viewGeometry.bounds))return;
       const sprite=this._isPath(b)?null:optionalBuildingImage(b,this);
       if(sprite){
         if(sprite.status==='ready'){
@@ -5851,7 +6009,6 @@ return function(ctx,world,b,record,q,draw){
       const size=this._animalSize(b.type),scale=7;
       for(let i=0;i<data.poses.length;i++){
         const pose=data.poses[i],key=record.name+'|'+i;
-        const frame=this._animalFrame(b.type,pose.index);
         let layer=layers.get(key);
         if(!layer){
           // Keep the frame at full detail. Only the depth mask uses its own pixel grid.
@@ -5862,10 +6019,15 @@ return function(ctx,world,b,record,q,draw){
           if(width<=0||height<=0)continue;
           const art=document.createElement('canvas');art.width=width*scale;art.height=height*scale;
           layer={art,left,top,width,height,frame:-1};
-          if(layers.size>=48)layers.delete(layers.keys().next().value);
+          if(layers.size>=48){
+            const key=layers.keys().next().value,old=layers.get(key);
+            old.art.width=old.art.height=0;layers.delete(key)
+          }
           layers.set(key,layer);
         }
         const {art,left,top,width,height}=layer;
+        if(c===this.ctx&&this._outside(origin.x+left,origin.y+top,width,height))continue;
+        const frame=this._animalFrame(b.type,pose.index);
         if(layer.frame!==frame){
           const g=art.getContext('2d');g.resetTransform();g.clearRect(0,0,art.width,art.height);
           g.setTransform(scale,0,0,scale,-left*scale,-top*scale);
@@ -5883,6 +6045,8 @@ return function(ctx,world,b,record,q,draw){
       const t=Math.max(0,this._time||0);
       const timing=type==='coop'?[7.8,2.4]:type==='sheep'?[10.2,3.4]:[6.8,3.2];
       const clock=(t+i*2.37)%timing[0],frame=clock<timing[1]?Math.min(7,Math.floor(clock/timing[1]*8)):0;
+      const next=clock<timing[1]?(frame+1)*timing[1]/8:timing[0]+timing[1]/8;
+      this._animalWake=Math.min(this._animalWake,t+next-clock);
       return frame;
     }
     _animal(c,type,p,i,frame=this._animalFrame(type,i)){
@@ -5895,10 +6059,30 @@ return function(ctx,world,b,record,q,draw){
     }
     _clearRoadImages(){
       for(const layer of this._roadImages?.values()||[])layer.bitmap?.dispose();
-      this._roadImages?.clear();
+      this._roadImages?.clear();this._roadPass=null;this._roadChunks=null;this._roadList=null;
     }
     _roads(c,visible,roadLayout){
       const span=CHUNK,halo=2;
+      const scale=this.camera.zoom*this.dpr;
+      const direct=c===this.ctx,hd=scale>1.75&&!this._zoomFrame;
+      // The ground cache already contains the HD pass inland. On the coast
+      // or large screens, hold an independent HD road overlay if it fits.
+      const retain=direct&&hd&&c.canvas.width*c.canvas.height<=4200000;
+      const pass=this._roadPass;
+      if(retain&&pass&&pass.view===this._viewGeometry&&pass.z===scale&&pass.x===this.camera.x&&pass.y===this.camera.y){
+        c.save();c.resetTransform();c.drawImage(pass.image,0,0);c.restore();return
+      }
+      const target=c;
+      if(retain){
+        const image=pass?.image||document.createElement('canvas');
+        if(image.width!==c.canvas.width)image.width=c.canvas.width;
+        if(image.height!==c.canvas.height)image.height=c.canvas.height;
+        const ctx=image.getContext('2d');
+        if(ctx){
+          ctx.resetTransform();ctx.clearRect(0,0,image.width,image.height);
+          ctx.setTransform(c.getTransform());ctx.lineJoin=c.lineJoin;ctx.lineCap=c.lineCap;c=ctx;
+        }
+      }else if(!this._zoomFrame)this._roadPass=null;
       let chunks=this._roadChunks;
       if(this._roadList!==visible){
         this._roadList=visible;
@@ -5913,6 +6097,7 @@ return function(ctx,world,b,record,q,draw){
       const layers=this._roadImages??=new Map();
       for(const chunk of chunks.keys()){
         let layer=layers.get(chunk);
+        if(layer&&roadLayout.dirty&&roadLayout.prevGrid===layer.layout.speedByCell&&!roadLayout.dirty.has(chunk))layer.layout=roadLayout;
         if(layer?.layout!==roadLayout){
           const [cx,cy]=chunk.split(',').map(Number),x=cx*span,y=cy*span;
           const layout=new Map();
@@ -5940,9 +6125,13 @@ return function(ctx,world,b,record,q,draw){
         }
         const art=layer.art;
         if(c===this.ctx&&this._occluded(art.x,art.y,art.width,art.height))continue;
-        if(this.camera.zoom*this.dpr>1.75&&!this._zoomFrame){
+        if(hd){
           c.save();c.translate(art.x,art.y);layer.detail(c);c.restore();
         }else c.drawImage(layer.bitmap.drawable,art.x,art.y,art.width,art.height);
+      }
+      if(c!==target){
+        this._roadPass={image:c.canvas,view:this._viewGeometry,z:scale,x:this.camera.x,y:this.camera.y};
+        target.save();target.resetTransform();target.drawImage(c.canvas,0,0);target.restore();
       }
       let pixels=0;
       for(const layer of layers.values())pixels+=layer.bitmap.pixels;
@@ -6338,23 +6527,25 @@ function offline(error){
   if(failedWrite&&retryNeeded&&!busy)checkpointNow(provider());
   remember(provider());
  }
- ready=false;errorCode=error.code;network.error=retryNeeded?(failedWrite?'Сохранение не подтверждено. ':'Связь с фермой прервалась. ')+'Игра на паузе. Пробуем подключиться автоматически.':error.message||String(error);
+ ready=false;errorCode=error.code;network.error=retryNeeded?(failedWrite?'Сохранение не подтверждено. ':'Связь с фермой прервалась. ')+(error.status?'HTTP '+error.status+'. ':error.reason?error.reason+' ':'')+'Игра на паузе. Пробуем подключиться автоматически.':error.message||String(error);
  status('error',network.error);emit();recoverSoon();
  if(replaced&&takeoverSupported){
   try{tg()?.disableClosingConfirmation?.();tg()?.close?.();}catch(_){}
  }
 }
-async function request(path,body){
+async function request(path,body,encoded){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
  try{
  const stamp=FarmBalance.stamp,separator=path.includes('?')?'&':'?';
  let response,data;
  try{
-  response=await fetch(api+path+separator+'balanceStamp='+stamp,{method:body?'POST':'GET',headers:{Authorization:'tma '+tg().initData,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:controller.signal,referrerPolicy:'no-referrer'});
+  response=await fetch(api+path+separator+'balanceStamp='+stamp,{method:body?'POST':'GET',headers:{Authorization:'tma '+tg().initData,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:encoded??JSON.stringify(body)}:{}),signal:controller.signal,referrerPolicy:'no-referrer'});
 
   data=await response.json();
+  if(!data||typeof data!=='object')throw new SyntaxError('Некорректный ответ');
  }catch(cause){
   const e=new Error(response?'Не удалось прочитать ответ сервера.':'Не удалось связаться с сервером фермы.');
+  e.reason=cause.name==='AbortError'?'Истекло время ожидания.':response?'Ответ сервера не прочитан.':navigator.onLine===false?'Нет сети.':'Сервер не ответил.';
   if(response&&!response.ok)e.status=response.status;
   else if(cause instanceof TypeError||cause.name==='AbortError'||cause instanceof SyntaxError)e.transport=true;
   throw e;
@@ -6394,6 +6585,9 @@ function equalValue(a,b){
  return true
 }
 const captured=new WeakMap();
+function copyField(value){
+ return value===null||typeof value!=='object'?value:copy(value)
+}
 let auditAt=0;
 let rowEdits=false;
 // Keep survivors in their original order, then append new rows. Unusual reorders use v1.
@@ -6444,7 +6638,7 @@ function saveDelta(before,live,full=false){
     if(!a||a.id!==b.id){list??=prev.slice();changes.push([i,list[i]=copy(b)]);continue}
     // Compare each field once. Allocate a replacement row only on the first change.
     let fields,deleted;
-    for(const k in b)if(Object.hasOwn(b,k)&&b[k]!==undefined&&!equalValue(a[k],b[k]))(fields??=Object.create(null))[k]=copy(b[k]);
+    for(const k in b)if(Object.hasOwn(b,k)&&b[k]!==undefined&&!equalValue(a[k],b[k]))(fields??=Object.create(null))[k]=copyField(b[k]);
     for(const k in a)if(Object.hasOwn(a,k)&&b[k]===undefined)(deleted??=[]).push(k);
     if(!fields&&!deleted){if(track)captured.set(a,{source:b,stamp});continue}
     list??=prev.slice();fields??=Object.create(null);deleted??=[];
@@ -6452,7 +6646,7 @@ function saveDelta(before,live,full=false){
     if(track)captured.set(entry,{source:b,stamp});list[i]=entry;changes.push([i,fields,deleted])
    }
    if(changes.length){rows[key]=changes;snapshot[key]=list}
-  }else if(!equalValue(prev,value))set[key]=snapshot[key]=copy(value)
+  }else if(!equalValue(prev,value))set[key]=snapshot[key]=copyField(value)
  }
  return {snapshot,patch:edits?{version:2,set,rows,remove,edits}:{version:1,set,rows,remove}}
 }
@@ -6539,10 +6733,17 @@ async function recoverSession(data){
 // Retry only a save with its original key and immutable payload.
 // Worker checks last_write before checking revision, including after a lost reply.
 async function sendSave(payload){
- const started=performance.now();
+ const started=performance.now(),encoded=JSON.stringify(payload);
  const delays=[750,1800,3500,5500];
  for(let attempt=0;;attempt++){
-  try{return await request('/api/session/save',payload)}
+  try{
+   const reply=await request('/api/session/save',payload,encoded);
+   // No journal cleanup until the exact farm and next revision are acknowledged.
+   if(reply.id!==network.id||reply.revision!==payload.revision+1){
+    throw Object.assign(new Error('Неверное подтверждение записи.'),{transport:true,reason:'Версия фермы не подтверждена.'})
+   }
+   return reply
+  }
   catch(e){
    if(!temporary(e)||!ready||document.hidden||attempt>=delays.length||
       performance.now()-started+delays[attempt]>14000)throw e;
@@ -6561,7 +6762,7 @@ async function write(live,key=crypto.randomUUID(),base=revision){
     prepared.snapshot.coins===live.coins&&prepared.snapshot.nextId===live.nextId&&equalValue(prepared.snapshot.items,live.items);
   const next=reusable?prepared:saveDelta(acknowledged.state,live,full);
   if(full)auditAt=performance.now()+60000;
-  const reused=prepared&&prepared.base===acknowledged&&checkpoint?.entries.length===1&&equalValue(prepared.patch,next.patch);
+  const reused=prepared?.base===acknowledged&&checkpoint?.entries.length===1&&(prepared===next||equalValue(prepared.patch,next.patch));
   if(reused)payload.key=checkpoint.entries[0].key;
   prepared=null;snapshot=next.snapshot;payload.patch=next.patch;
   if(!busy&&!failedWrite&&!checkpoint&&actionSeq===confirmedSeq&&emptyPatch(next.patch)){
@@ -6770,7 +6971,8 @@ function focusCard(b,tab='main'){
 }
 function describe(b){return h(FC.BUILDINGS[b.type].name)+' · ур. '+b.level}
 function quickCard(b){
- const id=b.id,p={id},j=FC.pendingWork(state,b).find(x=>['repair','extinguish'].includes(x.action))||FC.pendingWork(state,b)[0];
+ const id=b.id,p={id},jobs=FC.pendingWork(state,b);
+ const j=jobs.find(x=>x.action==='repair'||x.action==='extinguish')||jobs[0];
  let title=describe(b),out='',extra='';
  if(arranging){
   out=btn('Перенести','moveStart',p)+(FC.roadLevel(b)?'':btn('↻ Повернуть','rotateBuilding',p,'ghost'))+(b.type==='house'?'':btn('Снести','demolishPreview',p,'danger'));
@@ -6829,7 +7031,17 @@ function groupedObjects(){
  return uiLayout={revision,shops,plots,work}
 }
 const plots=()=>groupedObjects().plots.filter(b=>!(b.constructionUntil>state.time));
-const eligible=(b,a)=>!FC.pendingWork(state,b).length&&({plant:!b.plant,water:b.plant&&!b.plant.watered,weed:FC.weedStage(b),harvest:ripe(b),fertilize:b.plant?.watered&&!ripe(b)&&!b.plant.fertilized,collect:sumGoods(b.output)>0})[a];
+function eligible(b,action){
+ if(FC.pendingCount(state,b))return false;
+ switch(action){
+  case 'collect':return sumGoods(b.output)>0;
+  case 'plant':return !b.plant;
+  case 'water':return b.plant&&!b.plant.watered;
+  case 'weed':return FC.weedStage(b);
+  case 'harvest':return ripe(b);
+  case 'fertilize':return b.plant?.watered&&!ripe(b)&&!b.plant.fertilized;
+ }
+}
 const isRow=()=>placement&&!placement.moveId&&['plot','path_dirt','fence'].includes(placement.type);
 const panButton=()=>btn(ux.hand?''+mark('hand')+' Двигаю карту':''+mark('hand')+' Сдвинуть','uxHand',{},ux.hand?'uxOn':'ghost');
 function stopGesture(){
@@ -7022,13 +7234,22 @@ function prodList(list,part){
  const can=b=>!b.incident&&eligible(b,'collect');
  out+=part('collect',btn('Забрать всю продукцию','uxCollect',{},'secondary full takeAll',!list.some(can),'Нет готовой продукции для вывоза'));
  for(const [type,bs]of groups){
-  const key='prod'+type,open=ux.fold.has(key),ids=bs.map(b=>b.id),group=bs.filter(can),count=group.reduce((n,b)=>n+sumGoods(b.output),0);
+  const key='prod'+type,open=ux.fold.has(key),ids=[];
+  let count=0,running=0,waiting=0,assigned=false;
+  for(const b of bs){
+   ids.push(b.id);
+   if(b.queue.length&&!b.incident)running++;
+   if(idle(b))waiting++;
+   const amount=sumGoods(b.output);
+   if(amount&&FC.pendingCount(state,b))assigned=true;
+   else if(!b.incident)count+=amount;
+  }
   const title=h(FC.BUILDINGS[type].name)+' × '+bs.length;
-  const summary='<span class="millHead"><b>'+(open?'▾ ':'▸ ')+title+'</b><small>В работе '+bs.filter(b=>b.queue.length&&!b.incident).length+' · Простой '+bs.filter(idle).length+'</small></span>';
+  const summary='<span class="millHead"><b>'+(open?'▾ ':'▸ ')+title+'</b><small>В работе '+running+' · Простой '+waiting+'</small></span>';
   out+='<section class="shopCard" data-ui-key="'+key+'">'+part(key,'<div class="shopHeader">'+btn(summary,'uxFold',{key},'paperToggle')+
-   btn(group.length?'Забрать · '+fmt(count):bs.some(b=>sumGoods(b.output)&&FC.pendingWork(state,b).length)?'Назначено':'Забрать · 0','uxCollect',{ids},'pickGoods'+(group.length?' available':''),!group.length,'Пока нет доступной продукции для вывоза')+'</div>');
+   btn(count?'Забрать · '+fmt(count):assigned?'Назначено':'Забрать · 0','uxCollect',{ids},'pickGoods'+(count?' available':''),!count,'Пока нет доступной продукции для вывоза')+'</div>');
   if(open)out+='<div class="shopBody">'+wrap(btn('Авто вкл.','uxAuto',{type,on:true,ids})+btn('Выкл.','uxAuto',{type,on:false,ids},'ghost'))+bs.map(b=>{
-   const q=b.queue[0],stock=sumGoods(b.output),pending=FC.pendingWork(state,b).length;
+   const q=b.queue[0],stock=sumGoods(b.output),pending=FC.pendingCount(state,b);
    const stamp=[b.id,b.level,b.x,b.y,b.incident?.type,b.constructionUntil>state.time,q?.end,stock,pending,b.settings.autoInitialized,b.settings.recipe,state.level,state.tech,FarmBalance.stamp].join('|');
    return part('shop'+b.id,cardHTML(b,stamp,()=>{
    const status=b.incident?(b.incident.type==='fire'?'Пожар':'Поломка'):b.constructionUntil>state.time?'Строительство':(q?remaining(q.end):'Простой')+(stock?' · Готово '+stock:'');
@@ -7099,7 +7320,7 @@ function attention(){
   if(b.incident){all[b.incident.type]?.push(b);continue}
   if(b.constructionUntil>state.time)continue;
   if(b.type==='plot'){
-   if(FC.pendingWork(state,b).length)continue;
+   if(FC.pendingCount(state,b))continue;
    if(ripe(b))all.harvest.push(b);else if(b.plant&&!b.plant.watered)all.water.push(b);
    if(FC.weedStage(b))all.weed.push(b)
   }else if(FC.BUILDINGS[b.type].recipes?.length&&idle(b))all.idle.push(b)
@@ -7246,7 +7467,15 @@ function indicators(){
  for(const el of $('nav').querySelectorAll('[data-count]')){const v=counts[el.dataset.count];const hide=!v||!!visitState;if(el.hidden!==hide)el.hidden=hide;const display=String(v||'');if(el.textContent!==display)el.textContent=display}
 }
 
-document.addEventListener('input',e=>{if(e.target.id==='sellRange'){ux.qty=+e.target.value;renderPanel()}});
+let sellPaint=0;
+document.addEventListener('input',e=>{
+ if(e.target.id!=='sellRange')return;
+ ux.qty=+e.target.value;
+ if(!sellPaint)sellPaint=requestAnimationFrame(()=>{
+  sellPaint=0;
+  if(section==='inventory'&&visible()&&ux.item&&$('sellRange'))renderPanel()
+ })
+});
 let swipe;
 $('panelHead').addEventListener('touchstart',e=>swipe=e.touches[0].clientY,{passive:true});
 $('panelHead').addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-swipe>55)back()},{passive:true});
@@ -7536,10 +7765,12 @@ function updateUITimers(root){
   if(!state)return;
   let timers=uiTimers.get(root);
   if(!timers){timers={text:[...root.querySelectorAll('[data-time]')],bars:[...root.querySelectorAll('[data-end][data-start]')]};uiTimers.set(root,timers);}
+  if(timers.at===state.time)return;
+  timers.at=state.time;
   for(const el of timers.text){const text=secs(Number(el.dataset.time)-state.time);if(el.textContent!==text){
    if(el.childNodes.length===1&&el.firstChild.nodeType===3)el.firstChild.data=text;else el.textContent=text
   }}
-  for(const el of timers.bars){const end=Number(el.dataset.end),start=Number(el.dataset.start),width=Math.max(0,Math.min(100,(state.time-start)/Math.max(.01,end-start)*100))+'%';if(el.style.width!==width)el.style.width=width;}
+  for(const el of timers.bars){const end=Number(el.dataset.end),start=Number(el.dataset.start),percent=Math.round(Math.max(0,Math.min(100,(state.time-start)/Math.max(.01,end-start)*100))*100)/100;if(el.style.width!==percent+'%')el.style.width=percent+'%'}
 }
 function updateMarkup(el,html,replace=false){
   if(!replace&&renderedMarkup.get(el)===html)return;
@@ -7746,6 +7977,7 @@ function bindTabs(html){
  const end=html.indexOf('</div>',match.index)+6;
  return html.slice(0,match.index)+'<div class="folio"><div class="sheetTabs">'+html.slice(match.index+match[0].length,end)+'<div class="sheetPage">'+html.slice(end)+'</div></div>'
 }
+const rowTemplate=document.createElement('template');
 let mountedRows=[];
 function patchPanelRows(root,rows){
  if(rows.length!==mountedRows.length)return false;
@@ -7754,10 +7986,10 @@ function patchPanelRows(root,rows){
   const row=rows[i],old=mountedRows[i];
   if(row.key!==old.key||!old.node||!root.contains(old.node))return false;
   if(row.html===old.html)continue;
-  const template=document.createElement('template');template.innerHTML=row.html;
+  const template=rowTemplate;template.innerHTML=row.html;
   const node=template.content.firstElementChild;
   if(!node||template.content.childElementCount!==1||node.tagName!==old.node.tagName)return false;
-  updateUITimers(template.content);changes.push({old,row,node})
+  updateUITimers(node);node.remove();changes.push({old,row,node})
  }
  if(changes.length){
   for(const {old,row,node} of changes){
@@ -7772,6 +8004,17 @@ let passivePanelKey='',passiveState=null;
 function panelKey(){
  const prefix=section+'|'+FarmBalance.stamp+'|'+(ux.from||'')+'|';
  if(section==='build')return prefix+catalogSignature();
+ if(section==='inventory'&&ux.stock==='buy')return prefix+['buy',FC.used(state),FC.capacity(state),selectedLand.cx,selectedLand.cy].join('|');
+ if(section==='production'&&!workerTab){
+  // The timer text is updated independently. Rebuild only when a value
+  // displayed in a group, filter or production row actually changes.
+  let key=prefix+[ux.prod,state.level,state.tech,FC.layoutRevision(state),...ux.fold].join('|');
+  for(const b of shops()){
+   key+=';'+[b.id,b.level,b.incident?.type,b.constructionUntil>state.time,
+    b.queue[0]?.end,sumGoods(b.output),FC.pendingCount(state,b),b.settings.autoInitialized,b.settings.recipe].join(',');
+  }
+  return key;
+ }
  if(section==='orders'){
   let key=prefix;
   for(const o of state.orders)if(!o.completed){
@@ -7975,7 +8218,6 @@ function renderBuilding(b){
   if(FC.roadLevel(b))return renderRoad(b);
   if(FC.fenceLevel(b))return renderFence(b);
   const d=FC.BUILDINGS[b.type],st=FC.statsFor(state,b),decor=d.category==='decoration';
-  const generation=b.level<2?'Обычная постройка':b.level<4?'Механизированная постройка':b.level<7?'Автоматизированная постройка':'Технологическое поколение '+(Math.floor((b.level-1)/3)+1);
   const tabbed=b.type==='plot'||d.recipes.length>0;
  let out=decor?'':tabs('tab',b.type==='office'?{main:'Обзор',batch:'Работы',auto:'Авто',upgrade:'Улучшить'}:tabbed?{main:b.type==='plot'?'Грядка':'Выпуск',auto:'Авто',upgrade:'Улучшить'}:{main:'Обзор',upgrade:'Улучшить'});
 
@@ -8031,7 +8273,7 @@ function renderPlot(b){
     out+='<p class="note topgap">'+h(FC.VARIETIES[p.variety]?.name||'Обычный сорт')+' · Осталось собрать: '+fmt(p.remaining)+' из '+fmt(p.yield)+(p.harvestItem?.endsWith('_select')?' · ★ Отборное качество':'')+'</p>';out+=sectionTitle(ready?'Урожай созрел':p.watered?'Посев растёт':'Ожидает полива')+'<div class="card '+(ready?'gold':'soft')+'"><div class="row spread"><span><b>'+productArt(c.id)+' '+h(c.name)+'</b></span><span class="badge '+(ready?'gold':'')+'">'+(ready?'Готово':p.watered?remaining(p.end):'Нужна вода')+'</span></div>'+(p.watered?progress(p.end,p.start):'')+(p.watered?'<p class="note">'+(p.fertilized?''+mark('herbs')+' Удобрение внесено. Рост ускорен.':''+mark('water')+' Полито. Скорость зависит от ухода и сорняков.')+'</p>':note('Без воды растения не растут. Полейте грядку или дождитесь дождя.'))+'<div class="row topgap">'+btn(''+mark('water')+' Поручить полив','water',{id:b.id},'secondary grow',!!p.watered||ready)+btn(''+mark('wheat')+' Поручить сбор','harvest',{id:b.id},'gold grow',!ready)+'</div>'+btn(p.fertilized?''+mark('herbs')+' Удобрение внесено':''+mark('herbs')+' Удобрить · 1 шт.','fertilize',{id:b.id},'secondary full topgap',!p.watered||ready||!!p.fertilized||!(state.items.fertilizer>0))+note('Удобрение: '+fmt(state.items.fertilizer||0)+' на складе. Одна порция сокращает оставшееся время на '+Math.round(FC.TUNING.fertilizerReduction*100)+'%. Купить можно у снабженца.')+'</div>';
     if(ready&&FC.freeSpace(state)<1)out+='<div class="topgap">'+note('Склад полон. Урожай останется здесь — продайте товары или расширьте склад.',true)+'</div>';
   }else{
-    out+=sectionTitle('Что посадим?')+'<div class="crop-grid">'+Object.entries(FC.CROPS).filter(([,v])=>v.unlock<=state.level).map(([id,c])=>{const q=FC.cropPreview(state,b,id);return '<button class="crop-option" data-action="plant" data-p="'+h(JSON.stringify({id:b.id,crop:id}))+'"'+(!q.available||FC.pendingWork(state,b).length?' disabled':'')+' title="'+h(q.reason||c.name)+'"><span class="emoji">'+productArt(c.id)+'</span><b>'+h(c.name)+'</b><small>'+(state.level<c.unlock?''+mark('lock')+' Уровень '+c.unlock:''+mark('coins')+' '+fmt(q.cost)+' · '+secs(q.duration))+'</small><small>Урожай '+fmt(q.yield)+' · '+fmt(q.price)+' за шт.</small></button>';}).join('')+'</div>'+note('Если монеты закончились, базовая пшеница доступна бесплатно. Сбор дикоросов также помогает восстановиться.');
+    out+=sectionTitle('Что посадим?')+'<div class="crop-grid">'+Object.entries(FC.CROPS).filter(([,v])=>v.unlock<=state.level).map(([id,c])=>{const q=FC.cropPreview(state,b,id);return '<button class="crop-option" data-action="plant" data-p="'+h(JSON.stringify({id:b.id,crop:id}))+'"'+(!q.available||FC.pendingCount(state,b)?' disabled':'')+' title="'+h(q.reason||c.name)+'"><span class="emoji">'+productArt(c.id)+'</span><b>'+h(c.name)+'</b><small>'+(state.level<c.unlock?''+mark('lock')+' Уровень '+c.unlock:''+mark('coins')+' '+fmt(q.cost)+' · '+secs(q.duration))+'</small><small>Урожай '+fmt(q.yield)+' · '+fmt(q.price)+' за шт.</small></button>';}).join('')+'</div>'+note('Если монеты закончились, базовая пшеница доступна бесплатно. Сбор дикоросов также помогает восстановиться.');
 const locked=Object.values(FC.CROPS).filter(v=>v.unlock>state.level);if(locked.length)out+=fold('lateCrops','Откроются позже',()=>locked.map(v=>note(v.name+' · ур. '+v.unlock)).join(''));}
 
 
@@ -8078,12 +8320,6 @@ function renderCatalog(){
  return buildMenu.html
 }
 
-
-
-
-
-
-
 function renderLands(){
   let out='';const selected=FC.landInfo(state,selectedLand.cx,selectedLand.cy);
   const landCount=Object.values(state.lands).filter(l=>FC.inWorld(l.cx,l.cy)).length,landCap=FC.landLimit(state);
@@ -8106,8 +8342,6 @@ function renderProduction(part){
   const list=shops();
   if(!list.length)return out+'<div class="empty"><span class="emoji">'+modelArt('mill')+'</span>'+(state.level<5?'На 5-м уровне откроются мельница и курятник. Сейчас выращивайте зерно и выполняйте заказы.':'Постройте мельницу или курятник, чтобы начать производство.')+'</div>'+btn('Посмотреть будущие цеха','goProductionCatalog',{},'secondary full');
   return out+prodList(list,part);
-
-
 
 }
 
@@ -8474,22 +8708,31 @@ let panelLeave;function exitUI(el){
 let lastFrame=0,accumulator=0,saveElapsed=0,lastPanelTime=0,animationTime=0,animationState=null;
 let lastFrameErrorAt=-Infinity;
 let frameTimer=null,frameRequest=null,lastPaintKey='',lastPaintState=null;
-function queueFrame(delay){clearTimeout(frameTimer);if(document.hidden){frameTimer=null;return}frameTimer=setTimeout(()=>{frameTimer=null;frameRequest=requestAnimationFrame(frame);},Math.max(0,delay));}
+function queueFrame(delay){
+  clearTimeout(frameTimer);frameTimer=null;
+  if(document.hidden||frameRequest!==null)return;
+  frameTimer=setTimeout(()=>{
+    frameTimer=null;
+    if(!document.hidden&&frameRequest===null)frameRequest=requestAnimationFrame(frame);
+  },Math.max(0,delay));
+}
 let responsiveUntil=0;
 function wakeFrame(){if(document.hidden)return;deadline=0;responsiveUntil=performance.now()+700;if($('loading'))return;clearTimeout(frameTimer);frameTimer=null;if(frameRequest===null)frameRequest=requestAnimationFrame(frame);}
 function frame(now){
-  frameRequest=null;let renderFailed=false;
+  frameRequest=null;if(document.hidden)return;
+  let renderFailed=false;
   if(!lastFrame)lastFrame=now;const dt=Math.min(.25,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
   if(state!==animationState){animationState=state;animationTime=state?.time||0;accumulator=0;}
+  world?._applyPinch();
   const sheetIdle=!!(world&&visible()&&innerWidth<981&&!placement&&!visitState&&!world._pointers.size&&!ux.follow);
-  if(state&&!visitState&&!document.hidden&&!modalOpen&&(!FarmNet.enabled||FarmNet.ready&&!FarmNet.busy)){
+  if(state&&!visitState&&!modalOpen&&(!FarmNet.enabled||FarmNet.ready&&!FarmNet.busy)){
     animationTime+=dt;accumulator+=dt;
     while(accumulator>=.25){FC.step(state,.25);
       if(sheetIdle){world._workerMotion?.clear();world._gaits?.clear()}else world.finishWorkers(state);
       accumulator-=.25;saveElapsed+=.25;if(saveElapsed>=30){saveElapsed=0;if(!FarmNet.enabled)FarmSaves.save(state);}}
   }
   const frozen=!!(modalOpen||visitState),dragging=!!world?._pointers.size;
-  if(world&&state&&!document.hidden&&!sheetIdle)advanceCamera(Math.min(.05,dt),accumulator/.25);
+  if(world&&state&&!sheetIdle)advanceCamera(Math.min(.05,dt),accumulator/.25);
   if(layoutPending){cover=measureCover();if(world)world._needsDraw=true}
   const ratio=cover?.ratio||0,covered=ratio>0;
   if(world)world.cover=cover;
@@ -8497,22 +8740,26 @@ function frame(now){
   // once on open/resize and again as soon as the sheet leaves.
   const behindSheet=covered&&innerWidth<981&&visible()&&!placement&&!dragging&&!visitState;
   const surface=behindSheet&&world&&[world.width,world.height,world.dpr,world.theme].join('|');
-  if(world&&!document.hidden&&(!behindSheet||world._sheetSurface!==surface||lastPaintState!==state)){
+  if(world&&(!behindSheet||world._sheetSurface!==surface||lastPaintState!==state)){
     const shown=visitState||state,key=[world.camera.x,world.camera.y,world.camera.zoom,world.width,world.height,world.dpr,world.theme,world.selectedId,world.hover?.x,world.hover?.y,placement?.type,placement?.rotation].join('|');
-    const dirty=world._needsDraw||!!world._zoomFrame&&performance.now()>=world._zoomUntil||world._scaledGround&&!dragging&&world.camera.zoom>=.5||shown!==lastPaintState||key!==lastPaintKey;
-    const live=!frozen&&!dirty&&!dragging&&world.sceneChanges(shown);
-    if(ratio<.999&&(dirty||dragging||live)){
+    const settling=world._zoomFrame&&!world._pinch&&now>=world._zoomUntil;
+    const dirty=world._needsDraw||settling||(!behindSheet&&world._sheetSurface)||
+      shown!==lastPaintState||key!==lastPaintKey;
+    // A held finger alone does not change the view. Pan, stroke and pinch
+    // events update the key or request a draw explicitly.
+    if(ratio<.999&&(dirty||!frozen&&world.sceneChanges(shown,animationTime))){
       try{world.draw(now,visitState?visitState.time:animationTime,accumulator/.25);world._sheetSurface=behindSheet?surface:null;world._needsDraw=false;lastPaintKey=key;lastPaintState=shown;}
       catch(error){renderFailed=true;world._needsDraw=true;if(now-lastFrameErrorAt>=5000){lastFrameErrorAt=now;console.error('Farm render failed:',error);}}
     }
   }
-  if(state&&!document.hidden&&!modalOpen&&now-lastRender>=250){lastRender=now;updateHUD();}
-  if(state&&!document.hidden&&now-lastPanelTime>=1250&&!modalOpen){lastPanelTime=now;render(false,false);}
+  if(state&&!modalOpen&&now-lastRender>=250){lastRender=now;updateHUD();}
+  if(state&&now-lastPanelTime>=1250&&!modalOpen){lastPanelTime=now;render(false,false);}
   const active=dragging||now<responsiveUntil||world?._activeMotion||world?._trackingMotion;
   const normal=active?(economyMode?20:30):world?._ambientMotion?(economyMode?12:16):5;
   const ceiling=ratio<.39?(economyMode?16:24):ratio<.71?(economyMode?14:20):(economyMode?10:12);
   const fps=covered&&!dragging?Math.min(normal,ceiling):normal;
-  const interval=renderFailed||document.hidden||ratio>=.999||frozen&&!dragging?250:behindSheet?200:1000/fps;
+  const interval=renderFailed||ratio>=.999||frozen&&!dragging?250:behindSheet?200:
+    Math.min(1000/fps,Math.max(16,((world?._animalWake??Infinity)-animationTime)*1000));
   if(!deadline||Math.abs(deadline-now)>interval)deadline=now;
   deadline+=interval;
   queueFrame(Math.max(0,deadline-performance.now()-8));
