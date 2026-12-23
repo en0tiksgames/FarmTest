@@ -835,6 +835,34 @@ html body #panel .folio .workTools .btn{min-width:0;font-size:clamp(11px,3vw,14p
 .officeBody select{width:100%;min-width:0;font:inherit;min-height:40px;padding-block:6px}
 .sheetTabs:has([data-p*="batch"]) .btn{font-size:clamp(10px,2.95vw,14px);padding-inline:2px;min-width:0}
 html body #panel .folio .sheetTabs:has([data-p*="batch"])>button.btn{font-size:clamp(10px,2.95vw,14px);padding-inline:2px;min-width:0}
+/* Layer choices stay attached to the existing zoom rail. */
+html body #stage .stage-controls{overflow:visible;z-index:3;padding:4px 3px}
+html body #stage .stage-controls>button{display:grid;place-items:center}
+html body #stage #mapLayers{position:relative}
+html body #stage #mapLayers svg{pointer-events:none}
+html body #stage #mapLayers[data-filtered]::after{content:'';position:absolute;right:4px;top:6px;border-radius:50%;width:7px;height:7px;background:#316943;box-shadow:0 0 0 1px #ffda92,0 0 0 2px #704424}
+html body #stage #layerMenu[hidden],html body.visiting #stage #mapLayers,html body.visiting #stage #layerMenu,html body #stage.tools #mapLayers,html body #stage.tools #layerMenu{display:none!important}
+html body #stage #layerMenu{display:grid;grid-template-columns:minmax(0,1fr);position:absolute;inset:auto calc(100% + 7px) -2px auto;width:142px;min-width:0;height:auto;min-height:0;padding:6px;gap:0;pointer-events:auto;color:var(--wood-text)}
+html body #stage #layerMenu>button{font-size:14px;line-height:1.15;font-weight:700;color:var(--wood-text)!important;width:100%;height:41px;min-height:41px;text-align:left;padding:0 9px;justify-content:space-between;align-items:center;display:flex;border:0!important}
+html body #stage #layerMenu>button[aria-pressed=true],html body #stage #mapLayers[aria-expanded=true]{background:linear-gradient(#8e562b,#5a2c15)!important;box-shadow:inset 0 0 0 1px #673817,inset 0 0 0 2px #f4c27e!important;border-radius:5px!important;color:#fff4d2!important}
+html body #stage #layerMenu>button[aria-pressed=true]::after{content:"✓";font-size:16px}
+html body #stage #layerMenu>button:active{filter:brightness(.88)}
+html body #stage{container-name:field;container-type:size}
+@container field (height < 316px){
+ html body #stage .stage-controls{display:grid;grid-template-columns:repeat(2,40px);padding:3px}
+ html body #stage .stage-controls>button:nth-child(2){border-top:none!important}
+ html body #stage #layerMenu{grid-template-columns:repeat(2,minmax(0,1fr));width:min(224px,100cqw - 118px);padding:4px}
+ html body #stage #layerMenu>button{font-size:12px;padding:0 4px;min-width:0;min-height:34px;height:34px}
+ html body #stage #layerMenu>button[aria-pressed=true]::after{display:none}
+ html body #stage #layerMenu>button:last-child{grid-column:span 2;justify-content:center}
+}
+html body #stage #dock .quickInfo{display:flex;align-items:center;justify-content:space-between;gap:2px 9px;flex-wrap:wrap;text-align:left}
+html body #stage #dock .quickInfo>b{font-size:13px;overflow-wrap:anywhere}
+html body #stage #dock .quickInfo>span{font-size:12px}
+html body #stage #dock .progress-track{height:5px;margin:5px 0 0}
+html body #stage #dock .quickInfo+.uxRow,html body #stage #dock .progress-track+.uxRow{margin-top:5px}
+html body #stage #dock .progress-bar{transition:width .22s linear}
+@media(prefers-reduced-motion:reduce){html body #stage #dock .progress-bar{transition:none}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="art-plant" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M12 9V20M4 21Q12 16 20 21"/></symbol><symbol id="art-wheat" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="none" d="M12 5V22"/><ellipse fill="#ffbf38" cx="12" cy="5" rx="2" ry="4"/><path fill="#ffbf38" d="M12 13q-7 0 -7 -6q7 1 7 6q7 0 7 -6q-7 1 -7 6"/><path fill="#ffbf38" d="M12 18q-7 0 -7 -6q7 1 7 6q7 0 7 -6q-7 1 -7 6"/></symbol><symbol id="art-carrot" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ff872d" d="M3 22Q5 3 14 8Q23 15 3 22Z"/><path fill="none" d="M7 13L10 15M6 17L7 18"/><path fill="#72ae43" d="M14 9L13 2L17 5L22 2L20 8L22 11L16 12Z"/></symbol><symbol id="art-corn" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="12" cy="11" rx="6" ry="10"/><path fill="none" d="M10 4V15M14 4V15M7 7H17M7 11H17"/><path fill="#72ae43" d="M12 22Q3 22 2 9Q10 13 12 18Q15 12 22 10Q20 22 12 22Z"/></symbol><symbol id="art-potato" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#dba451" d="M3 12C9 -1 23 3 21 12S6 24 3 18Z"/><path fill="none" d="M8 12H9M14 8H15M15 15H16M6 16H7"/></symbol><symbol id="art-strawberry" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ed513d" d="M3 10Q3 3 12 6Q22 4 21 10Q18 20 12 22Q5 19 3 10"/><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M7 12H8M13 11H14M12 16H13M17 13H18"/></symbol><symbol id="art-tomato" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ed513d" cx="12" cy="13" rx="10" ry="8"/><path fill="#72ae43" d="M12 2L14 6 20 6 15 9 13 12 10 9 4 8 9 5Z"/></symbol><symbol id="art-pumpkin" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M10 9L9 2H13L15 9Z"/><ellipse fill="#de6725" cx="12" cy="14" rx="11" ry="7"/><ellipse fill="#ff9824" cx="12" cy="14" rx="6" ry="8"/><ellipse fill="#ffbf38" cx="12" cy="14" rx="2" ry="7"/></symbol><symbol id="art-herbs" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M12 9V22"/><path fill="#72ae43" d="M12 18Q3 18 2 11Q10 10 12 18Q14 10 22 11Q21 18 12 18"/></symbol><symbol id="art-fertilizer" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><path fill="#72ae43" d="M12 19Q5 12 16 11Q17 18 12 19Z"/></symbol><symbol id="art-flour" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><ellipse fill="#fff0c8" cx="12" cy="15" rx="5" ry="4"/></symbol><symbol id="art-feed" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><ellipse fill="#ffbf38" cx="10" cy="15" rx="2" ry="2"/><ellipse fill="#ffbf38" cx="14" cy="16" rx="2" ry="2"/><ellipse fill="#ffbf38" cx="13" cy="13" rx="2" ry="2"/></symbol><symbol id="art-egg" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M5 15C5 9 9 2 12 2S19 9 19 15A7 7 0 1 1 5 15"/><path fill="none" d="M8 14L9 10"/></symbol><symbol id="art-bread" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#eb9d36" d="M2 14Q4 5 15 5C28 6 22 19 9 20Q1 21 2 14Z"/><path fill="none" d="M6 9L9 13M11 6L14 10M16 5L19 8"/></symbol><symbol id="art-pastry" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 19Q1 3 12 5Q23 3 22 19L16 14H8Z"/><path fill="#ea8e2c" d="M6 5Q12 2 18 5L15 15H9Z"/><path fill="none" d="M2 12L7 10M17 10L22 12"/></symbol><symbol id="art-milk" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#f7f5da" d="M9 3H15V8L18 11V21H6V11L9 8Z"/><path fill="#77bed1" d="M6 12H18V18H6Z"/><path fill="#ed513d" d="M8 2H16V5H8Z"/></symbol><symbol id="art-cream" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#fff0c8" cx="12" cy="11" rx="9" ry="5"/><path fill="#77bed1" d="M2 11H22Q20 21 12 21Q4 21 2 11"/></symbol><symbol id="art-cheese" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 12L15 4L22 10V19H2Z"/><path fill="#ffe77d" d="M2 12L15 4L22 10Z"/><ellipse fill="#da7d24" cx="8" cy="16" rx="1.5" ry="1.5"/><ellipse fill="#da7d24" cx="16" cy="14" rx="2" ry="2"/></symbol><symbol id="art-apple" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ed513d" d="M12 7C-2 0 2 26 12 21C22 26 26 0 12 7Z"/><path fill="none" d="M12 7L10 2"/><path fill="#72ae43" d="M12 6Q15 1 20 2Q19 7 12 6"/></symbol><symbol id="art-honey" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M6 4H18L17 8Q23 21 17 21H7Q1 21 7 8Z"/><path fill="#ffbf38" d="M6 10H18L19 18H5Z"/><path fill="#b9703b" d="M5 3H19V6H5Z"/></symbol><symbol id="art-jam" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M6 4H18L17 8Q23 21 17 21H7Q1 21 7 8Z"/><path fill="#c93659" d="M6 10H18L19 18H5Z"/><path fill="#ed513d" d="M5 3H19L21 8L16 7L13 9L10 7L4 8Z"/></symbol><symbol id="art-wool" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#fff0c8" cx="12" cy="12" rx="9" ry="9"/><path fill="none" d="M5 7Q16 10 17 19M3 11Q11 13 13 21M10 8L15 4M14 11L19 6M16 15L21 11"/></symbol><symbol id="art-cloth" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#6bafa8" d="M2 7L16 3 22 8 20 18 6 22 2 18Z"/><path fill="none" d="M2 7L7 12 22 8M7 12L6 22M4 15L7 17 20 13"/></symbol><symbol id="art-fish" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#77bed1" d="M2 12Q8 1 18 10L22 6V18L18 14Q8 23 2 12Z"/><path fill="none" d="M7 11H8M10 8Q14 12 10 16"/></symbol><symbol id="art-tools" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 6L10 2L22 7V18H2Z"/><path fill="none" d="M2 10H22M10 9V13H14V9M7 4L16 7"/></symbol><symbol id="art-map" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fce0a7" d="M2 5L9 2L16 5L22 2V19L16 22L9 19L2 22Z"/><path fill="#72ae43" d="M9 2L16 5V22L9 19Z"/><ellipse fill="#ed513d" cx="13" cy="10" rx="3" ry="3"/></symbol><symbol id="art-cup" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M6 3H18Q18 15 12 15Q6 15 6 3M12 15V19H17V22H7V19H12"/><path fill="none" d="M6 5H2Q2 12 8 12M18 5H22Q22 12 16 12"/></symbol><symbol id="art-book" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M2 4Q8 2 12 6Q16 2 22 4V20Q16 18 12 22Q8 18 2 20Z"/><path fill="none" d="M12 6V22M5 8L9 9M5 12L9 13M15 9L19 8M15 13L19 12"/></symbol><symbol id="art-village" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="7" cy="8" rx="4" ry="4"/><ellipse fill="#fff0c8" cx="17" cy="8" rx="4" ry="4"/><path fill="#72ae43" d="M1 21Q1 12 7 12Q13 12 13 21Z"/><path fill="#77bed1" d="M11 21Q11 12 17 12Q23 12 23 21Z"/></symbol><symbol id="art-growth" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M2 21V15H7V21M10 21V11H15V21M18 21V7H22V21"/><path fill="none" d="M2 11L9 5L12 7L19 2H14"/></symbol><symbol id="art-factory" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#dfa763" d="M2 21V10L9 6V10L16 6V10H17V2H21V21Z"/><path fill="none" d="M5 15H7M11 15H13M17 15H19"/></symbol><symbol id="art-lock" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="none" d="M7 10V6A5 5 0 0 1 17 6V10"/><path fill="#ffbf38" d="M4 10H20V21H4Z"/><path fill="none" d="M12 14V17"/></symbol><symbol id="art-hand" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffc987" d="M6 13V5Q8 2 10 5V11V3Q12 0 14 3V11V5Q17 2 17 6V12V8Q20 6 20 10V16Q18 23 12 22Q7 22 2 12Q2 9 6 13Z"/></symbol><symbol id="art-sun" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="12" cy="12" rx="6" ry="6"/><path fill="none" d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4"/></symbol><symbol id="art-wave" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#77bed1" d="M1 16Q6 17 10 8Q16 0 23 10Q12 8 22 17V21H1Z"/></symbol><symbol id="art-pine" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#b9703b" d="M10 15H14V23H10Z"/><path fill="#72ae43" d="M12 1L4 11H7L2 18H22L17 11H20Z"/></symbol><symbol id="art-flower" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fa927a" d="M8 8C5 0 19 0 16 8C25 4 25 18 16 15C21 24 11 24 11 18C6 25 0 17 6 14C0 13 1 4 8 8Z"/><ellipse fill="#ffbf38" cx="12" cy="12" rx="4" ry="4"/></symbol><symbol id="art-coins" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="#ffb628"/><circle cx="12" cy="12" r="7" stroke="#b65a14" fill="#e88a18"/><path d="M12 5.8l1.9 3.9 4.2.6-3 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3-3 4.2-.6Z" fill="#fff394" stroke="none"/><path d="M4.6 10A8 8 0 0 1 11 4" stroke="#fffacc" fill="none"/></symbol><symbol id="art-wood" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path fill="#985127" d="M2 14L14 3Q21 2 22 10L10 21Z"/><path d="M5 14L16 5M10 17l10-9" stroke="#e49548"/><ellipse cx="7" cy="17" rx="5" ry="5" fill="#ffcd7b"/><circle cx="7" cy="17" r="2" fill="#da8348" stroke="#a25127"/><path d="M9 10Q14 9 15 16" stroke="#fff0b0" fill="none"/></symbol><symbol id="art-stone" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M1 16l5-9 10-4 6 8 1 7-6 3H6Z" fill="#9198a3"/><path d="M2 16l7-1 6-10-9 3Z" fill="#e5e9ef" stroke="none"/><path d="M9 15l8 5 5-3-1-6-4-1Z" fill="#596577" stroke="none"/><path d="M6 9l5-2" stroke="white"/></symbol><symbol id="art-water" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1C9 7 4 10 4 15a8 8 0 0 0 16 0c0-5-5-8-8-14Z" fill="#4fc9f7" stroke="#155381"/><path d="M6 16q9 6 12-4Q20 21 12 21Q7 21 6 16" fill="#2882d6" stroke="none"/><path d="M8 14l3-5" stroke="white" stroke-width="2.4"/></symbol><symbol id="art-storage" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l10-5 10 5v11l-10 5-10-5Z" fill="#dc873a"/><path d="M2 7l10-5 10 5-10 5Z" fill="#ffda87"/><path d="M12 12v11l10-5V7Z" fill="#a95427"/><path d="M6 5l10 5v5l3-1V9L9 4Z" fill="#ffe5ae" stroke-width=".8"/><path d="M5 13l4 2" stroke="#ffe0a2"/></symbol><symbol id="art-fire" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8Q0 21 12 22Q23 21 21 11L17 14Q19 6 10 1Q12 8 8 12Z" fill="#f35d29"/><path d="M8 17l4-7 4 7q0 4-4 4t-4-4" stroke="none" fill="#ffd34a"/></symbol><symbol id="art-breakdown" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M19 3a6 6 0 0 0-8 7L2 18l4 4 9-9q8 1 7-8l-5 5-3-3Z" fill="#d0dbe1"/><path d="M5 19l7-7" stroke="#617687"/></symbol><symbol id="art-harvest" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11q2-9 8-2 2-9 7-4 6 2 3 8" fill="#93b739"/><circle cx="8" cy="10" r="4" fill="#f96838"/><circle cx="16" cy="11" r="4" fill="#ffbc24"/><path d="M2 12h20l-3 9H5Z" fill="#d58b39"/><path d="M5 15h14M7 18h10" stroke="#ffda80"/></symbol><symbol id="art-weed" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20Q1 19 2 6q11 1 10 14Q9 4 22 3q0 16-10 17Z" fill="#92c549"/><path d="M12 22v-5l6-9M11 17l-5-6" fill="none" stroke="#45652a"/></symbol><symbol id="art-idle" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9l7 1 3 12H5Z" fill="#ffda89"/><path d="M11 22v-4h3v4" fill="#835236"/><path d="M12 10L3 6l3-4ZM12 10l5-9 4 3ZM12 10l10 4-3 4ZM12 10l-6 9-4-4Z" fill="#fff4cc"/><circle cx="12" cy="10" r="2.2" fill="#c56c33"/></symbol><symbol id="art-crew" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22q0-9 8-9t8 9Z" fill="#32918c"/><circle cx="12" cy="11" r="6.5" fill="#ffc187"/><path d="M2 9l4-2 2-5h8l2 5 4 2Z" fill="#ffd264"/><path d="M7 6h10" stroke="#237366"/><path d="M9 12h.3m5 0h.3m-4.4 2q2 2 4 0" fill="none"/></symbol><symbol id="art-house" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v12H4Z" fill="#ffe39c"/><path d="M1 11L12 2l11 9-3 2-8-6-8 6Z" fill="#df5726"/><path d="M9 22v-8h6v8" fill="#ab6234"/></symbol><symbol id="art-orders" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="18" rx="2" fill="#d18747"/><path d="M7 6h10v13H7Z" fill="#fff3c0"/><rect x="9" y="2" width="6" height="5" rx="1" fill="#ffcf56"/><path d="M9 13l2 2 4-5" fill="none" stroke="#42814d" stroke-width="2"/></symbol></svg>
@@ -849,7 +877,18 @@ html body #panel .folio .sheetTabs:has([data-p*="batch"])>button.btn{font-size:c
     <section class="stage" id="stage" aria-label="Игровой мир">
       <canvas id="world" tabindex="0" aria-label="Ферма. Нажмите на объект для действий. Перетаскивание перемещает карту."></canvas>
       <div class="stage-top"><div class="world-heading" role="button" tabindex="0" data-action="nav" data-p='{"section":"map"}'><h2 id="landTitle">Домашний луг</h2><div class="small muted" id="landSubtitle">Участок 0 · 0 — плодородное начало</div></div><div class="weather row" id="weather"></div></div>
-      <div class="stage-controls"><button data-action="zoom" data-p='{"factor":1.2}' title="Приблизить" aria-label="Приблизить">+</button><button data-action="home" title="К дому" aria-label="К дому">⌂</button><button data-action="zoom" data-p='{"factor":0.833333}' title="Отдалить" aria-label="Отдалить">−</button></div>
+      <div class="stage-controls"><button data-action="zoom" data-p='{"factor":1.2}' title="Приблизить" aria-label="Приблизить">+</button><button data-action="home" title="К дому" aria-label="К дому">⌂</button><button data-action="zoom" data-p='{"factor":0.833333}' title="Отдалить" aria-label="Отдалить">−</button>
+<button id="mapLayers" type="button" aria-label="Слои карты" title="Слои карты" data-action="mapLayers" aria-controls="layerMenu" aria-expanded="false">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+</button>
+<div id="layerMenu" class="tool-pill" role="group" aria-label="Слои карты" hidden>
+ <button type="button" data-action="mapLayer" data-p='{"key":"actions"}'>Дела</button>
+ <button type="button" data-action="mapLayer" data-p='{"key":"beds"}'>Грядки</button>
+ <button type="button" data-action="mapLayer" data-p='{"key":"shops"}'>Цеха</button>
+ <button type="button" data-action="mapLayer" data-p='{"key":"levels"}'>Уровни</button>
+ <button type="button" data-action="mapLayer" data-p='{"key":"none"}'>Без меток</button>
+</div>
+      </div>
       <div id="visitBanner" class="visit-banner tool-pill hide"><span>В гостях: <b id="visitName"></b></span><button class="btn secondary sm" data-action="leaveVisit">На свою ферму</button></div>
       <div id="placementBar" class="placement-bar hide"></div>
 <div id="dock" class="placement-bar" hidden></div></section><div role="status" id="uxToast" hidden></div>
@@ -3759,7 +3798,7 @@ function roadArt(layout,x,y,w,h){
   }
   const fenceDirections=[[1,0],[0,1],[-1,0],[0,-1]];
   // The damage masks live only for the current incident and sprite resolution.
-  const incidentFX=(()=>{
+  const [incidentFX,workPuff]=(()=>{
 let c,t,clock,fire,metal,cache;
 const tau=2*Math.PI,{sin,cos,min,max,abs,floor}=Math;
 const clamp=v=>min(1,max(0,v)),frac=x=>x-floor(x),noise=i=>frac(43758.5453*sin(i*127.1+3.1)),ease=x=>clamp(x)**2*(3-2*clamp(x)),smooth=(a,b,t)=>ease((t-a)/(b-a)),pulse=(a,b,d,e,t)=>smooth(a,b,t)*(1-smooth(d,e,t));
@@ -3972,7 +4011,7 @@ function overlay(b,kind,elapsed){
  }
 }
 
-return function(ctx,world,b,record,q,draw){
+function paintIncident(ctx,world,b,record,q,draw){
  const s=world._s,incident=b.incident;
  c=ctx;clock=world._time;t=max(0,clock-incident.since);
  fire=incident.type==='fire';
@@ -3995,17 +4034,135 @@ return function(ctx,world,b,record,q,draw){
   overlay(bounds,'repair',fire?-1:elapsed);
   if(fire)overlay(bounds,'fire',elapsed);
  }finally{c.restore();c=null}
-};
+}
+// Use the repair palette and shapes. Bake just three small tufts, then move them as sprites.
+const puffs=[];
+function workPuff(i){
+ if(puffs[i])return puffs[i];
+ const canvas=document.createElement('canvas'),prior=c;
+ canvas.width=canvas.height=96;
+ c=canvas.getContext('2d');
+ try{dust(48,58,29,.34,19+i*7)}finally{c=prior}
+ return puffs[i]=canvas
+}
+return [paintIncident,workPuff];
 })();
+  // Map pins use a fixed backing resolution. Pinch never rebuilds their textures.
+  const pinColors={water:'#206181',harvest:'#486923',ready:'#216444',fire:'#b12f13',repair:'#a4481c',feed:'#965017',weed:'#7e5026',issue:'#983b22',level:'#75421f',timer:'#76502c',growth:'#76502c'};
+  const pinImages=new Map();
+  function drawMapGlyph(c,kind){
+    const stroke=(d,color='#fff2c2',width=1.65)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke(new Path2D(d))};
+    const fill=(d,color)=>{c.fillStyle=color;c.fill(new Path2D(d))};
+    c.lineJoin=c.lineCap='round';
+    switch(kind){
+      case 'water':{
+        const d='M0 -7 C-1 -5 -5.3 -1.2 -5.3 2 A5.3 5.3 0 0 0 5.3 2 C5.3 -1.2 1 -5 0 -7Z';
+        fill(d,'#5bc6ff');stroke(d,'#e4faff',1.45);stroke('M-3.1 2 Q-3.2 3.9 -1 4.7','#fff',1.45);break
+      }
+      case 'harvest':
+        stroke('M0 7 V-4','#ffd45d',1.45);
+        fill('M0 -8 Q-4 -5 0 -2 Q4 -5 0 -8 M-6 -4 Q-1 -4 0 1 Q-5 1 -6 -4 M6 -4 Q1 -4 0 1 Q5 1 6 -4 M-6 0 Q-1 0 0 5 Q-5 5 -6 0 M6 0 Q1 0 0 5 Q5 5 6 0','#ffe081');break;
+      case 'ready':
+        fill('M-6 -3 L0 -6.5 6 -3 0 .4Z','#ffd785');
+        stroke('M-6 -3 L0 -6.5 6 -3 V3.6 L0 7 -6 3.6Z M-6 -3 L0 .4 6 -3 M0 .4 V6.5','#fff2c2',1.35);
+        stroke('M-3 -4.7 L3 -1.3 V1.2','#fff7da',1.55);break;
+      case 'fire':
+        fill('M-5 5 C-9 0 -3 0 -4 -5 Q-2 -4 -2 -1 Q1 -4 -1 -8 C6 -5 8 3 4 6 Q0 9 -5 5','#ffbd40');
+        fill('M-1 7 Q-5 5 0 -1 Q1 1 2 2 L3 1 Q5 7 -1 7','#fff3b7');break;
+      case 'repair':
+        fill('M6 -3 A4.3 4.3 0 0 1 .8 1.8 L-3.6 6.4 A2.1 2.1 0 0 1 -6.4 3.6 L-1.8 -1 A4.3 4.3 0 0 1 3.2 -6.9 L.6 -4.2 1 -2 3.3 -1.2 6 -4Z','#fff2c2');
+        ellipse(c,-4.8,4.8,.85,.85,'#994421');break;
+      case 'feed':
+        fill('M-5 -2 A2.35 2.35 0 1 1 -2 -5 L5 2 A2.35 2.35 0 1 1 5 5 A2.35 2.35 0 1 1 2 5 L-5 -2 A2.35 2.35 0 1 1 -5 -5Z','#fff3cb');break;
+      case 'weed':
+        fill('M0 5 Q-6 1 -6 -4 Q-1 -3 0 3 Q0 -5 6 -6 Q6 2 0 5','#cfee94');
+        stroke('M-5 6 H5 M-6 -6 L6 6','#fff0ad',1.5);break;
+      default:stroke('M0 -6V1 M0 5V5.6','#fff5cd',2.8)
+    }
+  }
+  function mapPinArt(kind,label='',withMeter=false){
+    const key=kind+'|'+label+'|'+Number(withMeter);
+    let art=pinImages.get(key);if(art)return art;
+    const level=kind==='level',growth=kind==='growth',bar=kind==='timer'||growth,size=level?12:13;
+    const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+    const font='bold '+size+'px system-ui,sans-serif';
+    c.font=font;
+    const tw=label?Math.ceil(c.measureText(label).width):0;
+    const w=growth?27:bar?36:withMeter?52:level?Math.max(20,tw+10):22+(tw?tw+3:0);
+    const h=growth?7:bar?10:level?19:22,scale=3,bg=pinColors[kind];
+    canvas.width=(w+6)*scale;canvas.height=(h+9)*scale;
+    c.setTransform(scale,0,0,scale,3*scale,3*scale);
+    c.lineJoin='round';
+    const x=w/2;
+    round(c,-.8,.8,w+1.6,h+1.1,5.6,'#39230ed4');
+    const grad=c.createLinearGradient(0,0,0,h);
+    grad.addColorStop(0,level?'#a56b3a':'#ffffff21');grad.addColorStop(.5,'#fff6df00');grad.addColorStop(1,'#32160728');
+    round(c,-.6,-.6,w+1.2,h+1.2,5.6,'#f3d491','#67391d');
+    round(c,.8,.8,w-1.6,h-1.6,4.4,bg);round(c,1,1,w-2,h-2,4.2,grad);
+    if(!level&&!bar){
+      const notch=(d,s,dy)=>polygon(c,[{x:x-d,y:h-1},{x,y:h+dy},{x:x+d,y:h-1}],s);
+      notch(5.2,'#633617',5);notch(4,'#ffe0a2',3.6);notch(2.4,bg,1.8);
+      c.save();c.translate(11,h/2);drawMapGlyph(c,kind);c.restore()
+    }
+    if(tw){
+      c.font=font;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffefc2';
+      c.fillText(label,level?x:20+tw/2,h/2+.1)
+    }
+    const bx=growth?1.4:bar?2:20,bw=w-bx-(growth?1.4:2),bh=growth?3.5:4.2;
+    if(bar||withMeter)round(c,bx,(h-bh-1)/2,bw,bh+1,(bh+1)/2,'#432610');
+    art={canvas,w,h,bx,bw,bh};if(pinImages.size>=96)pinImages.clear();
+    pinImages.set(key,art);return art
+  }
+  // Connectivity is orthogonal and confined to one 16×16 plot.
+  function groupMapPins(pins){
+    const cells=new Map(),groups=[];
+    for(const entry of pins)cells.set(entry.b.x+entry.b.y*1024,entry);
+    for(const [cell,item] of cells){
+      cells.delete(cell);
+      const members=[item.b],cx=Math.floor(item.b.x/CHUNK),cy=Math.floor(item.b.y/CHUNK);
+      let sx=0,sy=0;
+      for(let i=0;i<members.length;i++){
+        const b=members[i];sx+=b.x;sy+=b.y;
+        for(const offset of [1,-1,1024,-1024]){
+          const at=b.x+1024*b.y+offset,other=cells.get(at);
+          if(!other||other.kind!==item.kind||other.label!==item.label||other.b.type!==b.type)continue;
+          if(Math.floor(other.b.x/CHUNK)!==cx||Math.floor(other.b.y/CHUNK)!==cy)continue;
+          cells.delete(at);members.push(other.b)
+        }
+      }
+      if(members.length>1){
+        // Pin a real member, even for an L-shaped or hollow cluster.
+        sx/=members.length;sy/=members.length;
+        let best=Infinity;
+        for(const b of members){
+          const d=(b.x-sx)**2+(b.y-sy)**2;
+          if(d<best){best=d;item.b=b}
+        }
+        item.members=members;
+        if(item.kind!=='level')item.label=String(members.length);
+        const inside=new Set(members.map(b=>b.x+b.y*1024)),edges=[];
+        for(const b of members){
+          const {x,y}=b;
+          if(!inside.has(x+y*1024-1024))edges.push(pt(x,y),pt(x+1,y));
+          if(!inside.has(x+y*1024+1))edges.push(pt(x+1,y),pt(x+1,y+1));
+          if(!inside.has(x+y*1024+1024))edges.push(pt(x+1,y+1),pt(x,y+1));
+          if(!inside.has(x+y*1024-1))edges.push(pt(x,y+1),pt(x,y))
+        }
+        item.edges=edges
+      }
+      groups.push(item)
+    }
+    return groups
+  }
   const ambientTypes=new Set(['mill','kennel','barn','coop','sheep','fountain','bakery','cheese','jam','house','cottage','fishery','pond_decor','sawmill','complex','automation','dairy']);
   class FarmWorld {
     constructor(canvas, options) {
       this.canvas=canvas; this.ctx=canvas.getContext('2d'); this.options=options; this.selectedId=null;
-      this.camera={x:8,y:7.8,zoom:.84}; this.hover=null; this.placement=null; this._pointers=new Map(); this._landCache=new Map();  this._effects=[]; this._observed=new Map(); this._index=new Map(); this._workerIndex=new Map();this._byId=new Map(); this._listeners=[]; this._indexStamp=-1; this._hadSize=false; this._lastState=null; this._lastTime=0;
+      this.camera={x:8,y:7.8,zoom:.84}; this.hover=null; this.placement=null; this._pointers=new Map(); this._landCache=new Map(); this._index=new Map(); this._workerIndex=new Map();this._byId=new Map(); this._listeners=[]; this._indexStamp=-1; this._hadSize=false; this._lastState=null; this._lastTime=0;
       this.theme='light';
       this.palette={
-        light:{ bg:'#accd7a', vig0:'#08402400', vig1:'#183d1910', grid:'#f4f2d839', ownedEdge:'#eeef99b8', foreignEdge:'#f0f3b43d', badgeBg:'#f9f2dce8', badgeBorder:'#e1dbc47a', badgeInk:'#2e5d39', badgeSub:'#6b8655', labelBg:'#f7f0dbef', labelBorder:'#fff8e1', labelInk:'#346a43', levelBg:'#e9d68a', levelBorder:'#fae9a1', levelInk:'#568541' },
-        dark:{ bg:'#213d27', vig0:'#00000000', vig1:'#00000066', grid:'#ffffff18', ownedEdge:'#a7dc7a66', foreignEdge:'#8fc07433', badgeBg:'#192a1dee', badgeBorder:'#2f4d2d55', badgeInk:'#dbe8d3', badgeSub:'#94bb89', labelBg:'#192a1df0', labelBorder:'#2f4d2d55', labelInk:'#d7e6cf', levelBg:'#34472f', levelBorder:'#445e38', levelInk:'#d7e6cf' }
+        light:{ bg:'#accd7a', vig0:'#08402400', vig1:'#183d1910', grid:'#f4f2d839', ownedEdge:'#eeef99b8', foreignEdge:'#f0f3b43d', badgeBg:'#f9f2dce8', badgeBorder:'#e1dbc47a', badgeInk:'#2e5d39', badgeSub:'#6b8655' },
+        dark:{ bg:'#213d27', vig0:'#00000000', vig1:'#00000066', grid:'#ffffff18', ownedEdge:'#a7dc7a66', foreignEdge:'#8fc07433', badgeBg:'#192a1dee', badgeBorder:'#2f4d2d55', badgeInk:'#dbe8d3', badgeSub:'#94bb89' }
       };
       canvas.style.touchAction='none'; canvas.setAttribute('aria-label','Карта фермы. Нажмите на объект, перетаскивайте карту для перемещения.'); canvas.setAttribute('role','application');
       this._bind(); this.resize();
@@ -4129,6 +4286,7 @@ return function(ctx,world,b,record,q,draw){
     }
     _land(s,cx,cy){const owned=s.lands?.[`${cx},${cy}`],cleared=owned?.cleared;const key=`${s.seed}|${cx},${cy}|${owned?1:0}|${Array.isArray(cleared)?cleared.length:Object.keys(cleared||{}).length}`;if(!this._landCache.has(key)){if(this._landCache.size>=512)this._landCache.delete(this._landCache.keys().next().value);this._landCache.set(key,G.FC.landInfo(s,cx,cy));}return this._landCache.get(key);}
     _pick(screen){
+      const badge=this._mapHit(screen);if(badge)return badge;
       const s=this.options.getState(),p=this._world(screen),x=Math.floor(p.x),y=Math.floor(p.y),cx=Math.floor(x/CHUNK),cy=Math.floor(y/CHUNK);
       if(!G.FC.inWorld(cx,cy))return {x,y,cx,cy,outside:true,owned:false,buildingId:null,nature:null};
       const land=this._land(s,cx,cy);let b=null,nature=null;
@@ -4151,7 +4309,6 @@ return function(ctx,world,b,record,q,draw){
         for(const b of s.buildings||[]){this._byId.set(b.id,b);if(G.FC.fenceLevel(b))this._fenceNeighbors.set(b.x+','+b.y,b);const key=`${Math.floor(b.x/CHUNK)},${Math.floor(b.y/CHUNK)}`;if(!this._index.has(key))this._index.set(key,[]);this._index.get(key).push(b);}
       }
       if(rebuild){
-        for(const id of this._observed.keys())if(!this._byId.has(id))this._observed.delete(id);
         if(this._modelCache?.size){
           const used=new Set();
           for(const b of this._byId.values())used.add([b.type,b.level,b.rotation].join('|'));
@@ -4184,6 +4341,7 @@ return function(ctx,world,b,record,q,draw){
       return w;
     }
     _resetScene(){
+      this._pinSet=null;this._pinHits=[];
       for(const canvas of this._layerPool||[])canvas.width=canvas.height=0;
       this._layerPool=[];this._layerView=null;this._runs=null;
       this._grass=null;this._groundKey=null;
@@ -4204,7 +4362,7 @@ return function(ctx,world,b,record,q,draw){
       trimImages(performance.now(),this,true);
     }
     sceneChanges(s,clock){
-      if(this._activeMotion||this._ambientMotion||clock>=this._animalWake)return true;
+      if(this._activeMotion||this._ambientMotion||clock>=this._animalWake||this._pinSet?.validUntil<=Date.now())return true;
       if(this._drawnTime===s.time)return false;
       const view=this._viewGeometry;
       if(!view||view.rev!==G.FC.layoutRevision(s)||view.roads!==G.FC.roadLayout(s)||this._eventSeen!==s.event?.type)return true;
@@ -4228,7 +4386,7 @@ return function(ctx,world,b,record,q,draw){
       paintEpoch++;trimImages(now,this);this._inFrame=true;
       if(this._lastState!==s||s.time<this._lastTime){
         this._lastState=s;this._resetScene();
-        this._observed.clear();this._effects=[];this._indexStamp=-1;
+        this._indexStamp=-1;
       }
       this._animalWake=Infinity;
       this._lastTime=s.time; this._time=Number.isFinite(visualTime)?visualTime:Number(s.time)||0;this._s=s;const layoutRevision=G.FC.layoutRevision(s);this._reindex(s,layoutRevision);const landCount=Object.keys(s.lands||{}).length;if(this._landCount!==landCount){this._landCount=landCount;this._landCache.clear();}
@@ -4336,9 +4494,9 @@ return function(ctx,world,b,record,q,draw){
       this._visibleWater=false;
       for(const o of ponds)this._nature(c,o.data,s.seed);
       for(const b of sceneKey.shadows)if(this._inViewport(b.x,b.y,b.w,b.h,sceneKey.bounds))this._structureShadow(c,b);
-      // Plots and their badges belong below people; tall scenery keeps depth sorting.
+      // Paint crops below people and draw the map pins after scenery.
       let spraying=false;
-      const grouped=this._plotPass(c,visibleBeds),watchBeds=!this.options.getMode?.()||this.options.multi?.();
+      const grouped=this._plotPass(c,visibleBeds);
       for(const b of visibleBeds){
         if(grouped)this._plotPlants(c,b);else this._building(c,b);
         const when=G.FC.towerSprays.get(b);
@@ -4357,18 +4515,16 @@ return function(ctx,world,b,record,q,draw){
             c.restore()
           }
         }
-        if(watchBeds)this._watch(b)
       }
-      for(const b of visibleBeds){if(this.options.chosen?.(b.id))tile(c,b.x,b.y,1,1,'#ffdc385e','#fff79a',2.4);if(!this.options.getMode?.())this._status(c,b,pal);}
+      for(const b of visibleBeds){if(this.options.chosen?.(b.id))tile(c,b.x,b.y,1,1,'#ffdc385e','#fff79a',2.4);}
       const ordered=this._orderPeople(objects,people,sceneKey);
-      this._activeMotion=spraying||people.some(p=>p.data.moving||p.data.visual?.until>this._time)||this._effects.length>0;
+      this._activeMotion=spraying||people.some(p=>p.data.moving||p.data.visual?.until>this._time);
       this._ambientMotion=people.length>0||coastal||this._visibleWater||/rain|дожд|pest/.test(s.event?.type)||visibleTall.some(b=>this._animated(b))||visibleBeds.some(b=>b.plant?.watered&&z>=.6);
       this._eventSeen=s.event?.type;this._drawnTime=s.time;
       this._hadDynamic=!this._ambientMotion&&(visibleBeds.some(b=>b.plant||b.upgrade||b.weedStage)||visibleTall.some(b=>b.queue?.length||b.upgrade||b.constructionUntil>s.time||Object.keys(b.output||{}).length));
       this._paintScenery(c,ordered,s);
       for(const land of lands)if(!land.owned)this._landBadge(c,land,pal);
-      for(const b of visibleTall){if(b.type==='orchard'&&!this.options.getMode?.())this._watch(b);if(!this.options.getMode?.())this._status(c,b,pal);}
-      if(!this.options.multi?.())this._selectionLabel(c,selected,pal);
+      this._mapPins(c,s,sceneKey);
       const plan=this.options.preview?.();
       if(plan){
         for(const v of plan.tiles){
@@ -4377,7 +4533,7 @@ return function(ctx,world,b,record,q,draw){
         }
       }else if(this.placement&&this.hover&&!this.options.hand())this._ghost(c,s);
       else if(this.hover&&!this._drag){const x=Math.floor(this.hover.x),y=Math.floor(this.hover.y);if(s.lands?.[`${Math.floor(x/16)},${Math.floor(y/16)}`])tile(c,x,y,1,1,'#faf0c014','#faefc166',1);}
-      this._particles(c);c.restore();this._weather(c,s);
+      c.restore();this._weather(c,s);
       const tracking=this.options.tracked?.(),person=tracking&&s.workers.find(a=>a.id===tracking);
       if(person){
        const w=this._displayWorker(person,workerAlpha),p=this._screen(pt(w.x+.5,w.y+.5));
@@ -4482,11 +4638,8 @@ return function(ctx,world,b,record,q,draw){
           else c.drawImage(layer,dx-padding,dy-padding);
           c.restore();
         }
-        for(;i<j;i++){
-          const o=list[i];
-          if(!layer)this._paintObject(c,o,s);
-          if(o.kind==='building'&&o.data.type!=='plot')this._watch(o.data);
-        }
+        if(layer)i=j;
+        else for(;i<j;i++)this._paintObject(c,list[i],s);
       }
       this._runs=next;
       if(pool.length>limit)pool.length=limit;
@@ -6585,57 +6738,180 @@ return function(ctx,world,b,record,q,draw){
       }
       c.restore();
     }
-    _selectionLabel(c,b,pal){
-      if(!b||this.placement)return;const d=G.FC.BUILDINGS[b.type]||{},w=b.w||d.w||1,h=b.h||d.h||1,z=b.type==='plot'?31:b.type==='kennel'?60:b.type==='office'?112:b.type==='tower'?towerTop(b)+15:d.category==='decoration'?40:88,q=pt(b.x+w/2,b.y+h/2,z),name=`${G.FC.fenceLevel(b)?(b.type==='gate'?'Ворота':'Забор')+' · '+G.FC.FENCE_LEVELS[G.FC.fenceLevel(b)-1]:d.name||'Постройка'} · ур. ${G.FC.fenceLevel(b)||b.level||1}`;c.font='600 11px system-ui';const width=c.measureText(name).width+22;round(c,q.x-width/2,q.y-12,width,24,9,pal.labelBg,pal.labelBorder);c.fillStyle=pal.labelInk;c.textAlign='center';c.fillText(name,q.x,q.y+4);
+    noteBuilt(b){
+      // A new bed is usable immediately. Animate only the manual placement, never a reload.
+      if(b?.type!=='plot')return;
+      (this._freshSoil??=new WeakMap()).set(b,this.options.getState().time);
+      this._pinSet=null;this._needsDraw=true
     }
-    _badgeArt(text,color,pal){
-      const scale=Math.min(5,Math.max(1,Math.ceil(this._assetScale||this.dpr*this.camera.zoom)));
-      if(this._iconScale!==scale||this._iconPalette!==pal){
-        this._iconScale=scale;this._iconPalette=pal;this._badgeCache=new Map()
+    _workSites(c,sites,r){
+      const time=this._time,light=this.economy||this._zoomFrame||this.camera.zoom<.55;
+      c.save();
+      const alpha=c.globalAlpha;
+      for(const b of sites){
+        const born=this._freshSoil?.get(b);
+        const fresh=born!=null&&time-born<.85;
+        if(!fresh&&born!=null)this._freshSoil.delete(b);
+        if(b.incident||(!fresh&&!(b.constructionUntil>time||b.upgrade?.end>time)))continue;
+        const w=b.w||1,h=b.h||1;
+        const x=(b.x+w-b.y-h)*TW/2,y=(b.x+w+b.y+h)*TH/2;
+        if(x-w*29>r.right+20||x+h*29<r.left-20||y<r.top-16||y-15*Math.max(w,h)>r.bottom+40)continue;
+        this._ambientMotion=true;
+        const seed=hash(b.x,b.y,125);
+        if(b.type==='plot'){
+          // Turn the soil without imitating a sprout or covering the planted crop.
+          const age=fresh?Math.max(0,(time-born)/.85):(time*.79+seed)%1;
+          if(fresh)this._activeMotion=true;
+          for(let i=0;i<(light?4:7);i++){
+            const rand=hash(b.x,b.y,i),p=(age-.055*((i+3)%7))/.62;
+            if(p<=0||p>=1)continue;
+            const size=(i%3===0?1.7:.8)+rand*1.06,side=i%2?1:-1;
+            const X=x+side*(4+rand*10+p*5),Y=y-6-rand*5-(8+rand*8)*4*p*(1-p);
+            c.globalAlpha=alpha*Math.min(1,p*8,(1-p)*4);
+            c.beginPath();c.moveTo(X-size,Y);c.lineTo(X-size*.42,Y-size*.78);
+            c.lineTo(X+size*.6,Y-size*.55);c.lineTo(X+size,Y+size*.29);c.lineTo(X-size*.4,Y+size*.78);
+            c.closePath();c.fillStyle='#653919';c.fill();
+            ellipse(c,X-size*.12,Y-size*.3,size*.62,size*.37,i%3?'#ae7140':'#ca8d4e');
+            if(!light)ellipse(c,X-side*(size+1.5),Y+2.6,.69,.61,'#774123')
+          }
+          continue
+        }
+        // Alternate the two front edges of the actual rotated footprint.
+        // The tower legs stand well inside its tile boundary.
+        const small=w+h===2,n=light?2:small?3:4;
+        const inset=b.type==='tower'?15:small?2:4;
+        for(let i=0;i<n;i++){
+          const phase=(time*.68+seed+i/n)%1,side=i%2?1:-1;
+          const v=((side>0?h:w)-inset/TH)*(.14+.46*hash(b.x,b.y,i+2));
+          const size=(small?22:34)*(.57+.76*phase);
+          const cx=x+side*(v*29+4*phase),cy=y-v*15-inset-phase*(small?7:11);
+          c.globalAlpha=alpha*.78*Math.sin(phase*Math.PI);
+          c.drawImage(workPuff(i%3),cx-size*.5,cy-size*.5,size,size)
+        }
       }
-      const key=(color||'level')+text,cache=this._badgeCache;
-      const hit=cache.get(key);if(hit)return hit;
-      const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
-      c.font='700 8px system-ui';
-      const labelWidth=color?20:Math.max(14,c.measureText(text).width+7),w=Math.ceil(labelWidth+8);
-      canvas.width=w*scale;canvas.height=28*scale;
-      c.setTransform(scale,0,0,scale,w*scale/2,14*scale);c.lineJoin='round';c.lineCap='round';
-      if(color){
-        const p={x:0,y:0};round(c,p.x-10,p.y-10,20,20,8,color,'#faeec4dd');c.font='bold 12px system-ui';c.textAlign='center';c.fillStyle='#faeab9';if(text==='🛡'){c.beginPath();c.moveTo(p.x-4.5,p.y-5);c.quadraticCurveTo(p.x,p.y-3,p.x+4.5,p.y-5);c.lineTo(p.x+4,p.y+1);c.quadraticCurveTo(p.x+3,p.y+4,p.x,p.y+6);c.quadraticCurveTo(p.x-3,p.y+4,p.x-4,p.y+1);c.closePath();c.strokeStyle='#faeab9';c.lineWidth=1.4;c.stroke();}else c.fillText(text,p.x,p.y+4);
-      }else{
-        round(c,-labelWidth/2,-7,labelWidth,14,5,pal.levelBg,pal.levelBorder);
-        c.fillStyle=pal.levelInk;c.textAlign='center';c.font='700 8px system-ui';c.fillText(text,0,3)
-      }
-      const art={canvas,w,labelWidth};if(cache.size>=80)cache.delete(cache.keys().next().value);
-      cache.set(key,art);return art
+      c.restore()
     }
-    _status(c,b,pal){
-      if(b.type!=='plot'){
-        const r=this._viewGeometry.bounds,p=pt(b.x+b.w/2,b.y+b.h/2),pad=80+(b.w+b.h)*15;
-        if(p.x+pad<r.left||p.x-pad>r.right||p.y+pad<r.top||p.y-195>r.bottom)return
+    _mapData(s,view,mode,detail){
+      const prior=this._pinSet;
+      if(prior?.view===view&&prior.mode===mode&&prior.detail===detail&&
+        prior.time===s.time&&prior.jobs===s.workOrders&&prior.count===s.workOrders?.length&&
+        prior.validUntil>Date.now())return prior;
+      const hot=[],regular=[],compact=[],levels=[],timers=[],sites=[];
+      const now=Date.now(),clock=s.time,group=!detail,all=mode==='actions',showLevels=mode==='levels';
+      let validUntil=Infinity;
+      for(const b of view.buildings){
+        const plot=b.type==='plot',building=b.constructionUntil>clock,upgrading=b.upgrade?.end>clock;
+        if(building||upgrading||this._freshSoil?.has(b))sites.push(b);
+        if(mode==='none')continue;
+        if(b.incident){
+          hot.push({b,kind:b.incident.type==='fire'?'fire':'repair'});
+          continue
+        }
+        const decor=G.FC.BUILDINGS[b.type]?.category==='decoration';
+        if(showLevels){
+          const fence=G.FC.fenceLevel(b),road=G.FC.roadLevel(b);
+          if(road||fence ? !detail : decor)continue;
+          const item={b,kind:'level',label:String(road||fence||b.level||1)};
+          if(group&&plot)compact.push(item);
+          else levels.push(item);
+          continue
+        }
+        if(decor||building)continue;
+        if(plot){
+          if(!all&&mode!=='beds')continue;
+          const p=b.plant;
+          if(G.FC.pendingCount(s,b))continue;
+          const kind=p&&!p.watered?'water':p&&p.end<=clock?'harvest':'';
+          if(kind)(group?compact:regular).push({b,kind});
+          else if(!all&&G.FC.weedStage(b))regular.push({b,kind:'weed'});
+          else if(!all&&p&&detail)timers.push({b,kind:'growth',meter:p});
+          continue
+        }
+        if(b.type==='kennel'){
+          if(all&&b.dogFedUntil>now)validUntil=Math.min(validUntil,b.dogFedUntil);
+          else if(all)regular.push({b,kind:'feed'});
+          continue
+        }
+        if(b.type==='office'&&all&&b.plan?.length&&G.FC.officeMessages.get(b))regular.push({b,kind:'issue'});
+        if((!all&&mode!=='shops')||b.type==='market')continue;
+        let ready=false;
+        for(const k in b.output)if(b.output[k]>0){ready=true;break}
+        if(ready&&G.FC.pendingCount(s,b))ready=!G.FC.pendingWork(s,b).some(j=>j.action==='collect');
+        const meter=mode==='shops'?b.queue?.[0]:null;
+        if(ready)regular.push({b,kind:'ready',meter});
+        else if(meter)timers.push({b,kind:'timer',meter})
       }
-      const d=G.FC.BUILDINGS[b.type]||{};if(d.category==='decoration')return;
-      const w=b.w||d.w||1,h=b.h||d.h||1,p=pt(b.x+w/2,b.y+h/2,b.type==='plot'?14:b.type==='kennel'?35:b.type==='office'?105:b.type==='tower'?towerTop(b)+6:68),out=b.type==='plot'?0:Object.values(b.output||{}).reduce((a,n)=>a+(Number(n)||0),0),construction=(b.constructionUntil||0)>this._time,upgrade=b.upgrade&&b.upgrade.end>this._time;
-      if(b.type==='kennel')p.x-=9;
-      let text='',color='#2d8d60',bar=null;
-      if(b.type==='office'&&!construction&&(G.FC.officeMessages.get(b)&&b.plan?.length||G.FC.officeIncident(this.options.getState(),b))){text='!';color='#a94023'}
-      else if(b.incident){text=b.incident.type==='fire'?'🔥':'🔧';color=b.incident.type==='fire'?'#b14d2c':'#a27c37';}
-      else if(construction||upgrade){text=upgrade?'↑':'⌁';color='#b48a31';const u=b.upgrade||{};bar=upgrade?clamp(1-(u.end-this._time)/Math.max(1,u.duration??Math.min(G.FC.TUNING.upgradeSecondsMax,G.FC.TUNING.upgradeSecondsBase+u.toLevel*G.FC.TUNING.upgradeSecondsLevel)),0,1):null;}
-      else if(b.plant){if(!b.plant.watered){text='💧';color='#489db2';}else if(b.plant.end<=this._time){text='✓';color='#60991b';}else{bar=clamp((this._time-b.plant.start)/Math.max(1,b.plant.end-b.plant.start),0,1);color=b.plant.watered?'#489db2':'#7faa43';}}
-      else if(b.type==='kennel'){text=(b.dogFedUntil||0)>Date.now()?'🛡':'!';color=(b.dogFedUntil||0)>Date.now()?'#289161':'#b48a31';}
-      else if(out>0){text=b.type==='market'?'…':'✓';color='#289161';}
-      else if(b.queue?.length){const q=b.queue[0];bar=clamp((this._time-q.start)/Math.max(1,q.duration||q.end-q.start),0,1);text='';color='#8ea090';}
-      if(text){
-        const icon=this._badgeArt(text,color,pal);
-        c.drawImage(icon.canvas,p.x-icon.w/2,p.y-14,icon.w,28)
+      const merged=compact.length?groupMapPins(compact):[];
+      const pins=hot.concat(regular,levels,merged,timers);
+      for(const pin of pins){
+        const {b,kind,label,meter}=pin,flat=b.type==='plot'||G.FC.roadLevel(b)||G.FC.fenceLevel(b);
+        pin.anchor=flat?pt(b.x+.5,b.y+.5,1):pt(b.x+(b.w||1)-.23,b.y+(b.h||1)-.23);
+        pin.lift=flat?(kind==='level'?1:6):(kind==='level'?11:15);
+        pin.art=mapPinArt(kind,label,kind==='ready'&&!!meter)
       }
-      else if(bar!==null){round(c,p.x-15,p.y+3,30,5,2.5,'#f8f0dcbf');if(bar>.01)round(c,p.x-14,p.y+4,28*bar,3,1.5,color);}
-      if((b.level||1)>1){
-        const icon=this._badgeArt(G.FC.fmt?.(b.level)||String(b.level),null,pal);
-        const q=b.type==='kennel'?{x:p.x+30+icon.labelWidth/2,y:p.y}:pt(b.x+w-.12,b.y+h*.8,5);
-        c.drawImage(icon.canvas,q.x-icon.w/2,q.y-14,icon.w,28)
+      return this._pinSet={view,mode,detail,pins,sites,time:clock,jobs:s.workOrders,count:s.workOrders?.length,validUntil}
+    }
+    _mapPins(c,s,view){
+      const blocked=this.placement||this.options.getMode?.()||this.options.visiting?.();
+      const mode=blocked?'none':this.layerMode||'actions',z=this.camera.zoom;
+      // The level of detail changes only once the gesture has settled, with a dead band.
+      if(!this._zoomFrame||this._pinDetail===undefined)this._pinDetail=z>=(this._pinDetail ? .98 : 1.13);
+      const {pins,sites}=this._mapData(s,view,mode,this._pinDetail);
+      this._pinHits??=[];this._pinHits.length=0;
+      const bounds=view.bounds;
+      if(sites.length)this._workSites(c,sites,bounds);
+      if(!pins.length)return;
+      const sz=clamp(.54+.42*z,.73,1.12)/z;
+      const used=this._pinRows??=new Map();used.clear();
+      const picked=this.selectedId;
+      for(const pin of pins){
+        const {b,kind,anchor,art,meter,edges}=pin;
+        const x=anchor.x,y=anchor.y-pin.lift*sz;
+        if(x<bounds.left-30*sz||x>bounds.right+30*sz||y<bounds.top-20*sz||y>bounds.bottom+20*sz)continue;
+        const width=art.w*sz,height=art.h*sz,urgent=kind==='fire'||kind==='repair';
+        if(edges||kind==='harvest'||kind==='water'&&b.id===picked){
+          c.beginPath();
+          if(edges){
+            for(let i=0;i<edges.length;i+=2){c.moveTo(edges[i].x,edges[i].y);c.lineTo(edges[i+1].x,edges[i+1].y)}
+          }else{
+            const p=pt(b.x,b.y);c.moveTo(p.x,p.y);c.lineTo(p.x+29,p.y+15);c.lineTo(p.x,p.y+30);c.lineTo(p.x-29,p.y+15);c.closePath()
+          }
+          c.strokeStyle=kind==='level'?'#ffe9b6aa':kind==='water'?'#9ee3f9eb':'#ffe688e6';c.lineWidth=(kind==='level'?1.1:1.6)*sz;c.stroke()
+        }
+        const band=Math.floor(y/(30*sz));
+        let overlap=false;
+        if(!urgent)for(let k=band-1;k<=band+1&&!overlap;k++){
+          const row=used.get(k);if(!row)continue;
+          for(const a of row)if(Math.abs(x-a.x)<(a.width+width)/2+sz&&Math.abs(y-a.y)<(a.height+height)/2+2*sz){overlap=true;break}
+        }
+        if(overlap)continue;
+        const hit={x,y,width,height,pin};
+        let row=used.get(band);if(!row)used.set(band,row=[]);
+        row.push(hit);this._pinHits.push(hit);
+        const left=x-width/2,top=y-height/2;
+        c.drawImage(art.canvas,left-3*sz,top-3*sz,(art.w+6)*sz,(art.h+9)*sz);
+        if(meter){
+          const f=clamp((this._time-meter.start)/Math.max(.01,meter.end-meter.start),0,1);
+          if(f>0)round(c,left+art.bx*sz,y-art.bh*.5*sz,art.bw*sz*f,art.bh*sz,art.bh*.5*sz,'#ffe177')
+        }
       }
-      if(construction){const base=pt(b.x+w*.5,b.y+h,3);line(c,[{x:base.x-20,y:base.y},{x:base.x+20,y:base.y}],'#f0c247',4);line(c,[{x:base.x-18,y:base.y-4},{x:base.x-14,y:base.y+4}],'#a18c36',3);line(c,[{x:base.x-3,y:base.y-4},{x:base.x+1,y:base.y+4}],'#a18c36',3);line(c,[{x:base.x+12,y:base.y-4},{x:base.x+16,y:base.y+4}],'#a18c36',3);}
+    }
+    _mapHit(screen){
+      if(this.placement||this.options.getMode?.()||this.options.visiting?.()||this._pinSet?.view!==this._viewGeometry)return;
+      let best,score=Infinity;
+      for(const hit of this._pinHits||[]){
+        const p=this._screen(hit),dx=Math.abs(screen.x-p.x),dy=Math.abs(screen.y-p.y);
+        if(dx>hit.width*this.camera.zoom/2+3||dy>hit.height*this.camera.zoom/2+4)continue;
+        const d=dx*dx+dy*dy;
+        if(d<score){score=d;best=hit.pin}
+      }
+      if(!best||this._byId.get(best.b.id)!==best.b)return;
+      const {b,kind,members}=best,x=b.x,y=b.y,cx=Math.floor(x/CHUNK),cy=Math.floor(y/CHUNK);
+      const hit={x,y,cx,cy,landKey:cx+','+cy,owned:true,buildingId:b.id,nature:null};
+      if(members&&(kind==='water'||kind==='harvest')){
+        hit.group=members.map(b=>b.id);hit.action=kind
+      }
+      return hit
     }
     _ghost(c,s){
       const p=this.placement,type=p.type||(s.buildings||[]).find(b=>b.id===p.moveId)?.type,d=G.FC.BUILDINGS[type];if(!d)return;
@@ -6647,20 +6923,7 @@ return function(ctx,world,b,record,q,draw){
       c.save();c.globalAlpha=.52;this._building(c,{id:'__ghost',type,x,y,w,h,rotation,level:(s.buildings||[]).find(b=>b.id===p.moveId)?.level||1,queue:[],output:{}},true);c.restore();
       const q=pt(x+w/2,y+h/2,92),text=ok?'Нажмите, чтобы разместить':this._previewResult?.reason||'Место занято';c.font='600 11px system-ui';let label=text;if(label.length>52)label=label.slice(0,49)+'…';const width=c.measureText(label).width+22;round(c,q.x-width/2,q.y-12,width,25,9,ok?'#edf0d3f5':'#faddb9f5',color);c.fillStyle=ok?'#407636':'#9e4015';c.textAlign='center';c.fillText(label,q.x,q.y+4);
     }
-    _watch(b){
-      const old=this._observed.get(b.id),crop=b.plant?.crop||null,remaining=b.plant?.remaining||0,
-        water=!!b.plant?.watered,level=b.level||1,constructing=(b.constructionUntil||0)>this._time;
-      let out=0;if(b.output)for(const id in b.output)out+=+b.output[id]||0;
-      if(old&&old.crop===crop&&old.remaining===remaining&&old.water===water&&old.level===level&&old.out===out&&old.constructing===constructing)return;
-      const current={crop,remaining,water,level,out,constructing},x=b.x+(b.w||1)/2,y=b.y+(b.h||1)/2;
-      if(old){let text=null,color='#f2cd4b';if(old.crop&&!current.crop){text='Урожай';color='#f3d14b';}else if(!old.crop&&current.crop){text='Посажено';color='#a9da7c';}else if(old.crop&&current.crop&&current.crop!==old.crop){text='Новый посев';color='#a9da7c';}else if(current.crop&&old.remaining>current.remaining){text='Часть урожая';color='#f3d14b';}else if(!old.water&&current.water){text='Полив';color='#78d0e3';}else if(old.level<current.level){text='Улучшено';color='#e9d66f';}else if(current.out>old.out){text='Готово';color='#b6e392';}else if(current.out<old.out){text='На склад';color='#c3e6a6';}else if(old.constructing&&!current.constructing){text='Построено';}
-        if(text){this._effects.push({x,y,text,color,start:this._time});if(this._effects.length>50)this._effects.shift();}}
-      this._observed.set(b.id,current);if(this._observed.size>800)this._observed.delete(this._observed.keys().next().value);
-    }
-    _particles(c){
-      if(!this._effects.length)return;while(this._effects.length&&this._time-this._effects[0].start>=1.7)this._effects.shift();if(this.options.multi?.())return;
-      for(const e of this._effects){const t=this._time-e.start,p=pt(e.x,e.y,30+t*20);c.save();c.globalAlpha=clamp(1-t/1.7,0,1);c.font='700 12px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#3d7027';c.strokeText(e.text,p.x,p.y);c.fillStyle='#fae8ab';c.fillText(e.text,p.x,p.y);for(let i=0;i<6;i++){const a=i*Math.PI/3;ellipse(c,p.x+Math.cos(a)*(7+t*12),p.y+11+Math.sin(a)*(3+t*6),1.7,1.7,e.color);}c.restore();}
-    }
+
     _weather(c,s){
       const event=s.event?.type||'';if(/rain|дожд/.test(event)){
         c.fillStyle='#689e9912';c.fillRect(0,0,this.width,this.height);
@@ -7458,6 +7721,7 @@ function resetMode(){stopGesture();ux.follow=null;ux.item='';lists.clear();ux.is
 function dismiss(){resetMode();hidePanel();section='farm';render(true)}
 function back(){
  if(modalOpen)return closeModal();
+ if(!$('layerMenu').hidden)return showMapLayers(false,true);
  if(ux.multi&&ux.plotFilters){ux.plotFilters=false;return render(true)}if(ux.plan){ux.plan=null;renderPlacement();world._needsDraw=true;return}if(ux.hand){ux.hand=false;if(placement)renderPlacement();return render(true)}if(visible()&&section==='inventory'&&ux.item){ux.item='';render(true);return}
  if(placement){cancelPlacement();if(!arranging)showPanel();return render(true)}
  if(visible()&&ux.from){const f=ux.from;ux.from=null;selectedId=world.selectedId=null;section=f;ux.tab='main';return render(true)}
@@ -7469,16 +7733,51 @@ function focusCard(b,tab='main'){
  const from=visible()&&section!=='farm'?section:null;
  resetMode();ux.from=from;section='farm';selectedId=world.selectedId=b.id;ux.tab=tab;showPanel();render(true)
 }
-function describe(b){return h(FC.BUILDINGS[b.type].name)+' · ур. '+b.level}
+const mapLayerButtons=[...$('layerMenu').querySelectorAll('[data-action="mapLayer"]')];
+const layerNames=new Map(mapLayerButtons.map(el=>[JSON.parse(el.dataset.p).key,el.textContent]));
+function setMapLayer(key,remember=false){
+ if(!layerNames.has(key))key='actions';
+ world.layerMode=key;world._pinSet=null;world._pinHits=[];world._needsDraw=true;
+ const opener=$('mapLayers'),name='Слои карты · '+layerNames.get(key);
+ opener.title=name;opener.setAttribute('aria-label',name);
+ opener.toggleAttribute('data-filtered',key!=='actions');
+ for(const el of mapLayerButtons)el.setAttribute('aria-pressed',String(JSON.parse(el.dataset.p).key===key));
+ if(remember){savePreferences({mapLayer:key});wakeFrame()}
+}
+function showMapLayers(open,restoreFocus=false){
+ const menu=$('layerMenu'),button=$('mapLayers');
+ if(menu.hidden===!open)return;
+ menu.hidden=!open;button.setAttribute('aria-expanded',String(open));
+ if(restoreFocus)button.focus({preventScroll:true});
+ syncBack()
+}
+document.addEventListener('pointerdown',e=>{
+ if($('layerMenu').hidden||e.target.closest('#mapLayers,#layerMenu'))return;
+ showMapLayers(false);
+ if(e.target===$('world')){e.preventDefault();e.stopPropagation()}
+},true);
+function selectMapGroup(hit){
+ const ids=hit.group.filter(id=>{const b=by(id);return b?.type==='plot'&&eligible(b,hit.action)});
+ if(ids.length)beginPlots(ids);
+ else {world._needsDraw=true;wakeFrame()}
+}
+function quickMeter(b){
+ const u=b.upgrade,clock=state.time;
+ if(b.constructionUntil>clock)return progress(b.constructionUntil,b.constructionUntil-(b.constructionDuration??FC.BUILDINGS[b.type].constructionSeconds),'gold');
+ if(u?.end>clock)return progress(u.end,u.end-(u.duration??Math.min(FC.TUNING.upgradeSecondsMax,FC.TUNING.upgradeSecondsBase+u.toLevel*FC.TUNING.upgradeSecondsLevel)),'gold');
+ if(b.incident)return '';
+ const q=b.plant?.watered?b.plant:b.queue?.[0];
+ return q?.end>clock?progress(q.end,q.start):''
+}
 function quickCard(b){
  const id=b.id,p={id},jobs=FC.pendingWork(state,b);
  const j=jobs.find(x=>x.action==='repair'||x.action==='extinguish')||jobs[0];
- let title=describe(b),out='',extra='';
+ let title=h(buildingTitle(b))+' · ур. '+(FC.roadLevel(b)||FC.fenceLevel(b)||b.level),out='',extra='';
  if(arranging){
   out=btn('Перенести','moveStart',p)+(FC.roadLevel(b)?'':btn('↻ Повернуть','rotateBuilding',p,'ghost'))+(b.type==='house'?'':btn('Снести','demolishPreview',p,'danger'));
   return title+wrap(out+btn('Готово','uxClose',{},'secondary'))
  }
- if(b.constructionUntil>state.time)extra='Стройка · '+secs(b.constructionUntil-state.time);
+ if(b.constructionUntil>state.time)extra='Стройка · '+remaining(b.constructionUntil);
  else if(b.incident&&!['repair','extinguish'].includes(j?.action)){
   const fire=b.incident.type==='fire',a=fire?'extinguish':'repair',q=FC.incidentCost(b,a,state);
   out=btn((fire?''+mark('water')+' Потушить':''+mark('breakdown')+' Починить')+' · '+Object.entries(q).map(([k,n])=>n+(productArt(k))).join(' '),a,p)
@@ -7495,10 +7794,9 @@ function quickCard(b){
   const c=b.plant;
   if(!c)out=btn(''+mark('plant')+' Посадить','uxDetails',p);
   else{
-   title=h(FC.CROPS[c.crop].name);
    if(ripe(b))out=btn(''+mark('harvest')+' Собрать','harvest',p);
    else if(!c.watered)out=btn(''+mark('water')+' Полить','water',p);
-   else{extra=secs(c.end-state.time);if(!c.fertilized)out+=btn('Удобрить','fertilize',p)}
+   else{extra=remaining(c.end);if(!c.fertilized)out+=btn('Удобрить','fertilize',p)}
   }
   if(FC.weedStage(b))out+=btn('Прополоть','weed',p)
  }else if(b.type==='well')out=btn('Набрать воды','well',p);
@@ -7507,19 +7805,22 @@ function quickCard(b){
  else if(FC.BUILDINGS[b.type].recipes.length){
   const n=sumGoods(b.output),q=b.queue[0],rs=FC.recipesFor(state,b),r=rs.find(x=>x.id===b.settings.recipe&&x.available)||rs.find(x=>x.available);
   if(n)out+=btn('Забрать · '+fmt(n),'collect',p);
-  if(q)extra=h(q.name||FC.RECIPES[q.recipe]?.name||'Партия')+' · '+secs(Math.max(0,q.end-state.time));
+  if(q)extra=h(q.name||FC.RECIPES[q.recipe]?.name||'Партия')+' · '+remaining(q.end);
   if(q)out+=btn('Очередь · '+b.queue.length,'uxDetails',p);else if(r&&!n)out+=btn('▶ '+h(r.name),'uxRun',{id,recipe:r.id,count:1,fast:true});else if(!n)out+=btn('Рецепты','uxDetails',p)
  }
  if(b.type==='plot')out+=btn('Выделить','uxMulti',p,'ghost');
  if(ux.issue&&attention()[ux.issue].some(other=>other.id!==b.id))out+=btn('Далее →','uxJump',{k:ux.issue},'ghost');
- return '<b>'+title+'</b> '+extra+wrap(out+btn('Подробнее','uxDetails',p,'ghost')+btn('✕','uxClose',{},'ghost'))
+ if(b.upgrade?.end>state.time&&!b.incident)extra='Улучшение до ур. '+b.upgrade.toLevel+' · '+remaining(b.upgrade.end);
+ return '<div class="quickInfo"><b>'+title+'</b>'+(extra?'<span>'+extra+'</span>':'')+'</div>'+quickMeter(b)+wrap(out+btn('Подробнее','uxDetails',p,'ghost')+btn('✕','uxClose',{},'ghost'))
 }
 function renderDock(){
  const el=$('dock'),b=selectedId&&by(selectedId);
  const hidden=!!(visitState||placement||visible()||!(ux.follow||arranging||ux.multi||ux.quick&&b));
+ if(!hidden||placement||visitState||visible()&&innerWidth<981||modalOpen)showMapLayers(false);
  if(hidden!==el.hidden)el.hidden=hidden;
  $('stage').classList.toggle('tools',!el.hidden||!!placement);
  if(!el.hidden)updateMarkup(el,ux.follow?followDock():ux.multi?multiCard():ux.erase?'Проведите по дорожкам и оградам'+wrap(btn('Закончить','uxClose')):b?quickCard(b):'Выберите или перетащите постройку'+wrap(btn('Дороги и ограды','uxRoads')+btn('Убрать линию','uxErase',{},'ghost')+btn('Готово','uxClose',{},'secondary')))
+ if(!el.hidden)updateUITimers(el);
 }
 let uiLayout;
 function groupedObjects(){
@@ -7576,6 +7877,7 @@ function commitRow(){
  const prev=ux.plan,next=simulateRow(prev.cells);
  if(next.signature!==prev.signature){ux.plan=next;renderPlacement();world._needsDraw=true;return toast('Условия изменились. Проверьте стоимость ещё раз',true)}
  const ids=FC.constructRow(state,next);
+ if(placement.type==='plot')for(const id of ids)world.noteBuilt(by(id));
  ux.plan=ux.draft=null;ux.hand=false;
  if(ids.length){rememberBuild(placement.type);world.refresh();scheduleSave(true);chirp();world.setPlacement(placement)}
  if(placement.type==='plot'&&ids.length)ux.after=ids;
@@ -7985,7 +8287,7 @@ $('panelHead').addEventListener('touchstart',e=>swipe=e.touches[0].clientY,{pass
 $('panelHead').addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-swipe>55)back()},{passive:true});
 let backVisible;
 const tgBack=window.Telegram?.WebApp?.BackButton;
-function syncBack(){if(tgBack&&Telegram.WebApp.isVersionAtLeast?.('6.1')){const show=!!(visible()||placement||ux.quick||arranging||ux.multi||ux.follow||modalOpen||visitState);if(show!==backVisible){backVisible=show;if(show)tgBack.show();else tgBack.hide()}}}
+function syncBack(){if(tgBack&&Telegram.WebApp.isVersionAtLeast?.('6.1')){const show=!!(!$('layerMenu').hidden||visible()||placement||ux.quick||arranging||ux.multi||ux.follow||modalOpen||visitState);if(show!==backVisible){backVisible=show;if(show)tgBack.show();else tgBack.hide()}}}
 if(tgBack&&Telegram.WebApp.isVersionAtLeast?.('6.1'))tgBack.onClick(back);
 new MutationObserver(syncBack).observe($('modalRoot'),{attributeFilter:['class']});
 function repeatType(type){return ux.repeat||type==='plot'||type==='path_dirt'||type==='fence'||FC.BUILDINGS[type].category==='decoration'&&type!=='gate'}
@@ -8164,7 +8466,9 @@ function perform(action,p={},quiet=false){if(!state)return;
     reportAction('Для новых дорожек требуется обновить сервер фермы.',true);
     return {ok:false};
   }
-if(FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy)){reportAction('Дождитесь подтверждения сервера.',true);return {ok:false};}if(visitState){reportAction('Вы осматриваете чужую ферму.',true);return {ok:false};}let r;try{r=FC.act(state,action,p);}catch(e){console.error(e);r={ok:false,msg:'Действие не выполнено: '+e.message};}if(r.ok){clearActionFeedback();chirp();if(['build','move','demolish','clear','land','hire','fire'].includes(action))world.refresh?.();scheduleSave(criticalActions.has(action));
+if(FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy)){reportAction('Дождитесь подтверждения сервера.',true);return {ok:false};}if(visitState){reportAction('Вы осматриваете чужую ферму.',true);return {ok:false};}let r;try{r=FC.act(state,action,p);}catch(e){console.error(e);r={ok:false,msg:'Действие не выполнено: '+e.message};}if(r.ok){clearActionFeedback();chirp();
+ if(action==='build'&&p.type==='plot')world.noteBuilt(by(r.id));
+ if(['build','move','demolish','clear','land','hire','fire'].includes(action))world.refresh?.();scheduleSave(criticalActions.has(action));
  if((FC.WORK_LABELS[action]&&['farm','map','inventory'].includes(section))||['feedDog','upgrade','land','demolish','harvestAll'].includes(action)){
   dismiss();toast(r.queued?'Поручение принято':r.msg||'Готово');return r
  }
@@ -8212,6 +8516,7 @@ function onPick(hit){feedbackOrigin=null;clearActionFeedback();
   if(ux.multi){const b=hit.buildingId&&by(hit.buildingId);if(b?.type==='plot'){if(!ux.plots.size)ux.anchor=b;ux.plots.has(b.id)?ux.plots.delete(b.id):ux.plots.add(b.id);render(true)}return}
   if(arranging){if(ux.erase){removeLine([hit]);return}selectedId=world.selectedId=hit.buildingId===selectedId?null:hit.buildingId||null;render(true);return}
 
+  if(hit.group)return selectMapGroup(hit);
   if(!hit.owned){resetMode();ux.fold.add('land'+hit.cx+','+hit.cy);selectedId=null;selectedNature=null;section='map';showPanel();render(true);return;}
   if(hit.buildingId){if(hit.buildingId===selectedId&&section==='farm')return dismiss();resetMode();selectedId=world.selectedId=hit.buildingId;section='farm';ux.quick=true;hidePanel();render(true);return;}
   if(hit.nature){resetMode();selectedNature={...hit.nature,...selectedLand};selectedId=null;section='farm';world.selectedId=null;showPanel();render(true);return;}
@@ -8374,6 +8679,7 @@ let oldGold,weatherStamp,weatherIcons;function updateHUD(){
   const ev=state.event&&state.event.until>state.time?events[state.event.type]:null;const w=ev||[mark('sun'),'Ясный день',''];
   updateMarkup($('weather'),'<span class="weather-ico">'+w[0]+'</span><div><b class="small" style="display:block">'+w[1]+'</b>'+(ev?'<span class="small muted">'+secs(state.event.until-state.time)+'</span>':'')+'</div>');
   }
+  if(!$('dock').hidden&&!modalOpen)updateUITimers($('dock'));
   if(visible()&&!modalOpen)updateUITimers($('panelBody'));
   if(modalOpen)updateUITimers($('modalRoot'));
 }
@@ -8384,7 +8690,7 @@ function autoCompleteFirstSteps(s){
   s.tutorial=4;return true;
 }
 function render(force=false,refreshHud=true){
-  if(force&&world)world._needsDraw=true;
+  if(force&&world){world._needsDraw=true;world._pinSet=null}
   if(!state)return;
 
   if(autoCompleteFirstSteps(state))scheduleSave();
@@ -9094,6 +9400,7 @@ function showHelp(){
     ['Перестройка и украшения','Откройте «Ещё» → «Обустройство» и перетащите здание или нажмите на него для поворота и сноса. Дорожки и заборы можно проводить линией. Производство и работники сохраняются. Перед сносом показываются возвращаемые ресурсы и последствия. Если товары не помещаются, снос блокируется. Украшения находятся в «Строительство → Украшения»: они необязательны для прибыли и развития. Проходы для работников проверяются.'],
     ['Земли и природные ресурсы','Купите соседнюю землю на карте. Её особенности и природные объекты сохраняются. Леса полезны садам, цветочные поляны — пасекам, берег — рыбным хозяйствам. Дары природы возобновляются; дерево и камень также продаются на рынке, позже доступны собственные производства. Колодец даёт бесплатную воду.'],
     ['Если деньги или место закончились','При нехватке монет обычная пшеница доступна бесплатно. Можно собрать дикоросы и продать их. При переполненном складе урожай остаётся на грядках, а продукция — в цехах. Сбор выполняется частично. Продайте лишнее, постройте ещё склад или улучшите существующий.'],
+    ['Слои карты','Нажмите значок под «−». В «Делах» капля означает полив, колос — сбор урожая, коробка — готовую продукцию. Число рядом с каплей или колосом показывает, сколько соседних грядок можно выделить одним нажатием. На слоях «Грядки» и «Цеха» виден ход работы. Уровень и время до завершения можно посмотреть, нажав на объект.'],
     ['Водонапорная башня','Стройка → Инфраструктура → Водоснабжение. С уровня игрока 30 можно построить одну башню на участке. Местный колодец наполняет её автоматически. Без него помощники носят воду от соседних колодцев. Башня поливает посевы, с ур. 3 собирает дождевую воду, с ур. 5 снабжает производства, с ур. 7 хранит резерв на пожар, с ур. 10 тушит пожары. Ремонт выполняют помощники.'],
     ['События в долине','Погода и предложения меняются каждые две игровые минуты. Дождь поливает посадки. Торговец повышает продажную цену на 25%, выгодные поставки улучшают новые заказы. Временные вредители увеличивают длительность новых посевов на 12%; урожай не уничтожается.'],
     ['Управление и время','Клик или касание выбирают объект. При стройке протяните ряд и проверьте цену. Зелёные клетки можно застроить, красные заняты или закрывают проход, жёлтые требуют ресурсов. Для перемещения карты используйте руку, два пальца или правую кнопку мыши. Для массовой посадки выберите «Ферма» → «Выделить грядки на карте». В режиме обустройства так можно переносить здания. Колёсико, кнопки +/− и два пальца меняют масштаб. B — строительство; O — заказы; M — земли; R — поворот при размещении; Escape — отмена. В скрытой вкладке и закрытой игре время не идёт.']
@@ -9101,6 +9408,12 @@ function showHelp(){
   openModal('Добро пожаловать в долину',help.map(([title,text])=>'<div class="help-section"><h3>'+h(title)+'</h3><p>'+h(text)+'</p></div>').join('')+'<div class="card soft">'+note(FarmNet.enabled?'Сетевая ферма сохраняется на сервере.':'Для переноса прогресса используйте экспорт JSON в настройках.')+'</div>');
 }
 async function handleAction(action,p,source=feedbackOrigin){
+  if(action==='mapLayers'||action==='mapLayer'){
+    if(!world||visitState||placement||modalOpen)return;
+    if(action==='mapLayers')showMapLayers($('layerMenu').hidden);
+    else {setMapLayer(p.key,true);showMapLayers(false,true)}
+    return
+  }
   if(!visitState&&(action==='order'||action==='skipOrder')){
    const slot=boardSlots().findIndex(o=>o.id===p.id);if(slot<0)return;
    const result=perform(action,p);
@@ -9429,7 +9742,8 @@ async function init(){
   try{await FarmSaves.open(saveStatus);if(!FarmNet.configured)state=await FarmSaves.load();cloudLoaded=true;}catch(e){saveStatus('error',e.message);if(FarmSaves.cloudMode&&!FarmNet.configured){$('loading').innerHTML='<h1>Не удалось загрузить ферму</h1><p class="small">'+h(e.message)+'</p><p class="note topgap">Облачный прогресс не заменён новой фермой.</p><button class="btn topgap" id="retryCloud">Повторить подключение</button>';$('retryCloud').onclick=()=>location.reload();return;}}
   state=await openFarmAtBoot(state,cloudLoaded);
   if(!state)state=FC.create();FC.migrateCare(state);lastLevel=state.level;
-  world=new FarmWorld($('world'),{getState:()=>visitState||state,getMode:()=>ux.multi?'plots':arranging?'arrange':'',multi:()=>ux.multi,hand:()=>!!(ux.hand||ux.plan||ux.after),manualPan:stopTrack,interruptLine,preview:()=>ux.plan||ux.draft,tracked:()=>ux.follow,strokeMode,strokeEnd,chosen:id=>ux.multi&&ux.plots.has(id),onPick,onView:updateLandTitle});
+  world=new FarmWorld($('world'),{getState:()=>visitState||state,visiting:()=>!!visitState,getMode:()=>ux.multi?'plots':arranging?'arrange':'',multi:()=>ux.multi,hand:()=>!!(ux.hand||ux.plan||ux.after),manualPan:stopTrack,interruptLine,preview:()=>ux.plan||ux.draft,tracked:()=>ux.follow,strokeMode,strokeEnd,chosen:id=>ux.multi&&ux.plots.has(id),onPick,onView:updateLandTitle});
+  setMapLayer(preferences.mapLayer);
   world.setTheme(theme);world.setEconomy(economyMode);world.home();
   const buildingsReady=world.preloadVisibleBuildingSprites();
   await FarmWorld.ready;
