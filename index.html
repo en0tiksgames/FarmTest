@@ -3295,13 +3295,14 @@ function roadArt(layout,x,y,w,h){
   }
   const BUILDING_SPRITE_DEFAULTS={};
   const BUILDING_RESOLUTIONS=new Map();
+  const BUILDING_VIEW=/^(.+)-L(\d+)-R([0-3])\.webp$/;
   let spriteConfig=null,knownSpriteLevels=new Map();
   function spriteLevels(cfg,type){
     let upper=knownSpriteLevels.get(type);
     if(upper)return upper;
     const levels=new Set((cfg.levels||[]).filter(n=>Number.isInteger(n)&&n>0));
     for(const name of Object.keys(cfg.placements||{})){
-      const match=name.match(/^(.*)-L(\d+)-R[0-3]\.webp$/);
+      const match=name.match(BUILDING_VIEW);
       if(match&&match[1]===type)levels.add(Number(match[2]));
     }
     upper=[...levels].sort((a,b)=>a-b);knownSpriteLevels.set(type,upper);
@@ -3319,15 +3320,23 @@ function roadArt(layout,x,y,w,h){
       for(const n of upper)if(n>level)yield `${type}-L${n}-R${r}.webp`;
     }
   }
-  function cachedBuildingFallback(type,level,rotation,upper){
-    const order=[rotation,(rotation+1)%4,(rotation+3)%4,(rotation+2)%4];
-    const prefix=type+'-L';let available=null,bestView=4,bestLevel=0;
+  // Both resolutions share the exact same filename, including level and view.
+  function otherBuildingSize(record){
+    return BUILDING_IMAGES.get((record.small?'':'small/')+record.name);
+  }
+  function cachedBuildingFallback(target,type,level,rotation,upper){
+    const twin=otherBuildingSize(target);
+    if(twin?.status==='ready')return twin;
+    // During an upgrade a different level may be ready, but keep the facing.
+    const prefix=type+'-L';let available=null,bestLevel=0;
     for(const record of BUILDING_IMAGES.values()){
-      if(record.status!=='ready'||!record.name.startsWith(prefix)||!/-R[0-3]\.webp$/.test(record.name))continue;
-      const r=Number(record.name.at(-5)),n=Number(record.name.slice(prefix.length,-7)),view=order.indexOf(r);
+      if(record.status!=='ready'||!record.name.startsWith(prefix))continue;
+      const match=record.name.match(BUILDING_VIEW);
+      if(!match||match[1]!==type||Number(match[3])!==rotation)continue;
+      const n=Number(match[2]);
       if(n>level&&!upper.includes(n))continue;
-      if(view<bestView||view===bestView&&(bestLevel>level?n<bestLevel:n<=level&&n>bestLevel)){
-        available=record;bestView=view;bestLevel=n;
+      if(!available||(bestLevel>level?n<bestLevel:n<=level&&n>bestLevel)){
+        available=record;bestLevel=n;
       }
     }
     return available;
@@ -3440,6 +3449,11 @@ function roadArt(layout,x,y,w,h){
       BUILDING_RESOLUTIONS.set(key,state);
     }
     while(!state.record||state.record.status==='missing'){
+      // Keep the decoded view even if the new resolution fails both attempts.
+      if(state.record){
+        const twin=otherBuildingSize(state.record);
+        if(twin?.status==='ready'){state.record=twin;break}
+      }
       if(tier&&state.record?.small){
         state.record=requestBuildingImage(state.record.name,world);continue;
       }
@@ -3457,7 +3471,7 @@ function roadArt(layout,x,y,w,h){
     state.record.watchers.add(world);
     if(!allowCachedFallback)return state.record;
     if(state.version!==buildingImageVersion){
-      state.fallback=cachedBuildingFallback(b.type,level,rotation,state.upper);state.version=buildingImageVersion;
+      state.fallback=cachedBuildingFallback(state.record,b.type,level,rotation,state.upper);state.version=buildingImageVersion;
     }
     if(state.fallback)state.fallback.used=paintEpoch;return state.fallback||state.record;
   }
@@ -3781,7 +3795,10 @@ return function(ctx,world,b,record,q,draw){
     get view(){return {x:this.camera.x,y:this.camera.y,cx:this.camera.x,cy:this.camera.y,zoom:this.camera.zoom};}
     resize(){
       const r=this.canvas.getBoundingClientRect(); this.width=Math.max(1,r.width);this.height=Math.max(1,r.height);this.dpr=Math.min(this.economy?1:2,typeof devicePixelRatio==='number'?devicePixelRatio:1);this._needsDraw=true;
-      const pixelWidth=Math.round(this.width*this.dpr),pixelHeight=Math.round(this.height*this.dpr);if(this.canvas.width!==pixelWidth)this.canvas.width=pixelWidth;if(this.canvas.height!==pixelHeight)this.canvas.height=pixelHeight;
+      const pixelWidth=Math.round(this.width*this.dpr),pixelHeight=Math.round(this.height*this.dpr);
+      if(this.canvas.width!==pixelWidth||this.canvas.height!==pixelHeight)this._paintSurface=null;
+      if(this.canvas.width!==pixelWidth)this.canvas.width=pixelWidth;
+      if(this.canvas.height!==pixelHeight)this.canvas.height=pixelHeight;
       if(!this._hadSize&&this.width>80){this._hadSize=true;this.camera.zoom=this.width<520?.88:clamp(Math.min(this.width/925,this.height/540),.62,1.05);if(this.width<520){this.camera.x=5.8;this.camera.y=6.8;}this._limitCamera();}
     }
     _limitCamera(){
@@ -3957,7 +3974,7 @@ return function(ctx,world,b,record,q,draw){
       this._livestockLayers?.clear();this._plantFrames?.clear();this._plantAtlas=null;this._terrainDetailCache?.clear();
       this._sortedScenery=null;this._occluders=null;this._landCache.clear();
       this._workerMotion=null;this._gaits?.clear();this._spriteRects=null;
-      this._previewKey='';this._previewResult=null;this._sheetSurface=null;
+      this._previewKey='';this._previewResult=null;this._paintSurface=null;
       this._animalWake=Infinity;this._needsDraw=true;
     }
     releaseBackground(){
@@ -4090,7 +4107,7 @@ return function(ctx,world,b,record,q,draw){
       for(const land of sceneKey.peopleLands)for(const w of this._workerIndex.get(land.key)||[]){
         const b=this._byId.get(w.buildingId),display=this._displayWorker(w,workerAlpha),wx=Number.isFinite(display.x)?display.x+.5:(b?b.x+.5:7.5),wy=Number.isFinite(display.y)?display.y+.5:(b?b.y+1:5.5);if(w.atHome&&!display.moving)continue;
         const p=pt(wx,wy);
-        if(p.x+55<center.x-this.width/(2*z)||p.x-55>center.x+this.width/(2*z)||p.y+32<center.y-this.height/(2*z)||p.y-96>center.y+this.height/(2*z)||this._occluded(p.x-55,p.y-96,110,125))continue;
+        if(p.x+55<center.x-this.width/(2*z)||p.x-55>center.x+this.width/(2*z)||p.y+32<center.y-this.height/(2*z)||p.y-96>center.y+this.height/(2*z))continue;
         people.push({kind:'worker',data:{...display,x:wx,y:wy,visual:G.FC.workerVisual(w)},depth:wx+wy+.3});}
       // Water is part of the ground, not a tall object: paint ponds before
       // trees and buildings regardless of the pond footprint/depth value.
@@ -4141,11 +4158,6 @@ return function(ctx,world,b,record,q,draw){
         gradient.addColorStop(0,pal.vig0);gradient.addColorStop(1,pal.vig1);this._vignette=gradient;
       }
       c.fillStyle=this._vignette;c.fillRect(0,0,this.width,this.height);this._inFrame=false;
-    }
-    _occluded(x,y,w,h){
-      const mask=this.cover;if(!mask)return false;
-      const p=this._screen({x,y}),z=this.camera.zoom;
-      return p.x>=mask.x&&p.y>=mask.y&&p.x+w*z<=mask.right&&p.y+h*z<=mask.bottom;
     }
     _paintObject(c,o,s){
         if(o.kind==='orchardTree'){const d=o.data;this._tree(c,d.x,d.y,d.n,true,d.scale+Math.min(d.orchard.level||1,8)*.012);}
@@ -4589,7 +4601,7 @@ return function(ctx,world,b,record,q,draw){
       // A single screen-space base layer. Never rasterize a new layer in a
       // gesture or while the camera is tracking a worker. Small scenes stay direct.
       if(beds.length<12||this._zoomFrame||this._drag||this._trackingMotion||
-         this.placement||this.cover||this.options.getMode?.()||
+         this.placement||this.options.getMode?.()||
          this.canvas.width*this.canvas.height>1600000||beds.some(b=>b.id===this.selectedId)||
          (this._usesPlotSprites??=Object.keys(G.FarmBuildingSprites?.placements||{}).some(k=>k.startsWith('plot-L'))))return false;
       const t=c.getTransform(),w=this.canvas.width,h=this.canvas.height;
@@ -5040,7 +5052,6 @@ return function(ctx,world,b,record,q,draw){
           if(!ghost&&c===this.ctx){
             const r=this._spriteRect(b,sprite),margin=b.incident?140:100,bounds=this._viewGeometry.bounds;
             if(r.x+r.width+margin<bounds.left||r.x-margin>bounds.right||r.y+r.height+margin<bounds.top||r.y-margin>bounds.bottom)return;
-            if(this._occluded(r.x-margin,r.y-margin,r.width+2*margin,r.height+2*margin))return;
           }
           if(b.incident&&!ghost)incidentFX(c,this,b,sprite,this._spriteRect(b,sprite),()=>this._buildingSprite(c,b,sprite,false));
           else this._buildingSprite(c,b,sprite,ghost);
@@ -5049,7 +5060,6 @@ return function(ctx,world,b,record,q,draw){
         return;
       }
       const d=G.FC.BUILDINGS[b.type]||{},w=b.w||d.w||1,h=b.h||d.h||1,x=b.x,y=b.y,p=pt(x+w/2,y+h/2),lev=b.level||1;
-      if(this.cover&&!ghost&&c===this.ctx&&this._occluded(p.x-(w+h)*18-22,p.y-(w+h)*24-70,(w+h)*36+44,(w+h)*35+100))return;
       if(b.id===this.selectedId&&!ghost){tile(c,x-.09,y-.09,w+.18,h+.18,'#faf2a93d','#faee90',2.8);}
       if(d.category!=='decoration'&&!['plot','orchard','fishery','quarry','well','mill','barn','coop','sheep'].includes(b.type))tile(c,x+.04,y+.06,w-.08,h-.08,'#183c281a');
       if(b.type==='well'||b.type==='mill')ellipse(c,p.x+1,p.y+1,b.type==='well'?12:18,b.type==='well'?4:6,'#183c2825');
@@ -6239,7 +6249,6 @@ return function(ctx,world,b,record,q,draw){
           layer.layout=roadLayout;
         }
         const art=layer.art;
-        if(c===this.ctx&&this._occluded(art.x,art.y,art.width,art.height))continue;
         if(hd){
           c.save();c.translate(art.x,art.y);layer.detail(c);c.restore();
         }else c.drawImage(layer.bitmap.drawable,art.x,art.y,art.width,art.height);
@@ -6367,7 +6376,6 @@ return function(ctx,world,b,record,q,draw){
         const r=this._viewGeometry.bounds,p=pt(b.x+b.w/2,b.y+b.h/2),pad=80+(b.w+b.h)*15;
         if(p.x+pad<r.left||p.x-pad>r.right||p.y+pad<r.top||p.y-195>r.bottom)return
       }
-      if(this.cover){const p=pt(b.x+b.w/2,b.y+b.h/2);if(this._occluded(p.x-80,p.y-195,160,230))return}
       const d=G.FC.BUILDINGS[b.type]||{};if(d.category==='decoration')return;
       const w=b.w||d.w||1,h=b.h||d.h||1,p=pt(b.x+w/2,b.y+h/2,b.type==='plot'?14:b.type==='kennel'?35:b.type==='office'?105:68),out=b.type==='plot'?0:Object.values(b.output||{}).reduce((a,n)=>a+(Number(n)||0),0),construction=(b.constructionUntil||0)>this._time,upgrade=b.upgrade&&b.upgrade.end>this._time;
       if(b.type==='kennel')p.x-=9;
@@ -7930,7 +7938,17 @@ if(FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy)){reportAction('Дождите
  else if(['skipOrder','sell','buy','hire','normalize','research'].includes(action))toast(r.msg||'Готово');
  }else{reportAction(r.msg||'Действие сейчас недоступно.',true);chirp(false);}render(true);return r;}
 function showPanel(){if(!visible())previousPanelScope='';const entering=!visible();layoutPending=true;clearTimeout(settleTimer);settleTimer=setTimeout(measureLater,220);clearActionFeedback();$('dock').hidden=true;document.body.classList.remove('wideMap');$('panel').classList.remove('mobile-hidden');$('panel').inert=false;panelLeave?.cancel();if(entering)enterUI($('panel'));syncBack(); }
-function hidePanel(){mountedRows=[];if(visible()&&previousPanelScope){ux.scroll.set(previousPanelScope,$('panelBody').scrollTop);if(previousPanelScope.startsWith('build::'))storeBuildOffsets()}if(visible()&&innerWidth<981)exitUI($('panel'));layoutPending=true;clearActionFeedback();document.body.classList.add('wideMap');if($('panel').contains(document.activeElement))document.activeElement.blur();$('panel').classList.add('mobile-hidden');$('panel').inert=true;syncBack(); }
+function hidePanel(){
+ const wasOpen=visible(),closing=wasOpen&&innerWidth<981;
+ mountedRows=[];
+ if(wasOpen&&previousPanelScope){ux.scroll.set(previousPanelScope,$('panelBody').scrollTop);if(previousPanelScope.startsWith('build::'))storeBuildOffsets()}
+ if(closing)exitUI($('panel'));
+ clearTimeout(settleTimer);layoutPending=true;clearActionFeedback();document.body.classList.add('wideMap');
+ if($('panel').contains(document.activeElement))document.activeElement.blur();
+ $('panel').classList.add('mobile-hidden');$('panel').inert=true;syncBack();
+ // Closing via Telegram Back or a click can happen after the pointer frame.
+ if(closing&&world){world._needsDraw=true;wakeFrame()}
+}
 function setSection(value){resetMode();if(value==='development')savePreferences({seenLevel:state.level});clearActionFeedback();section=value;selectedNature=null;selectedId=null;if(world)world.selectedId=null;if(value!=='build')cancelPlacement();showPanel();render(true);}
 function cancelPlacement(){stopGesture();clearActionFeedback();placement=null;if(world)world.setPlacement(null);$('placementBar').classList.add('hide');$('stage').classList.remove('tools');}
 function startPlacement(type,moveId){stopGesture();ux.follow=null;ux.multi=false;clearActionFeedback();const b=moveId?FC.buildingById(state,moveId):null;placement={type,moveId:moveId||null,rotation:b?.rotation||0};world.setPlacement(placement);renderPlacement();hidePanel();ux.quick=false;
@@ -8948,7 +8966,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='KeyB')setSection('build');else if(e.code==='KeyO')setSection('orders');else if(e.code==='KeyM')setSection('map');else if(e.code==='KeyR'&&placement)handleAction('rotatePlacement',{});
 });
 // Measure only on actual layout changes, never force a DOM layout on each paint.
-let cover=null,layoutPending=true,settleTimer,deadline=0;
+let coverRatio=0,layoutPending=true,settleTimer,deadline=0;
 function measureLater(){layoutPending=true}
 if(window.ResizeObserver){
  const observer=new ResizeObserver(measureLater);
@@ -8957,11 +8975,11 @@ if(window.ResizeObserver){
 window.addEventListener('resize',measureLater);
 function measureCover(){
  layoutPending=false;
- if(!visible()||innerWidth>=981)return null;
+ if(!visible()||innerWidth>=981)return 0;
  const el=$('panel'),box=$('world').getBoundingClientRect(),r=el.getBoundingClientRect();
  const x=Math.max(0,r.left-box.left),y=Math.max(0,r.top-box.top),right=Math.min(box.width,r.right-box.left),bottom=Math.min(box.height,r.bottom-box.top);
- if(right<=x||bottom<=y)return null;
- return {ratio:(right-x)*(bottom-y)/(box.width*box.height),x:x+9,y:y+9,right:right-9,bottom:bottom-9};
+ if(right<=x||bottom<=y)return 0;
+ return (right-x)*(bottom-y)/(box.width*box.height);
 }
 let panelLeave;function exitUI(el){
  if(!el||!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches||el.getBoundingClientRect().width===0)return;
@@ -9013,31 +9031,29 @@ function frame(now){
   if(world&&state&&!sheetIdle)advanceCamera(Math.min(.05,dt),accumulator/.25);
   const interacting=dragging||now<responsiveUntil||world?._trackingMotion||!!placement;
   const paceMobile=innerWidth<981&&!interacting&&!frozen;
-  if(layoutPending){cover=measureCover();if(world)world._needsDraw=true}
-  const ratio=cover?.ratio||0,covered=ratio>0;
-  if(world)world.cover=cover;
-  // The large mobile sheet covers the map. Keep stepping the farm, and draw
-  // once on open/resize and again as soon as the sheet leaves.
+  if(layoutPending){coverRatio=measureCover();if(world)world._needsDraw=true}
+  const ratio=coverRatio,covered=ratio>0;
+  // Keep the last complete canvas beneath the sheet. Simulation and UI updates
+  // continue. A new farm, canvas size or theme still needs a complete frame.
   const behindSheet=covered&&innerWidth<981&&visible()&&!placement&&!dragging&&!visitState;
-  const surface=behindSheet&&world&&[world.width,world.height,world.dpr,world.theme].join('|');
-  if(world&&(!behindSheet||world._sheetSurface!==surface||lastPaintState!==state)){
-    const shown=visitState||state,key=[world.camera.x,world.camera.y,world.camera.zoom,world.width,world.height,world.dpr,world.theme,world.selectedId,world.hover?.x,world.hover?.y,placement?.type,placement?.rotation].join('|');
+  const surface=world&&[world.width,world.height,world.dpr,world.theme].join('|');
+  if(world&&(!behindSheet||world._paintSurface!==surface||lastPaintState!==state)){
+    const shown=visitState||state,key=[world.camera.x,world.camera.y,world.camera.zoom,surface,world.selectedId,world.hover?.x,world.hover?.y,placement?.type,placement?.rotation].join('|');
     const settling=world._zoomFrame&&!world._pinch&&!world._drag?.moved&&now>=world._zoomUntil;
-    const dirty=world._needsDraw||settling||(!behindSheet&&world._sheetSurface)||
-      shown!==lastPaintState||key!==lastPaintKey;
+    const dirty=world._needsDraw||settling||shown!==lastPaintState||key!==lastPaintKey;
     // A held finger alone does not change the view. Pan, stroke and pinch
     // events update the key or request a draw explicitly.
-    if(ratio<.999&&(dirty||!frozen&&world.sceneChanges(shown,animationTime))){
+    if(dirty||!frozen&&world.sceneChanges(shown,animationTime)){
       const sample=paceMobile&&!behindSheet,started=sample?performance.now():0;
       try{
         world.draw(now,visitState?visitState.time:animationTime,accumulator/.25);
-        world._sheetSurface=behindSheet?surface:null;world._needsDraw=false;lastPaintKey=key;lastPaintState=shown;
+        world._paintSurface=surface;world._needsDraw=false;lastPaintKey=key;lastPaintState=shown;
         if(sample){
           const elapsed=Math.min(80,performance.now()-started);
           mobilePaintMs=mobilePaintMs?mobilePaintMs*.84+elapsed*.16:elapsed;
         }
       }
-      catch(error){renderFailed=true;world._needsDraw=true;if(now-lastFrameErrorAt>=5000){lastFrameErrorAt=now;console.error('Farm render failed:',error);}}
+      catch(error){renderFailed=true;world._paintSurface=null;world._needsDraw=true;if(now-lastFrameErrorAt>=5000){lastFrameErrorAt=now;console.error('Farm render failed:',error);}}
     }
   }
   if(state&&!modalOpen&&now-lastRender>=250){lastRender=now;updateHUD();}
