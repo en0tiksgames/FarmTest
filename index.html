@@ -840,11 +840,23 @@ html body #stage .stage-controls{overflow:visible;z-index:3;padding:4px 3px}
 html body #stage .stage-controls>button{display:grid;place-items:center}
 html body #stage #mapLayers{position:relative}
 html body #stage #mapLayers svg{pointer-events:none}
-html body #stage #mapLayers[data-filtered]::after{content:'';position:absolute;right:4px;top:6px;border-radius:50%;width:7px;height:7px;background:#316943;box-shadow:0 0 0 1px #ffda92,0 0 0 2px #704424}
+html body #stage #mapLayers[data-filtered]::after{content:'';position:absolute;right:calc(50% - 3.5px);top:3px;border-radius:50%;width:7px;height:7px;background:#316943;box-shadow:0 0 0 1px #ffda92,0 0 0 2px #704424}
 html body #stage #layerMenu[hidden],html body.visiting #stage #mapLayers,html body.visiting #stage #layerMenu,html body #stage.tools #mapLayers,html body #stage.tools #layerMenu{display:none!important}
 html body #stage #layerMenu{display:grid;grid-template-columns:minmax(0,1fr);position:absolute;inset:auto calc(100% + 7px) -2px auto;width:142px;min-width:0;height:auto;min-height:0;padding:6px;gap:0;pointer-events:auto;color:var(--wood-text)}
-html body #stage #layerMenu>button{font-size:14px;line-height:1.15;font-weight:700;color:var(--wood-text)!important;width:100%;height:41px;min-height:41px;text-align:left;padding:0 9px;justify-content:space-between;align-items:center;display:flex;border:0!important}
-html body #stage #layerMenu>button[aria-pressed=true],html body #stage #mapLayers[aria-expanded=true]{background:linear-gradient(#8e562b,#5a2c15)!important;box-shadow:inset 0 0 0 1px #673817,inset 0 0 0 2px #f4c27e!important;border-radius:5px!important;color:#fff4d2!important}
+html body #stage #layerMenu>button{font-size:14px;line-height:1.15;font-weight:700;color:var(--wood-text)!important;width:100%;height:41px;min-height:41px;text-align:left;padding:0 9px;justify-content:space-between;align-items:center;display:flex;border:1px solid transparent!important;padding-inline:12px}
+html body #stage :is(#layerMenu>button[aria-pressed=true],#mapLayers[aria-expanded=true],#mapLayers[data-filtered]){
+ background-color:var(--wood-shadow)!important;
+ background-image:var(--nails),var(--timber),linear-gradient(#8e542c,#4b260f)!important;
+ background-size:100% 100%,100% 100%,100% 100%,100% 100%,240px 48px,100% 100%!important;
+ background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat,no-repeat!important;
+ background-origin:padding-box!important;
+ box-shadow:inset 0 0 0 1px #bf8a4f,inset 0 0 5px #24100766,0 1px 2px #351b0c66!important;
+ border:1px solid var(--wood-edge)!important;border-radius:5px!important;
+ color:#ffe3a0!important;text-shadow:0 1px #fff2
+}
+html[data-theme="dark"] body #stage :is(#layerMenu>button[aria-pressed=true],#mapLayers[aria-expanded=true],#mapLayers[data-filtered]){
+ background-color:#925f35!important;background-image:var(--nails),var(--timber),linear-gradient(#a06b3d,#80502b)!important;color:#fff3d4!important
+}
 html body #stage #layerMenu>button[aria-pressed=true]::after{content:"✓";font-size:16px}
 html body #stage #layerMenu>button:active{filter:brightness(.88)}
 html body #stage{container-name:field;container-type:size}
@@ -863,6 +875,29 @@ html body #stage #dock .progress-track{height:5px;margin:5px 0 0}
 html body #stage #dock .quickInfo+.uxRow,html body #stage #dock .progress-track+.uxRow{margin-top:5px}
 html body #stage #dock .progress-bar{transition:width .22s linear}
 @media(prefers-reduced-motion:reduce){html body #stage #dock .progress-bar{transition:none}}
+/* Keep the order slots and both action columns at fixed positions. */
+html body #panel .orderBoard{overflow-anchor:none}
+html body #panel .orderBoard .ticket{grid-template-rows:34px auto 39px;align-content:start}
+html body #panel .orderBoard .ticketHead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;min-height:0;padding-bottom:3px}
+html body #panel .orderBoard .ticketHead>b{min-width:0;line-height:1.05;overflow-wrap:normal}
+html body #panel .orderBoard .ticketHead>span{white-space:normal;text-align:right;line-height:1.15;max-width:126px}
+html body #panel .orderBoard .ticketGoods{display:grid;grid-template-rows:repeat(var(--supply-rows,3),28px);gap:0;align-items:stretch}
+html body #panel .orderBoard .supplyLine{grid-template-columns:minmax(0,1fr) auto minmax(0,32%);gap:4px;min-height:0;line-height:1.13}
+html body #panel .orderBoard .supplyLine>span{min-width:0}
+html body #panel .orderBoard .supplyLine>.supplyName{display:flex;align-items:center;gap:3px}
+html body #panel .orderBoard .supplyName>i{font-style:normal;flex:none;white-space:nowrap}
+html body #panel .orderBoard .supplyName>span{min-width:0;line-height:1.13;text-align:left;font-size:inherit}
+html body #panel .orderBoard .supplyName sup{font-size:8px;vertical-align:top}
+
+html body #panel .orderBoard .supplyLine>b{white-space:nowrap;font-size:10px}
+html body #panel .orderBoard .ticketActions{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:6px}
+html body #panel .orderBoard .ticketActions>.btn{width:100%;height:39px;min-height:39px;min-width:0;line-height:1.12}
+html body #panel .orderBoard .ticketActions>.btn:first-child{font-size:clamp(10px,2.9vw,12px);padding-inline:3px}
+@media(max-width:360px){
+ html body #panel .orderBoard .ticketHead>span{max-width:106px}
+ html body #panel .orderBoard .ticketActions{grid-template-columns:minmax(0,1fr) 62px}
+ html body #panel .orderBoard .supplyLine>b{font-size:9.5px}
+}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="art-plant" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M12 9V20M4 21Q12 16 20 21"/></symbol><symbol id="art-wheat" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="none" d="M12 5V22"/><ellipse fill="#ffbf38" cx="12" cy="5" rx="2" ry="4"/><path fill="#ffbf38" d="M12 13q-7 0 -7 -6q7 1 7 6q7 0 7 -6q-7 1 -7 6"/><path fill="#ffbf38" d="M12 18q-7 0 -7 -6q7 1 7 6q7 0 7 -6q-7 1 -7 6"/></symbol><symbol id="art-carrot" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ff872d" d="M3 22Q5 3 14 8Q23 15 3 22Z"/><path fill="none" d="M7 13L10 15M6 17L7 18"/><path fill="#72ae43" d="M14 9L13 2L17 5L22 2L20 8L22 11L16 12Z"/></symbol><symbol id="art-corn" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="12" cy="11" rx="6" ry="10"/><path fill="none" d="M10 4V15M14 4V15M7 7H17M7 11H17"/><path fill="#72ae43" d="M12 22Q3 22 2 9Q10 13 12 18Q15 12 22 10Q20 22 12 22Z"/></symbol><symbol id="art-potato" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#dba451" d="M3 12C9 -1 23 3 21 12S6 24 3 18Z"/><path fill="none" d="M8 12H9M14 8H15M15 15H16M6 16H7"/></symbol><symbol id="art-strawberry" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ed513d" d="M3 10Q3 3 12 6Q22 4 21 10Q18 20 12 22Q5 19 3 10"/><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M7 12H8M13 11H14M12 16H13M17 13H18"/></symbol><symbol id="art-tomato" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ed513d" cx="12" cy="13" rx="10" ry="8"/><path fill="#72ae43" d="M12 2L14 6 20 6 15 9 13 12 10 9 4 8 9 5Z"/></symbol><symbol id="art-pumpkin" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M10 9L9 2H13L15 9Z"/><ellipse fill="#de6725" cx="12" cy="14" rx="11" ry="7"/><ellipse fill="#ff9824" cx="12" cy="14" rx="6" ry="8"/><ellipse fill="#ffbf38" cx="12" cy="14" rx="2" ry="7"/></symbol><symbol id="art-herbs" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M12 9V22"/><path fill="#72ae43" d="M12 18Q3 18 2 11Q10 10 12 18Q14 10 22 11Q21 18 12 18"/></symbol><symbol id="art-fertilizer" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><path fill="#72ae43" d="M12 19Q5 12 16 11Q17 18 12 19Z"/></symbol><symbol id="art-flour" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><ellipse fill="#fff0c8" cx="12" cy="15" rx="5" ry="4"/></symbol><symbol id="art-feed" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><ellipse fill="#ffbf38" cx="10" cy="15" rx="2" ry="2"/><ellipse fill="#ffbf38" cx="14" cy="16" rx="2" ry="2"/><ellipse fill="#ffbf38" cx="13" cy="13" rx="2" ry="2"/></symbol><symbol id="art-egg" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M5 15C5 9 9 2 12 2S19 9 19 15A7 7 0 1 1 5 15"/><path fill="none" d="M8 14L9 10"/></symbol><symbol id="art-bread" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#eb9d36" d="M2 14Q4 5 15 5C28 6 22 19 9 20Q1 21 2 14Z"/><path fill="none" d="M6 9L9 13M11 6L14 10M16 5L19 8"/></symbol><symbol id="art-pastry" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 19Q1 3 12 5Q23 3 22 19L16 14H8Z"/><path fill="#ea8e2c" d="M6 5Q12 2 18 5L15 15H9Z"/><path fill="none" d="M2 12L7 10M17 10L22 12"/></symbol><symbol id="art-milk" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#f7f5da" d="M9 3H15V8L18 11V21H6V11L9 8Z"/><path fill="#77bed1" d="M6 12H18V18H6Z"/><path fill="#ed513d" d="M8 2H16V5H8Z"/></symbol><symbol id="art-cream" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#fff0c8" cx="12" cy="11" rx="9" ry="5"/><path fill="#77bed1" d="M2 11H22Q20 21 12 21Q4 21 2 11"/></symbol><symbol id="art-cheese" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 12L15 4L22 10V19H2Z"/><path fill="#ffe77d" d="M2 12L15 4L22 10Z"/><ellipse fill="#da7d24" cx="8" cy="16" rx="1.5" ry="1.5"/><ellipse fill="#da7d24" cx="16" cy="14" rx="2" ry="2"/></symbol><symbol id="art-apple" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ed513d" d="M12 7C-2 0 2 26 12 21C22 26 26 0 12 7Z"/><path fill="none" d="M12 7L10 2"/><path fill="#72ae43" d="M12 6Q15 1 20 2Q19 7 12 6"/></symbol><symbol id="art-honey" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M6 4H18L17 8Q23 21 17 21H7Q1 21 7 8Z"/><path fill="#ffbf38" d="M6 10H18L19 18H5Z"/><path fill="#b9703b" d="M5 3H19V6H5Z"/></symbol><symbol id="art-jam" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M6 4H18L17 8Q23 21 17 21H7Q1 21 7 8Z"/><path fill="#c93659" d="M6 10H18L19 18H5Z"/><path fill="#ed513d" d="M5 3H19L21 8L16 7L13 9L10 7L4 8Z"/></symbol><symbol id="art-wool" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#fff0c8" cx="12" cy="12" rx="9" ry="9"/><path fill="none" d="M5 7Q16 10 17 19M3 11Q11 13 13 21M10 8L15 4M14 11L19 6M16 15L21 11"/></symbol><symbol id="art-cloth" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#6bafa8" d="M2 7L16 3 22 8 20 18 6 22 2 18Z"/><path fill="none" d="M2 7L7 12 22 8M7 12L6 22M4 15L7 17 20 13"/></symbol><symbol id="art-fish" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#77bed1" d="M2 12Q8 1 18 10L22 6V18L18 14Q8 23 2 12Z"/><path fill="none" d="M7 11H8M10 8Q14 12 10 16"/></symbol><symbol id="art-tools" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 6L10 2L22 7V18H2Z"/><path fill="none" d="M2 10H22M10 9V13H14V9M7 4L16 7"/></symbol><symbol id="art-map" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fce0a7" d="M2 5L9 2L16 5L22 2V19L16 22L9 19L2 22Z"/><path fill="#72ae43" d="M9 2L16 5V22L9 19Z"/><ellipse fill="#ed513d" cx="13" cy="10" rx="3" ry="3"/></symbol><symbol id="art-cup" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M6 3H18Q18 15 12 15Q6 15 6 3M12 15V19H17V22H7V19H12"/><path fill="none" d="M6 5H2Q2 12 8 12M18 5H22Q22 12 16 12"/></symbol><symbol id="art-book" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M2 4Q8 2 12 6Q16 2 22 4V20Q16 18 12 22Q8 18 2 20Z"/><path fill="none" d="M12 6V22M5 8L9 9M5 12L9 13M15 9L19 8M15 13L19 12"/></symbol><symbol id="art-village" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="7" cy="8" rx="4" ry="4"/><ellipse fill="#fff0c8" cx="17" cy="8" rx="4" ry="4"/><path fill="#72ae43" d="M1 21Q1 12 7 12Q13 12 13 21Z"/><path fill="#77bed1" d="M11 21Q11 12 17 12Q23 12 23 21Z"/></symbol><symbol id="art-growth" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M2 21V15H7V21M10 21V11H15V21M18 21V7H22V21"/><path fill="none" d="M2 11L9 5L12 7L19 2H14"/></symbol><symbol id="art-factory" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#dfa763" d="M2 21V10L9 6V10L16 6V10H17V2H21V21Z"/><path fill="none" d="M5 15H7M11 15H13M17 15H19"/></symbol><symbol id="art-lock" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="none" d="M7 10V6A5 5 0 0 1 17 6V10"/><path fill="#ffbf38" d="M4 10H20V21H4Z"/><path fill="none" d="M12 14V17"/></symbol><symbol id="art-hand" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffc987" d="M6 13V5Q8 2 10 5V11V3Q12 0 14 3V11V5Q17 2 17 6V12V8Q20 6 20 10V16Q18 23 12 22Q7 22 2 12Q2 9 6 13Z"/></symbol><symbol id="art-sun" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="12" cy="12" rx="6" ry="6"/><path fill="none" d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4"/></symbol><symbol id="art-wave" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#77bed1" d="M1 16Q6 17 10 8Q16 0 23 10Q12 8 22 17V21H1Z"/></symbol><symbol id="art-pine" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#b9703b" d="M10 15H14V23H10Z"/><path fill="#72ae43" d="M12 1L4 11H7L2 18H22L17 11H20Z"/></symbol><symbol id="art-flower" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fa927a" d="M8 8C5 0 19 0 16 8C25 4 25 18 16 15C21 24 11 24 11 18C6 25 0 17 6 14C0 13 1 4 8 8Z"/><ellipse fill="#ffbf38" cx="12" cy="12" rx="4" ry="4"/></symbol><symbol id="art-coins" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="#ffb628"/><circle cx="12" cy="12" r="7" stroke="#b65a14" fill="#e88a18"/><path d="M12 5.8l1.9 3.9 4.2.6-3 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3-3 4.2-.6Z" fill="#fff394" stroke="none"/><path d="M4.6 10A8 8 0 0 1 11 4" stroke="#fffacc" fill="none"/></symbol><symbol id="art-wood" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path fill="#985127" d="M2 14L14 3Q21 2 22 10L10 21Z"/><path d="M5 14L16 5M10 17l10-9" stroke="#e49548"/><ellipse cx="7" cy="17" rx="5" ry="5" fill="#ffcd7b"/><circle cx="7" cy="17" r="2" fill="#da8348" stroke="#a25127"/><path d="M9 10Q14 9 15 16" stroke="#fff0b0" fill="none"/></symbol><symbol id="art-stone" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M1 16l5-9 10-4 6 8 1 7-6 3H6Z" fill="#9198a3"/><path d="M2 16l7-1 6-10-9 3Z" fill="#e5e9ef" stroke="none"/><path d="M9 15l8 5 5-3-1-6-4-1Z" fill="#596577" stroke="none"/><path d="M6 9l5-2" stroke="white"/></symbol><symbol id="art-water" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1C9 7 4 10 4 15a8 8 0 0 0 16 0c0-5-5-8-8-14Z" fill="#4fc9f7" stroke="#155381"/><path d="M6 16q9 6 12-4Q20 21 12 21Q7 21 6 16" fill="#2882d6" stroke="none"/><path d="M8 14l3-5" stroke="white" stroke-width="2.4"/></symbol><symbol id="art-storage" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l10-5 10 5v11l-10 5-10-5Z" fill="#dc873a"/><path d="M2 7l10-5 10 5-10 5Z" fill="#ffda87"/><path d="M12 12v11l10-5V7Z" fill="#a95427"/><path d="M6 5l10 5v5l3-1V9L9 4Z" fill="#ffe5ae" stroke-width=".8"/><path d="M5 13l4 2" stroke="#ffe0a2"/></symbol><symbol id="art-fire" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8Q0 21 12 22Q23 21 21 11L17 14Q19 6 10 1Q12 8 8 12Z" fill="#f35d29"/><path d="M8 17l4-7 4 7q0 4-4 4t-4-4" stroke="none" fill="#ffd34a"/></symbol><symbol id="art-breakdown" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M19 3a6 6 0 0 0-8 7L2 18l4 4 9-9q8 1 7-8l-5 5-3-3Z" fill="#d0dbe1"/><path d="M5 19l7-7" stroke="#617687"/></symbol><symbol id="art-harvest" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11q2-9 8-2 2-9 7-4 6 2 3 8" fill="#93b739"/><circle cx="8" cy="10" r="4" fill="#f96838"/><circle cx="16" cy="11" r="4" fill="#ffbc24"/><path d="M2 12h20l-3 9H5Z" fill="#d58b39"/><path d="M5 15h14M7 18h10" stroke="#ffda80"/></symbol><symbol id="art-weed" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20Q1 19 2 6q11 1 10 14Q9 4 22 3q0 16-10 17Z" fill="#92c549"/><path d="M12 22v-5l6-9M11 17l-5-6" fill="none" stroke="#45652a"/></symbol><symbol id="art-idle" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9l7 1 3 12H5Z" fill="#ffda89"/><path d="M11 22v-4h3v4" fill="#835236"/><path d="M12 10L3 6l3-4ZM12 10l5-9 4 3ZM12 10l10 4-3 4ZM12 10l-6 9-4-4Z" fill="#fff4cc"/><circle cx="12" cy="10" r="2.2" fill="#c56c33"/></symbol><symbol id="art-crew" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22q0-9 8-9t8 9Z" fill="#32918c"/><circle cx="12" cy="11" r="6.5" fill="#ffc187"/><path d="M2 9l4-2 2-5h8l2 5 4 2Z" fill="#ffd264"/><path d="M7 6h10" stroke="#237366"/><path d="M9 12h.3m5 0h.3m-4.4 2q2 2 4 0" fill="none"/></symbol><symbol id="art-house" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v12H4Z" fill="#ffe39c"/><path d="M1 11L12 2l11 9-3 2-8-6-8 6Z" fill="#df5726"/><path d="M9 22v-8h6v8" fill="#ab6234"/></symbol><symbol id="art-orders" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="18" rx="2" fill="#d18747"/><path d="M7 6h10v13H7Z" fill="#fff3c0"/><rect x="9" y="2" width="6" height="5" rx="1" fill="#ffcf56"/><path d="M9 13l2 2 4-5" fill="none" stroke="#42814d" stroke-width="2"/></symbol></svg>
@@ -3502,9 +3537,11 @@ function roadArt(layout,x,y,w,h){
   // sweep. Every frame is first requested by a visible object or its first view.
   function artImage(frame,world){
     if(frame.image)return frame.image;
-    if(frame.job){frame.job.used=paintEpoch;frame.job.watchers.add(world);return null}
+    if(frame.job){frame.job.used=paintEpoch;frame.job.watchers.add(world);world._bootPending?.add(frame.job.settled);return null}
     if(frame.failed)return null;
-    const job=frame.job={used:paintEpoch,priority:frame.name?2:1,watchers:new Set([world])};
+    let settle;const settled=new Promise(resolve=>{settle=resolve});
+    const job=frame.job={used:paintEpoch,priority:frame.name?2:1,watchers:new Set([world]),settled};
+    world._bootPending?.add(settled);
     const begin=()=>{
       const img=new Image();img.decoding='async';
       let done=false;
@@ -3522,7 +3559,7 @@ function roadArt(layout,x,y,w,h){
           }
           frame.failed=true;
         }
-        frame.job=null;
+        frame.job=null;settle();
         if(ok)buildingImageVersion++;
         for(const target of job.watchers)target._needsDraw=true;
         job.watchers.clear();queueMicrotask(pumpImages)
@@ -3623,11 +3660,11 @@ function roadArt(layout,x,y,w,h){
     const file=tier+name;
     const cfg=G.FarmBuildingSprites||BUILDING_SPRITE_DEFAULTS;
     let record=BUILDING_IMAGES.get(file);
-    if(record){record.used=paintEpoch;if(record.status==='loading')record.watchers.add(world);return record;}
+    if(record){record.used=paintEpoch;if(record.status==='loading'){record.watchers.add(world);world._bootPending?.add(record.settled)}return record;}
     let image;
     let settle;
     const settled=new Promise(resolve=>{settle=resolve;});
-    record={image,name,used:paintEpoch,small:!!tier,status:'loading',watchers:new Set([world]),settled};BUILDING_IMAGES.set(file,record);
+    record={image,name,used:paintEpoch,small:!!tier,status:'loading',watchers:new Set([world]),settled};BUILDING_IMAGES.set(file,record);world._bootPending?.add(settled);
     const finish=status=>{
       if(record.status!=='loading')return;
       image.onload=image.onerror=null;
@@ -3728,7 +3765,7 @@ function roadArt(layout,x,y,w,h){
     state.record.used=paintEpoch;
     if(state.record.status==='ready')return state.record;
     if(world._inFrame&&!state.record.priority)state.record.priority=1;
-    state.record.watchers.add(world);
+    state.record.watchers.add(world);world._bootPending?.add(state.record.settled);
     if(!allowCachedFallback)return state.record;
     if(state.version!==buildingImageVersion){
       state.fallback=cachedBuildingFallback(state.record,b.type,level,rotation,state.upper);state.version=buildingImageVersion;
@@ -4790,6 +4827,37 @@ return [paintIncident,workPuff];
         }
       }
     }
+    async prepareInitialFrame(maxWait=6000){
+      const end=performance.now()+maxWait;
+      let fallback=false;
+      try{
+        for(;;){
+          this._bootPending=new Set();
+          const s=this.options.getState();
+          this.draw(performance.now(),s.time,1);
+          const pending=[...this._bootPending];
+          if(!pending.length)break;
+          const remaining=end-performance.now();
+          if(remaining<=0){fallback=true;break}
+          let timer;
+          try{
+            const complete=await Promise.race([
+              Promise.all(pending).then(()=>true),
+              new Promise(resolve=>{timer=setTimeout(()=>resolve(false),remaining)})
+            ]);
+            if(!complete){fallback=true;break}
+          }finally{clearTimeout(timer)}
+        }
+        if(fallback){
+          // A slow or unreachable sprite must never leave a hole in the first
+          // view. Keep the existing model for that object until its image arrives.
+          this._bootAllowFallback=true;
+          this._bootFallbacks=new WeakSet();
+          const s=this.options.getState();
+          this.draw(performance.now(),s.time,1)
+        }
+      }finally{this._bootPending=null;this._bootAllowFallback=false;this._inFrame=false}
+    }
     async preloadVisibleBuildingSprites(){
       const bounds=this._viewportBounds(),unique=new Map(),centre=pt(this.camera.x,this.camera.y);
       const distance=b=>{const p=pt(b.x+b.w/2,b.y+b.h/2);return (p.x-centre.x)**2+(p.y-centre.y)**2};
@@ -5447,8 +5515,10 @@ return [paintIncident,workPuff];
           if(b.incident&&!ghost)incidentFX(c,this,b,sprite,this._spriteRect(b,sprite),()=>this._buildingSprite(c,b,sprite,false));
           else this._buildingSprite(c,b,sprite,ghost);
           if(b.type==='plot')this._plotWeeds(c,b);
+          this._bootFallbacks?.delete(b);return;
         }
-        return;
+        if(this._bootAllowFallback)this._bootFallbacks.add(b);
+        if(!this._bootFallbacks?.has(b))return;
       }
       const d=G.FC.BUILDINGS[b.type]||{},w=b.w||d.w||1,h=b.h||d.h||1,x=b.x,y=b.y,p=pt(x+w/2,y+h/2),lev=b.level||1;
       if(b.id===this.selectedId&&!ghost){tile(c,x-.09,y-.09,w+.18,h+.18,'#faf2a93d','#faee90',2.8);}
@@ -8088,7 +8158,8 @@ function cardHTML(obj,stamp,build){
 }
 function renderOrders(part){
  const titles={tutorial:'Первый шаг',bulk:'Большая поставка',local:'Соседи',trader:'Торговец'};
- return '<div class="orderBoard">'+boardSlots().map((o,i)=>{
+ const orders=boardSlots(),rowsPerSlot=Math.max(3,...orders.map(o=>Object.keys(o.requirements).length));
+ return '<div class="orderBoard" style="--supply-rows:'+rowsPerSlot+'">'+orders.map((o,i)=>{
   let stamp=[i,o.id,o.kind,o.reward,o.xp,FarmBalance.stamp].join('|');
   for(const k in o.requirements)stamp+='|'+k+':'+o.requirements[k]+':'+(o.delivered[k]||0)+':'+(state.items[k]||0);
   return part('slot'+i,cardHTML(o,stamp,()=>{
@@ -8097,12 +8168,13 @@ function renderOrders(part){
   const rows=Object.entries(o.requirements).map(([k,n])=>{
    const got=o.delivered[k]||0,stock=state.items[k]||0,need=n-got;
    deliver+=Math.min(need,stock);
-   return '<div class="supplyLine"><span>'+ (productArt(k))+' '+h(FC.ITEMS[k]?.name||k)+'</span><b>Сдано '+fmt(got)+' / '+fmt(n)+'</b><span class="'+(stock>=need?'enough':'short')+'">'+(!need?'✓ Сдано':'На складе '+fmt(stock))+'</span></div>'
+   const name=FC.ITEMS[k]?.name||k,shortName=k.endsWith('_select')?FC.ITEMS[k.slice(0,-7)]?.name||name:name;
+   return '<div class="supplyLine"><span class="supplyName" title="'+h(name)+'"><i>'+productArt(k)+'</i><span>'+h(shortName)+'</span></span><b>Сдано '+fmt(got)+' / '+fmt(n)+'</b><span class="'+(stock>=need?'enough':'short')+'">'+(!need?'✓ Сдано':'На складе '+fmt(stock))+'</span></div>'
   }).join('');
   const replace=o.kind!=='tutorial'&&!sent;
-  return '<section class="ticket '+(full?'ready':'')+'" data-ui-key="slot'+i+'" data-slot="'+i+'"><div class="ticketHead"><b>'+mark('orders')+(full?'✓ ':'')+titles[o.kind]+'</b><span>'+mark('coins')+' '+fmt(o.reward)+'　+'+fmt(o.xp)+' опыта</span></div>'+rows+
+  return '<section class="ticket '+(full?'ready':'')+'" data-ui-key="slot'+i+'" data-slot="'+i+'"><div class="ticketHead"><b>'+mark('orders')+(full?'✓ ':'')+titles[o.kind]+'</b><span>'+mark('coins')+' '+fmt(o.reward)+'　+'+fmt(o.xp)+' опыта</span></div><div class="ticketGoods">'+rows+'</div>'+
    '<div class="ticketActions">'+btn(full?'Выполнить заказ':deliver?'Передать часть · '+fmt(deliver):'Не хватает товаров','order',{id:o.id},full?'finish':deliver?'partial':'',!deliver,'Пополните запасы на складе')+
-   (replace?btn('Сменить','skipOrder',{id:o.id},'ghost'):'')+'</div></section>'
+   (replace?btn('Сменить','skipOrder',{id:o.id},'ghost'):'<span aria-hidden="true"></span>')+'</div></section>'
   }))
  }).join('')+'</div>'
 }
@@ -8160,7 +8232,7 @@ function overview(){
 
 function enterUI(el,kind='sheet'){
  if(!el?.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- if(kind==='card')el.animate([{boxShadow:'inset 0 0 18px #ffcf52'},{boxShadow:'inset 0 0 0 #ffcf5200'}],{duration:430});
+ if(kind==='card'){el.animate([{filter:'brightness(1.13)'},{filter:'brightness(1)'}],{duration:260});return}
  const start=kind==='dialog'?'translateY(7px) scale(.985)':kind==='sheet'&&innerWidth>980?'translateX(12px)':'translateY(12px)';
  el.animate([{opacity:0,transform:start},{opacity:1,transform:'none'}],{duration:kind==='sheet'?185:155,easing:'cubic-bezier(.18,.76,.25,1)'})
 }
@@ -8426,7 +8498,7 @@ function setActionFeedback(msg,error=false,origin=feedbackOrigin){
  clearActionFeedback();
  // On the map, failed placement is explained by the existing placement bar.
  // Other failures open the relevant side panel instead of disappearing.
- if(error&&!visible()&&!modalOpen){toast(msg,true);return}
+ if(error&&!modalOpen&&(section==='orders'||!visible())){toast(msg,true);return}
  if(!modalOpen&&!placement&&$('panel').classList.contains('mobile-hidden')){$('panel').classList.remove('mobile-hidden');$('panel').inert=false;renderPanel();}
  actionFeedback={msg:String(msg),error,scope:feedbackScope(),control:feedbackDescriptor(origin)};
  restoreActionFeedback();
@@ -9745,14 +9817,17 @@ async function init(){
   world=new FarmWorld($('world'),{getState:()=>visitState||state,visiting:()=>!!visitState,getMode:()=>ux.multi?'plots':arranging?'arrange':'',multi:()=>ux.multi,hand:()=>!!(ux.hand||ux.plan||ux.after),manualPan:stopTrack,interruptLine,preview:()=>ux.plan||ux.draft,tracked:()=>ux.follow,strokeMode,strokeEnd,chosen:id=>ux.multi&&ux.plots.has(id),onPick,onView:updateLandTitle});
   setMapLayer(preferences.mapLayer);
   world.setTheme(theme);world.setEconomy(economyMode);world.home();
-  const buildingsReady=world.preloadVisibleBuildingSprites();
   await FarmWorld.ready;
   FarmNet.install(()=>state,applyNetworkState,saveStatus);FarmNet.showWarning();
 
-  await Promise.all([buildingsReady,FarmNet.acceptLaunch().catch(e=>reportAction(e.message,true))]);
+  await FarmNet.acceptLaunch().catch(e=>reportAction(e.message,true));
   updateLandTitle();
   if(innerWidth>=981)showPanel();else hidePanel();render(true);
-  frameRequest=requestAnimationFrame(now=>{frame(now);$('loading').remove();});
+  world.resize();
+  await world.prepareInitialFrame();
+  world._paintSurface=[world.width,world.height,world.dpr,world.theme].join('|');
+  lastPaintState=state;
+  frameRequest=requestAnimationFrame(now=>{frame(now);$('loading')?.remove();});
   // Explicit read-only diagnostic surface for local verification, no cheats in the UI.
   Object.defineProperty(window,'MeadowValley',{value:{get snapshot(){return JSON.parse(JSON.stringify(state));},get version(){return '1.0';}},writable:false});
 }
