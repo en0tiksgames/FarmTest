@@ -1,22 +1,22 @@
 ﻿type;name;levels;example
-well;Колодец;1;well-L1-R0.webp
-mill;Мельница;1;mill-L1-R0.webp
-coop;Курятник;1;coop-L1-R0.webp
-bakery;Пекарня;1,3;bakery-L1-R0.webp
-apiary;Пасека;1;apiary-L1-R0.webp
-jam;Варочный цех;1,5,8;jam-L1-R0.webp
-sheep;Овчарня;1;sheep-L1-R0.webp
-loom;Ткацкая мастерская;1,3,5,8;loom-L1-R0.webp
-automation;Диспетчерская;1;automation-L1-R0.webp
-fishery;Рыбное хозяйство;1;fishery-L1-R0.webp
-sawmill;Лесопилка;1,3,5,8;sawmill-L1-R0.webp
-complex;Автоматизированный комплекс;1;complex-L1-R0.webp
-market;Фермерский рынок;1;market-L1-R0.webp
-kennel;Будка с собакой;1;kennel-L1-R0.webp
+well;Колодец;1;well-L1.webp
+mill;Мельница;1;mill-L1.webp
+coop;Курятник;1;coop-L1.webp
+bakery;Пекарня;1,3;bakery-L1.webp
+apiary;Пасека;1;apiary-L1.webp
+jam;Варочный цех;1,5,8;jam-L1.webp
+sheep;Овчарня;1;sheep-L1.webp
+loom;Ткацкая мастерская;1,3,5,8;loom-L1.webp
+automation;Диспетчерская;1;automation-L1.webp
+fishery;Рыбное хозяйство;1;fishery-L1.webp
+sawmill;Лесопилка;1,3,5,8;sawmill-L1.webp
+complex;Автоматизированный комплекс;1;complex-L1.webp
+market;Фермерский рынок;1;market-L1.webp
+kennel;Будка с собакой;1;kennel-L1.webp
 path_wood;Деревянная дорожка;1;
 path_stone;Каменная дорожка;1;
 path_brick;Кирпичная дорожка;1;
-fence;Деревянный забор;1;
+fence;Забор;1;
 gate;Ворота;1;
 lamp;Садовый фонарь;1;
 bench;Скамейка;1;
@@ -27,12 +27,21 @@ pond_decor;Декоративный пруд;1;
 scarecrow;Пугало;1;
 sign;Вывеска;1;
 gnome;Садово-декоративная фигурка;1;
-barn;Коровник;1;barn-L1-R0.webp
+barn;Коровник;1;barn-L1.webp
 cart;Садовая тележка;1;
-cheese;Сыроварня;1,5,8;cheese-L1-R0.webp
-cottage;Домик работников;1,3,5,8;cottage-L1-R0.webp
-dairy;Молочная мастерская;1,3,5,8;dairy-L1-R0.webp
-greenhouse;Развитая теплица;1;greenhouse-L1-R0.webp
-house;Дом фермера;1,3,5,8;house-L1-R0.webp
-quarry;Каменоломня;1;quarry-L1-R0.webp
-warehouse;Склад;1,3,5,8;warehouse-L1-R0.webp
+cheese;Сыроварня;1,5,8;cheese-L1.webp
+cottage;Домик работников;1,3,5,8;cottage-L1.webp
+dairy;Молочная мастерская;1,3,5,8;dairy-L1.webp
+greenhouse;Развитая теплица;1;greenhouse-L1.webp
+house;Дом фермера;1,3,5,8;house-L1.webp
+quarry;Каменоломня;1;quarry-L1.webp
+warehouse;Склад;1,3,5,8;warehouse-L1.webp
+office;Строительная контора;1,5,10,15;office-L1.webp
+plot;Грядка;1;
+orchard;Яблоневый сад;1;
+flowerbed;Клумба;1;
+flowerborder;Цветочный бордюр;1;
+bush;Садовый куст;1;
+tree;Декоративное дерево;1;
+path_dirt;Дорожка;1;
+hedge;Живая изгородь;1;
