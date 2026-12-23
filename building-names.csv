@@ -1,5 +1,6 @@
 ﻿type;name;levels;example
 well;Колодец;1;well-L1.webp
+tower;Водонапорная башня;1,3,5,8;tower-L1.webp
 mill;Мельница;1;mill-L1.webp
 coop;Курятник;1;coop-L1.webp
 bakery;Пекарня;1,3;bakery-L1.webp
