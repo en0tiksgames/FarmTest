@@ -4468,7 +4468,7 @@ return [paintIncident,workPuff];
         const edge=(WORLD_MAX+1)*CHUNK;
         const coastal=corners.some(p=>p.x>=edge-1||p.y>=edge-1);
         this._viewGeometry={lands,objects,buildings,groundPaths,margin,roads:roadLayout,center,corners,rev:layoutRevision,w:this.width,h:this.height,z,coastal,
-          beds:objects.filter(o=>o.kind==='building'&&o.data.type==='plot').map(o=>o.data),
+          beds:objects.filter(o=>o.kind==='building'&&o.data.type==='plot').map(o=>o.data).sort((a,b)=>(a.x+a.y)-(b.x+b.y)||a.x-b.x),
           tall:buildings.filter(b=>b.type!=='plot'&&!this._isPath(b)&&!G.FC.fenceLevel(b)),
           ponds:objects.filter(o=>o.kind==='nature'&&o.data.type==='pond')};
         this._sceneryKey=null;
@@ -4531,11 +4531,12 @@ return [paintIncident,workPuff];
       this._visibleWater=false;
       for(const o of ponds)this._nature(c,o.data,s.seed);
       for(const b of sceneKey.shadows)if(this._inViewport(b.x,b.y,b.w,b.h,sceneKey.bounds))this._structureShadow(c,b);
-      // Paint crops below people and draw the map pins after scenery.
+      // Always paint ALL soil before crops, including during gestures when
+      // the screen-space bed cache is disabled. A later bed must never cover
+      // the canopy of an earlier bed.
       let spraying=false;
-      const grouped=this._plotPass(c,visibleBeds);
+      this._paintPlots(c,visibleBeds);
       for(const b of visibleBeds){
-        if(grouped)this._plotPlants(c,b);else this._building(c,b);
         const when=G.FC.towerSprays.get(b);
         if(when!==undefined){
           const age=(this._time-when)/.6;
@@ -5056,6 +5057,22 @@ return [paintIncident,workPuff];
         c.beginPath();c.ellipse(xx,yy,rx*.08,Math.max(.5,ry*.025),0,.15,Math.PI*.85);c.strokeStyle='#d1f1e340';c.lineWidth=.7;c.stroke();
       }
     }
+    _paintPlots(c,beds){
+      const grouped=this._plotPass(c,beds);
+      if(grouped){
+        for(const b of beds)this._plotPlants(c,b);
+        return;
+      }
+      // 1 = procedural bed, 2 = ready custom sprite; pending sprites need
+      // no overlay. Reuse the scratch array, retaining no bed references.
+      const kinds=this._plotKinds??=[];
+      kinds.length=beds.length;
+      for(let i=0;i<beds.length;i++)kinds[i]=this._building(c,beds[i],false,true);
+      for(let i=0;i<beds.length;i++){
+        if(kinds[i]===1)this._plotPlants(c,beds[i]);
+        else if(kinds[i]===2)this._plotWeeds(c,beds[i]);
+      }
+    }
     _plotPass(c,beds){
       // A single screen-space base layer. Never rasterize a new layer in a
       // gesture or while the camera is tracking a worker. Small scenes stay direct.
@@ -5503,7 +5520,7 @@ return [paintIncident,workPuff];
       c.beginPath();c.arc(0,0,10,0,Math.PI*2);c.fillStyle='#755634';c.fill();
       c.beginPath();c.arc(-2,-2,4,0,Math.PI*2);c.fillStyle='#d5b87d';c.fill();c.restore();
     }
-    _building(c,b,ghost=false){
+    _building(c,b,ghost=false,plotBaseOnly=false){
       if(c===this.ctx&&!ghost&&b.type!=='plot'&&!this._inViewport(b.x,b.y,b.w,b.h,this._viewGeometry.bounds))return;
       const sprite=this._isPath(b)?null:optionalBuildingImage(b,this);
       if(sprite){
@@ -5514,8 +5531,12 @@ return [paintIncident,workPuff];
           }
           if(b.incident&&!ghost)incidentFX(c,this,b,sprite,this._spriteRect(b,sprite),()=>this._buildingSprite(c,b,sprite,false));
           else this._buildingSprite(c,b,sprite,ghost);
-          if(b.type==='plot')this._plotWeeds(c,b);
-          this._bootFallbacks?.delete(b);return;
+          this._bootFallbacks?.delete(b);
+          if(b.type==='plot'){
+            if(plotBaseOnly)return 2;
+            this._plotWeeds(c,b);
+          }
+          return;
         }
         if(this._bootAllowFallback)this._bootFallbacks.add(b);
         if(!this._bootFallbacks?.has(b))return;
@@ -5529,7 +5550,7 @@ return [paintIncident,workPuff];
       }
       if(b.type==='gate'){for(const part of this._gateParts(b))this._gatePart(c,b,part.data.part);return;}
       if(b.type==='fence'){this._fence(c,b,ghost);return;}
-      if(b.type==='plot'){this._plot(c,b);return;}
+      if(b.type==='plot'){this._plot(c,b,plotBaseOnly);return plotBaseOnly?1:undefined;}
       if(b.type==='market'){this._marketModel(c,b);return;}
       if(b.type==='kennel'){this._kennelModel(c,b);return;}
       if(['flowerbed','flowerborder','bush','hedge','pond_decor','fountain','scarecrow','gnome'].includes(b.type)){this._refinedDecor(c,b,d);return;}
