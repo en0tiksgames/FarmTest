@@ -3,13 +3,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      mode:
-        description: "organize = create a review branch, publish = deploy to Pages"
-        type: choice
-        required: true
-        default: publish
-        options: [publish, organize]
 
 permissions:
   contents: read
@@ -23,39 +16,24 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    outputs:
-      deploy: ${{ steps.plan.outputs.deploy }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - id: plan
-        shell: bash
-        env:
-          MODE: ${{ inputs.mode || 'publish' }}
-        run: |
-          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
-          if [[ "$MODE" == publish ]]; then echo "deploy=yes" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - name: Pack or split and verify sprites
-        env:
-          MODE: ${{ steps.plan.outputs.mode }}
+      - name: Prepare and verify game graphics
         run: |
           python -m pip install --only-binary=:all: 'Pillow>=12,<14'
-          python - "$MODE" <<'PY'
+          python - <<'PY'
           from pathlib import Path
           from concurrent.futures import ThreadPoolExecutor
           from PIL import Image
-          import sys, re,hashlib,shutil,json
-          old=Path('assets/source/buildings')
+          import re,hashlib,shutil,json
           out=Path('assets/buildings')
           site=Path('_site')
           dest=site/out
-          organize=sys.argv[1]=='organize'
-          legacy=any(old.glob('*.webp'))
-          src=old if legacy else out
           required=set('''apiary-L1 automation-L1 bakery-L1 bakery-L3 barn-L1 cheese-L1 cheese-L5 cheese-L8 complex-L1 coop-L1 cottage-L1 cottage-L3 cottage-L5 cottage-L8 dairy-L1 dairy-L3 dairy-L5 dairy-L8 fishery-L1 greenhouse-L1 house-L1 house-L3 house-L5 house-L8 jam-L1 jam-L5 jam-L8 kennel-L1 loom-L1 loom-L3 loom-L5 loom-L8 market-L1 mill-L1 office-L1 office-L10 office-L15 office-L5 quarry-L1 sawmill-L1 sawmill-L3 sawmill-L5 sawmill-L8 sheep-L1 warehouse-L1 warehouse-L3 warehouse-L5 warehouse-L8 well-L1'''.split())
           def check(ok,msg):
               if not ok: raise ValueError(str(msg))
@@ -90,24 +68,13 @@ jobs:
                   w=max(x for x,y in dims)
                   h=max(y for x,y in dims)
                   size=(2*w,2*h)
-                  if legacy:
-                      check(not path.exists(),f'Conflicting file: {path}')
-                      sheet=Image.new('RGBA',size)
-                      for i,name in enumerate(parts):
-                          sheet.paste(read_layer(out/name,dims[i]),(i%2*w,i//2*h))
-                      if organize:
-                          path.parent.mkdir(parents=True,exist_ok=True)
-                          sheet.save(path,lossless=True,exact=True,method=2)
-                          sheet=read_layer(path,size)
-                  else:
-                      sheet=read_layer(path,size)
+                  sheet=read_layer(path,size)
                   for i,name in enumerate(parts):
                       x,y=i%2*w,i//2*h
                       a,b=dims[i]
                       im=sheet.crop((x,y,x+a,y+b))
                       lo,hi=im.getextrema()[3]
                       check(lo==0 and hi>0,f'Invalid transparency: {name}')
-                      if legacy:check(im.tobytes()==read_layer(out/name,(a,b)).tobytes(),name)
                       im.save(dest/name,lossless=True,exact=True,method=2)
                       check(im.tobytes()==read_layer(dest/name,(a,b)).tobytes(),name)
           def digest(file):
@@ -126,9 +93,7 @@ jobs:
                   check(load(dest/'small'/name,384).tobytes()==small.tobytes(),name)
           def parallel(fn,items):
               with ThreadPoolExecutor(4) as pool:list(pool.map(fn,items))
-          if organize:check(legacy,'Already organized. Use publish.')
-          if legacy:check(not any(re.fullmatch(r'.+-L[0-9]+',p.stem) for p in out.glob('*.webp')),'Mixed source locations')
-          files=sorted(src.glob('*.webp'))
+          files=sorted(out.glob('*.webp'))
           names={p.stem for p in files}
           check(required<=names,f'Missing sheets: {required-names}')
           for stem in names:check(re.fullmatch(r'[A-Za-z0-9_-]+-L[1-9][0-9]*',stem),stem)
@@ -136,82 +101,50 @@ jobs:
           # Only public game files. Leave worker source and the large sheets out of Pages.
           def omit(path,items):
               p=Path(path)
-              if p==Path('assets'):return ['source']
+              if p==Path('assets'):return ['manifest.json']
               if p==out:return list(items)
               return []
           shutil.copytree('assets',site/'assets',ignore=omit)
           (dest/'small').mkdir(exist_ok=True,parents=True)
           layers_to_site()
+          catalog=Path("assets/buildings-config.js").read_text(encoding="utf-8").split("placements: {",1)[1].split("Object.assign(",1)[0]
+          placed=set(re.findall(r'"([\w-]+-L\d+-R[0-3]\.webp)"\s*:',catalog))
+          expected={f'{p.stem}-R{i}.webp' for p in files for i in range(4)}
+          check(expected==placed,f'Frame placement mismatch: {expected^placed}')
           parallel(split,files)
+          def convert(file):
+              target=file.with_suffix('.webp')
+              with Image.open(file) as im: src=im.convert('RGBA')
+              src.save(target,lossless=True,exact=True,method=4)
+              check(read_layer(target,src.size).tobytes()==src.tobytes(),file)
+              file.unlink()
+          nature=[site/'assets'/group/f'{group}-{i+1:02}.png'
+                  for group,n in [('trees',20),('ponds',5),('flowers',5),('rocks',10)] for i in range(n)]
+          if 'function natureURL(' in Path('index.html').read_text(encoding='utf-8'):
+              parallel(convert,nature)
+          else:
+              nature=[]
+          art={p.relative_to(site).as_posix():digest(p.with_suffix(".webp")) for p in nature}
+
           for name in ['CNAME','favicon.ico','robots.txt','404.html','manifest.webmanifest','manifest.json','sw.js']:
               if Path(name).is_file():shutil.copy2(name,site/name)
           versions={p.relative_to(dest).as_posix():digest(p) for p in sorted(dest.rglob('*.webp'))}
           config=site/'assets/buildings-config.js'
           with config.open('a',encoding='utf-8') as f:
               f.write('\nwindow.FarmBuildingSprites.versions='+json.dumps(versions,separators=(',',':'))+';\n')
+              f.write('window.FarmBuildingSprites.natureVersions='+json.dumps(art,separators=(',',':'))+';\n')
           html=Path('index.html').read_text(encoding='utf-8')
           html,count=re.subn(r'assets/buildings-config\.js(?:\?[^"\x27]*)?', 'assets/buildings-config.js?v='+digest(config),html)
           check(count==1,'Check buildings-config.js reference')
-          token="+file+(cfg.assetVersion?"
-          check(html.count(token)==1,'Update sprite URL template for this index.html')
-          html=html.replace(token,"+file+(cfg.versions?.[file]?'?v='+cfg.versions[file]:cfg.assetVersion?")
-          icon="'assets/buildings/small/'+type+'-L1-R0.webp'"
-          html=html.replace(icon,icon+"+'?v='+(window.FarmBuildingSprites?.versions?.['small/'+type+'-L1-R0.webp']||'0')")
           (site/'index.html').write_text(html,encoding='utf-8')
           print(f'{len(files)} sheets, {len(files)*4} full and {len(files)*4} small images verified')
-          if organize:
-              for path in files:
-                  target=out/path.name
-                  check(not target.exists(),target)
-                  path.rename(target)
-              for _,parts,_ in groups():
-                  for name in parts:(out/name).unlink()
-              print('Moved all building sheets, verified 24 auxiliary frames in 6 sheets')
           PY
-      - name: Save verified sheets for migration
-        if: inputs.mode == 'organize'
-        run: |
-          git add -f -- assets/buildings/*.webp assets/buildings/masks/*.webp assets/buildings/shadows/*.webp
-          git add -u -- assets/buildings assets/source/buildings
-          git diff --cached -M --binary > "$RUNNER_TEMP/sprites.patch"
-      - uses: actions/upload-artifact@v7
-        if: inputs.mode == 'organize'
-        with:
-          name: migration
-          path: ${{ runner.temp }}/sprites.patch
-          retention-days: 1
-          compression-level: 1
       - uses: actions/upload-pages-artifact@v4
-        if: steps.plan.outputs.deploy == 'yes'
         with:
           path: _site
 
-  review:
-    if: inputs.mode == 'organize'
-    needs: build
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v8
-        with:
-          name: migration
-          path: ${{ runner.temp }}
-      - name: Create a separate branch without touching main
-        run: |
-          branch="farm-layout-${{ github.run_id }}-${{ github.run_attempt }}"
-          git switch -c "$branch"
-          git apply --index --binary "$RUNNER_TEMP/sprites.patch"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Organize building sheets and pack masks and shadows"
-          git push origin "HEAD:refs/heads/$branch"
-          echo "[Review and create pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
-
   deploy:
     needs: build
-    if: needs.build.outputs.deploy == 'yes'
     permissions:
       pages: write
       id-token: write
