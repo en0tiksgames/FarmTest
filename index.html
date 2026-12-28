@@ -184,13 +184,13 @@ html body .tool-pill{padding:0 16px}
 html body #stage .stage-controls{padding:6px 3px;gap:0}html body #stage .stage-controls button{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}html body #stage .stage-controls button+button{border-top:1px solid var(--wood-edge)!important}
 /* Navigation: intrinsic label width plus an equal share of spare space. */
 @media(max-width:980px){
- html body #nav.rail{bottom:calc(5px + env(safe-area-inset-bottom));display:flex;align-items:stretch;justify-content:normal;gap:0}
- html body #nav .nav-btn{flex:1 0 auto;width:auto;min-width:0;display:grid;justify-items:center;align-items:start;border:1px solid transparent!important;border-right-color:#70431c66!important}
+ html body #nav.rail{bottom:calc(5px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1.06fr 1.1fr 1.86fr .96fr 1.09fr .81fr;align-items:stretch;justify-content:normal;gap:0}
+ html body #nav .nav-btn{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:start;border:1px solid transparent!important;border-right-color:#70431c66!important}
  html body #nav .nav-btn.active{border-color:var(--wood-edge)!important}
  html body #nav .nav-btn:last-of-type{border-right-color:transparent!important}
  html body #nav .nav-btn svg{width:21px;height:21px;margin:0}
  html body #nav .nav-btn span{display:block;width:auto;white-space:nowrap;text-align:center}
- html body #nav .nav-btn[data-p*="map"] span{white-space:normal}
+ 
  html body .panel{bottom:calc(87px + env(safe-area-inset-bottom))}
 }
 /* Keep the desktop resource strip compact at large balances too. */
@@ -255,22 +255,21 @@ html body .panel-head p{margin-top:5px;line-height:1.3}
 @media(max-width:980px){
  html body .panel,html body.visiting .panel{top:9px;bottom:calc(87px + env(safe-area-inset-bottom));height:auto;max-height:none}
 }
-html body .panel-body .section-title{margin-top:12px;margin-bottom:12px}
+
 html body .world-heading{pointer-events:auto;cursor:pointer}
 html body .panel-close{display:grid;place-items:center;flex:none}
 html body .panel-head{touch-action:pan-x}
 html body .panel-head h2{font-size:20px}
 html body .panel-body{padding:10px 15px 16px;overscroll-behavior:contain}
-html body .panel-body .section-title{margin:12px 0 7px}
+html body .panel-body .section-title{margin:var(--ui-section) 0 var(--ui-gap)}
 html body .panel-body>.section-title:first-child{margin-top:0}
-html body .uxRow{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:6px 0}
-html body .uxRow>.btn,html body .uxFold>.btn,html body .uxGrid .btn{font-size:12px;line-height:1.15;min-height:39px;padding:7px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+html body .uxRow{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ui-gap);margin:var(--ui-gap) 0}
+html body .uxRow>.btn,html body .uxFold>.btn,html body .uxGrid .btn{font-size:12px;line-height:1.15;min-height:var(--ui-control);padding:7px;min-width:0;white-space:normal;overflow-wrap:anywhere}
 html body .uxRow>.btn{flex:1 1 auto}
 html body .uxTabs{margin:0 0 9px}
-html body .uxGrid,html body .crop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+html body .uxGrid,html body .crop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ui-gap)}
 html body .uxGrid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 html body .uxGrid .btn{flex-direction:column;gap:4px;min-height:55px}
-html body .uxGrid strong{font-size:25px}
 html body .crop-grid .crop-option{padding:6px 3px;min-width:0;font-size:12px}
 html body .crop-option small{font-size:10px;line-height:1.3}
 html body .btn.uxOn{background:#664021!important;color:#fff4d6!important;box-shadow:inset 0 1px 5px #210e05!important}
@@ -278,14 +277,11 @@ html body .uxFold{margin:6px 0;min-width:0;flex:1}
 html body .uxFold>.btn{justify-content:space-between;text-align:left;padding:9px 10px}
 html body .uxFold small{display:block;font-weight:500;margin-top:4px;font-size:11px}
 .uxInner,.uxSell{padding:10px;border:1px solid #6c381a55;border-radius:6px;background:#ffe8b5;margin-top:4px}
-.uxSell{position:sticky;bottom:0;box-shadow:0 -4px 12px #29140142;z-index:3;font-size:13px;color:#42260e}
-html body .uxSell input{width:100%;height:28px;accent-color:#87512a}
+.uxSell{position:sticky;bottom:0;z-index:5;font-size:13px}
 .uxPerson{display:flex;align-items:flex-start;gap:4px}
-html body .uxPerson>.btn{margin-top:7px;padding:6px;min-width:33px;min-height:42px}
 .uxBuild{position:relative;display:flex}
 .uxBuild img{width:90%;height:72px;object-fit:contain}
 .uxCheck{display:flex;align-items:center;gap:8px;margin:8px 0}
-html body .uxCheck input{width:20px;height:20px}
 html body #offlineCopy[hidden],html body #dock[hidden],html body #uxToast[hidden],html body .tools .stage-controls{display:none!important}
 html body #dock,html body #placementBar{left:50%;transform:translateX(-50%);bottom:10px;width:min(96%,475px);max-height:52%;overflow:auto;pointer-events:auto;font-size:13px;text-align:center;padding:12px 14px;z-index:7}
 html body #dock .btn{min-height:40px;padding:6px 9px}
@@ -295,24 +291,19 @@ html body #dock .uxRow:last-child{margin-bottom:0}
 [data-count=orders]{background:#327239}[data-count=production]{background:#ffcf56;color:#512511}
 .uxBack{background:none;color:inherit;font-weight:bold;font-size:13px;padding:0 0 6px}
 @media(min-width:981px){html body.wideMap .workspace{grid-template-columns:142px minmax(0,1fr)}html body.wideMap .panel{display:none!important}}
-@media(max-width:980px){html body #panelHead:before{content:'';display:block;background:#4f291566;width:39px;height:4px;border-radius:5px;margin:0 auto 6px}html body #nav .nav-btn[data-p*=production] span{font-size:8px}}
+@media(max-width:980px){html body #panelHead:before{content:'';display:block;background:#4f291566;width:39px;height:4px;border-radius:5px;margin:0 auto 6px}}
 html body .uxInner,html body .uxSell{background-color:var(--wood-inset);color:var(--wood-text);border-color:var(--wood-edge)}
 html body #panel .uxTabs .uxOn,html body #panel .uxGrid .uxOn{outline:2px solid #ffc96c;outline-offset:-3px;box-shadow:inset 0 0 9px #1c0c05!important}
 html body #panel .uxGrid .uxBuild img[hidden],html body #panel .uxGrid strong[hidden]{display:none}
 html body .uxGrid .uxBuild img{max-width:90%;width:auto}
 html body #panelBody>.uxTabs:first-child{position:sticky;top:0;background:var(--wood);z-index:4;padding:3px;border-radius:6px}
-html body #panelBody{scroll-padding-top:54px}
 html body #panel .uxPerson .form-label{display:block;color:var(--wood-text)!important}
 html body #panel .uxGrid .btn strong{font-size:21px}
-html body .uxSell{padding:7px 10px}
-html body .uxRow button.btn{min-height:40px}
 html body #uxToast{top:auto;bottom:calc(94px + env(safe-area-inset-bottom))}
 html body:has(.tools) #uxToast{bottom:auto;top:22%}
 html body .uxBack{min-height:28px}
-html body .uxSell input[type=range]{accent-color:#e4a449;cursor:pointer}
 html body #panel .uxGrid.two .btn small{line-height:1.35}
 @media(min-width:981px){html body #uxToast{bottom:28px}}
-@media(max-width:360px){html body #nav .nav-btn span{font-size:8px}html body #nav .nav-btn[data-p*=production] span{font-size:7px}}
 .action-feedback{margin:10px 0;padding:8px 0;font-size:12px;line-height:1.45;color:var(--wood-text,#254b3b);overflow-wrap:anywhere;white-space:normal}
 .action-feedback.is-error{color:#872b1c;font-weight:600}
 html[data-theme="dark"] .action-feedback.is-error{color:#ffe2bb}
@@ -322,20 +313,17 @@ html body #panel{transition:none}
 html body #panel.mobile-hidden{transform:none}
 html body #panelBody{overflow-anchor:none}
 html body #panel .moreGrid small,html body #panel .farmStats small{display:block;font-size:11px;font-weight:500;line-height:1.15}
-html body #panel .farmStats .btn{min-height:42px}
 html body #panel .moreGrid .btn:disabled{opacity:.82}
 .orderBoard{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
 .ticket{background:#32170650;border:1px solid #402008;border-radius:8px;padding:8px 10px;display:grid;gap:5px;box-shadow:inset 0 1px 5px #1c0c0538,0 1px #ffdfa84a;font-size:13px;line-height:1.3}
 .ticket.ready{border-color:#b9da7f;box-shadow:inset 0 0 0 1px #86a950;background:#31422275}
 .ticketHead,.ticketActions,.workLine{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .ticketHead span{font-size:12px;color:#ffe4a3}
-.supplyLine{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(32%,auto);align-items:center;gap:5px;font-size:12px;overflow-wrap:anywhere}
-.supplyLine span:last-child{text-align:right;font-size:11px}
+.supplyLine{display:grid;align-items:center;overflow-wrap:anywhere;font-size:11px}
+.supplyLine>span:last-child{text-align:right;font-size:10px}
 .enough{color:#d2f6aa}.short{color:#ffd4a4}
-html body #panel .ticketActions .btn,html body #panel .workLine .btn{min-height:37px;font-size:12px;padding:5px 9px;min-width:0}
+html body #panel .ticketActions .btn,html body #panel .workLine .btn{min-height:var(--ui-control);font-size:12px;padding:5px 9px;min-width:0}
 .ticketActions>.btn:first-child,.workLine>.btn:first-child{flex:1}
-html body #panel .ticketActions .btn:disabled{opacity:.8;background:#2c160842!important;box-shadow:none!important;border-color:#50280f66!important}
-html body #panel .ticketActions .finish{background:linear-gradient(#568945,#30542b)!important;border-color:#263e18!important}
 html body .workLine{margin:6px 0}
 html body .workLine .btn:first-child{display:block;text-align:left;overflow-wrap:anywhere}
 html body .workLine small{font-size:11px;display:block;margin-top:3px}
@@ -363,8 +351,8 @@ html body.visiting #stage .world-heading{pointer-events:none}
  html body .hud .level-chip{min-height:36px;height:36px}
  html body .hud .xp-track{height:4px}
  html body #nav.rail{height:60px;min-height:60px;padding:2px 3px}
- html body #nav .nav-btn{min-height:50px;height:100%;padding:2px 2px!important;align-content:center;grid-template-rows:21px 12px;gap:4px}
- html body #nav .nav-btn span{font-size:clamp(9px,2.55vw,11px);line-height:12px;letter-spacing:-.12px}
+ html body #nav .nav-btn{min-height:50px;height:100%;padding:2px 0!important;align-content:center;grid-template-rows:21px 12px;gap:4px}
+ html body #nav .nav-btn span{font-size:clamp(9px,2.5vw,11px);line-height:12px;letter-spacing:-.17px}
  html body .stage{height:calc(100% - 65px - env(safe-area-inset-bottom))}
  html body:not(.visiting) #panel{bottom:calc(74px + env(safe-area-inset-bottom));top:9px;height:auto;max-height:none}
  html body #uxToast{bottom:calc(79px + env(safe-area-inset-bottom))}
@@ -380,7 +368,6 @@ html body.visiting #stage .world-heading{pointer-events:none}
  html body .stage{--field-tools-bottom:10px}
 }
 @media(max-width:350px){
- html body #nav .nav-btn{padding-inline:1px!important}
  html body .ticket{padding:7px}
  html body .ticketHead,.supplyLine{font-size:11px}
  html body .ticketHead span{font-size:10px}
@@ -393,16 +380,12 @@ html body.visiting #stage .world-heading{pointer-events:none}
  html body #modalRoot:not(.hide){animation:shadeIn .16s ease-out}
 }
 @media(prefers-reduced-motion:reduce){html body #panel,html body .modal,html body .modal-root{transition:none!important;animation:none!important}}
-@media(min-width:310px) and (max-width:360px){html body #nav .nav-btn[data-p*=production] span{font-size:9px}}
 @media(max-width:980px){html body.visiting #panel{bottom:calc(110px + env(safe-area-inset-bottom))}html body.visiting #stage .stage-controls{display:none}html body.visiting #visitBanner{left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom))}
  html body:has(#panel:not(.mobile-hidden)) #uxToast{bottom:auto;top:10px;padding-block:9px}
  html body.visiting .header{grid-template-columns:minmax(0,1fr) 44px}
  html body.visiting .header>.header-tools{width:44px}}
 html body.visiting #settingsBtn{display:none}
-html body #panel .orderBoard .ticketActions .partial{background:linear-gradient(#a3611c,#75390f)!important}
 html body #panel .orderBoard .ticketActions button{touch-action:manipulation}
-html body #panel .orderBoard .ticketHead span{white-space:nowrap}
-html body #panel .orderBoard .ticketHead b{overflow-wrap:anywhere}
 html body #panelBody .action-feedback.is-error{color:#ffe1b9}
 html body #panel .ticketActions button:disabled{cursor:default}
 html body #panel .uxPrimary{position:sticky;bottom:0;z-index:2;margin-top:8px}
@@ -451,35 +434,34 @@ html body #panel .ticketHead span{font:600 11px system-ui;color:var(--quietInk)}
 html body #panel .ticketHead span svg{width:15px;height:15px;vertical-align:-3px}
 html body #panel .supplyLine .enough{color:var(--good)}
 html body #panel .supplyLine .short{color:var(--lack)}
-html body #panel .supplyLine{font-size:11px;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
-html body #panel .supplyLine span:last-child{font-size:10px}
-html body #panel .ticketActions button{height:39px;min-height:39px;font-size:12px;padding:3px 6px}
-html body #panel .ticketActions button+button{flex:0 0 80px}
-html body #panel .issues .btn,html body #panel .farmStats .btn{height:53px;min-height:53px;gap:2px;padding:4px;display:flex}
+html body #panel .issues .btn,html body #panel .farmStats .btn{min-height:53px;gap:2px;padding:4px;display:flex}
 html body #panel .issues .btn>span,html body #panel .farmStats .btn>span{display:flex;align-items:center;gap:5px}
 html body #panel .issues .btn b{font-size:15px}
 html body #panel .issues small{font-size:11px}
-html body #panel .chores .btn,html body #panel .compactLine{height:38px;min-height:38px;padding:4px 6px;font-size:12px}
-html body #panel .compactLine{margin-top:5px}
+html body #panel .farmOverview{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-gap)}
+html body #panel .farmOverview :is(.compactLine,.chores .btn,.uxFold>.btn){min-height:var(--ui-control);padding:5px 7px;font-size:12px}
+html body #panel .farmOverview .uxFold>.btn{padding-inline:10px}
+html body #panel .farmOverview>.uxFold,html body #panel .farmOverview>.section-title{margin:0}
+html body #panel .farmOverview>.section-title:not(:first-child){margin-top:calc(var(--ui-section) - var(--ui-gap))}
+html body #panel .farmOverview>.uxFold>.uxInner{margin-top:var(--ui-gap);display:grid;gap:var(--ui-gap)}
+html body #panel .farmOverview>.uxFold>.uxInner>*{margin:0}
+html body #panel .farmOverview .action-feedback{grid-column:1/-1;margin:0}
 html body #panel .farmStats .btn{font-size:11.5px}
-html body #panel .farmStats small{font-size:11px;white-space:nowrap;letter-spacing:-.3px}
+html body #panel .farmStats small{font-size:11px;white-space:normal;letter-spacing:-.3px}
 html body #panel .shopCard{margin-top:8px;padding:5px 8px}
-html body #panel :is(.shopHeader,.workLine){display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:6px;align-items:center;height:56px;margin:0}
+html body #panel :is(.shopHeader,.workLine){display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:var(--ui-gap);align-items:center;min-height:56px;margin:0}
 html body #panel .workLine{border-top:1px solid #a87c526b}
-html body #panel :is(.shopHeader,.workLine) .btn:not(.paperToggle){padding:3px 5px;height:42px;width:100%;max-width:none;line-height:1.15;font-size:11.5px;white-space:normal;overflow-wrap:anywhere}
+html body #panel :is(.shopHeader,.workLine) .btn:not(.paperToggle){padding:3px 5px;min-height:var(--ui-control);height:auto;width:100%;max-width:none;line-height:1.15;font-size:11.5px;white-space:normal;overflow-wrap:anywhere}
 html body #panel .btn.paperToggle,html body #panel .uxPerson .uxFold>.btn{background:transparent!important;color:var(--ink)!important;box-shadow:none!important;border:0!important;text-align:left;justify-content:start;padding:1px 2px;font-size:13px;line-height:1.2;white-space:normal;min-width:0;height:54px}
 html body #panel .uxPerson .uxFold>.btn{justify-content:space-between}
 html body #panel .millHead{display:block;min-width:0}
 html body #panel .millHead small,html body #panel .workLine small{font-size:10px;display:block;font-weight:500;margin-top:3px;line-height:1.25;color:var(--quietInk)}
-html body #panel .uxPerson{padding:0 7px;margin:5px 0;gap:8px}
+html body #panel .uxPerson{padding:0 7px 0 2px;margin:var(--ui-gap) 0;gap:2px}
 html body #panel .uxPerson .uxFold{margin:0}
 html body #panel .uxPerson .uxFold>.btn span{min-width:0}
 html body #panel .uxPerson .uxFold>.btn small{line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 html body #panel .uxPerson .uxInner{margin-bottom:6px}
-html body #panel .uxBuild>.btn:first-child{min-height:149px}
-html body #panel .uxBuild small{min-height:26px}
-html body #panel [data-action=uxItem]{height:95px;font-size:11px;gap:2px}
-html body #panel .uxBuild b{min-height:27px}
+html body #panel [data-action=uxItem]{font-size:11px;gap:2px}
 html body #panel .uxTabs .btn{font-size:11px;padding:5px}
 html body #hud .resource-ico{background:none!important;box-shadow:none;border:0;display:grid;place-items:center}
 html body #hud .farmArt{height:21px;width:21px;vertical-align:middle}
@@ -515,8 +497,6 @@ html body #hud .resource-value{color:var(--wood-text)!important}
  html body #hud .res-storage:has(.split) .farmArt{width:14px;height:14px}
  html body #hud .res-storage:has(.split) .resource-ico{height:14px;flex-basis:14px}
  html body #hud .res-storage:has(.split){gap:0}
- html body #panel[data-layout=overview] .section-title{margin:7px 0 5px}
- html body #panel[data-layout=overview] .section-title:first-child{margin-top:0}
 }
 @media(max-width:360px){
  html body #panel .ticketHead{font-size:12px}
@@ -535,7 +515,6 @@ html body #hud .resource-value{color:var(--wood-text)!important}
 
 html body #panel .shopHeader .btn.paperToggle{gap:4px}
 html body #panel .shopHeader .btn.paperToggle b{display:block;font-size:12px}
-html body #panel .moreGrid .btn{height:66px}
 html body #panel .moreGrid .btn small{line-height:1.15!important}
 html body #panel .moreGrid .btn>span{display:inline-flex;align-items:center;gap:4px}
 html body #hud .level-medal{outline-offset:0}
@@ -586,35 +565,26 @@ html body #panel .sheetPage .uxTabs{margin:0 0 8px;padding:3px;background:#30150
 html body #panel .sheetPage .uxTabs .btn{flex:1 0 auto;white-space:nowrap;min-height:34px;padding:4px 9px;font-size:11px}
 html body #panel .sheetPage .uxTabs .btn:not(.uxOn){background:transparent!important;border:0!important;box-shadow:none!important;color:var(--wood-text)!important}
 html body #panel .sheetPage .uxTabs .uxOn{outline:1px solid #ffc96c;outline-offset:-2px}
-html body #panel .sheetPage .uxGrid{gap:5px}
-html body #panel .sheetPage .uxBuild .btn:first-child{min-height:108px;height:108px;justify-content:center;gap:1px;padding:3px}
-html body #panel .sheetPage .uxBuild :is(img,.landMini){width:78%;height:48px;object-fit:contain;flex:0 0 48px}
 html body #panel .sheetPage .uxBuild b{min-height:auto;line-height:1.13;font-size:11px}
 html body #panel .sheetPage .uxBuild small{min-height:auto;line-height:1.1;font-size:10px}
-html body #panel .sheetPage .uxBuild small svg{width:13px;height:13px;vertical-align:-2px}
 html body #panel .favStar{position:absolute;right:0;top:0;width:38px;height:38px;background:none;border:0;box-shadow:none;color:var(--wood-text);font-size:23px;line-height:1;padding:0 0 7px 6px;cursor:pointer}
 html body #panel .favStar[aria-pressed=true]{color:#ffe067;text-shadow:0 1px 3px #462507,0 0 2px #421c03}
 html body #panel .favStar:active{scale:.86}
-html body #panel .compactBuild{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(min-width:570px) and (max-width:980px){html body #panel .compactBuild{grid-template-columns:repeat(3,minmax(0,1fr))}}
-html body #panel .uxSell{bottom:0;z-index:5;padding:7px 9px;box-shadow:0 -1px 0 var(--wood-edge),inset 0 1px #fff3}
-html body #panel .uxSell>b{display:block;line-height:26px;padding-right:30px}
+html body #panel .uxSell{margin-top:var(--ui-gap);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-gap);padding:7px 9px;box-shadow:0 -1px 0 var(--wood-edge),inset 0 1px #fff3}
+html body #panel .uxSell>b{display:flex;align-items:center;line-height:1.25;min-height:26px;padding-right:30px;overflow-wrap:anywhere}
 html body #panel .sellX{position:absolute;right:2px;top:0;color:var(--ink);border:0;background:transparent;cursor:pointer;width:38px;height:35px;font-size:18px}
-html body #panel .uxSell .uxRow{margin:1px 0 5px}
-html body #panel .uxSell .btn{padding:4px;min-height:34px;font-size:12px}
-html body #panel .uxSell input{height:22px}
+html body #panel .uxSell .uxRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;gap:var(--ui-gap)}
+html body #panel .uxSell .btn{padding:4px;min-height:var(--ui-control);font-size:12px}
 html body #panel .uxSell .farmArt{height:16px;width:16px}
 html body #panel .dispatch{display:flex;align-items:center;gap:5px;background:#30190022;border-radius:7px;font-size:12px}
 html body #panel .dispatch>div{flex:1;min-width:0}
-html body #panel .dispatch small{display:block;line-height:16px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
-html body #panel .dispatch .btn{flex:0 0 99px;padding:4px;font-size:11px;min-height:39px}
-html body #panel .slots{display:flex;gap:5px;height:auto;align-items:stretch;overflow-x:auto;overflow-y:hidden;padding-block:1px 3px;scrollbar-width:thin}
+html body #panel .dispatch small{display:block;line-height:1.25;white-space:normal;overflow-wrap:anywhere;margin-top:2px}
+html body #panel .dispatch .btn{flex:0 0 99px;padding:4px;font-size:11px;min-height:var(--ui-control)}
+html body #panel .slots{display:flex;gap:var(--ui-gap);height:auto;align-items:stretch;overflow-x:auto;overflow-y:hidden;padding-block:1px 3px;scrollbar-width:none;overscroll-behavior-x:contain}
 html body #panel .slots>*{flex:0 0 94px;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:66px;height:auto;border:1px solid var(--rim);border-radius:8px;background:#3018052b;font-size:11px;text-align:center;padding:3px}
 html body #panel .slots .emptySlot{background:#34170012!important;box-shadow:inset 0 1px 3px #24110545!important;border:1px dashed var(--shade)!important}
 .emptySlot b{font-size:19px}.jobSlot .progress-track{height:5px;margin:0}.jobSlot b{overflow-wrap:anywhere;line-height:1.2}
 html body #panel .ruleSpace{height:35px;overflow:auto}.ruleSpace .note{font-size:11px;line-height:1.3}
-html body #panel .sheetPage .mini-grid{margin:0}
-html body #panel .sheetPage .recipe .uxRow>.btn{padding:4px}
 html body #stage .quotes small,html body #stage .trackStatus{display:block;margin:4px 0;font-size:11px;line-height:1.3}
 html body #stage #placementBar{display:block;padding:9px 12px}
 html body #stage #placementBar.hide{display:none!important}
@@ -663,7 +633,7 @@ html body #panel[data-layout=build] .folio .sheetTabs{overflow:hidden;gap:2px;to
 html body #panel[data-layout=build] .folio .sheetTabs>button.btn{padding:2px;flex:1 0 auto;font-size:clamp(10px,3.38cqw,13px);letter-spacing:-.2px}
 html body #panel[data-layout=build] .folio .sheetTabs>button.btn:first-child{flex:0 0 clamp(30px,10cqw,43px);font-size:18px}
 html body #panel[data-layout=build] .sheetPage{padding:7px 6px 12px}
-html body #panel[data-layout=build] .compactBuild{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+html body #panel[data-layout=build] .compactBuild{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ui-gap)}
 .buildSection+.buildSection{margin-top:8px}
 html body #panel .buildHeading{background:none;border:0;box-shadow:none;padding:4px 2px 6px;width:100%;display:flex;align-items:center;gap:8px;color:var(--wood-text);font:bold 15px Georgia,serif;min-height:34px;cursor:pointer}
 .buildHeading:before{content:'';border:solid currentColor;border-width:0 2px 2px 0;width:6px;height:6px;margin:0 3px 3px;transform:rotate(45deg)}
@@ -756,17 +726,27 @@ html body #panel[data-layout=farm] .sheetPage .toggle-line,html body #panel .she
 html body #panel[data-layout=farm] .sheetPage .toggle-line p{line-height:1.25;margin:1px 0}
 html body #panel[data-layout=farm] .sheetPage .form-label{margin:6px 0 3px;font-size:11px;line-height:1.25}
 html body #panel[data-layout=farm] .sheetPage .form-label:first-child{margin-top:0}
-html body #panel[data-layout=farm] .sheetPage select,html body #panel .marketEdit :is(select,input){min-height:38px;height:38px;padding:4px 8px;font-size:12px;width:100%;min-width:0}
-html body #panel[data-layout=farm] .sheetPage .btn.full,html body #panel .marketEdit .btn{padding:5px 7px;min-height:38px;font-size:12px;line-height:1.2}
+html body #panel select,html body #panel .marketEdit input,html body .modal :is(select,.search,.farm-name-editor input,.balance-row input){
+ box-sizing:border-box;min-height:var(--ui-control);height:var(--ui-control);padding:4px 8px;font-size:12px;width:100%;min-width:0;
+ background-color:var(--wood-inset);color:var(--wood-text);border-color:var(--wood-edge);border-radius:6px;box-shadow:inset 0 2px 4px #37190b44
+}
+html body :is(#panel,.modal) select{appearance:none;padding-right:25px;background-image:var(--ui-chevron);background-position:calc(100% - 9px) center;background-repeat:no-repeat;background-size:11px 7px}
+html body :is(#panel,.modal) select option,html body :is(#panel,.modal) select optgroup{background:var(--wood-inset);color:var(--wood-text)}
+html body #panel .uxPerson .form-label{margin:var(--ui-gap) 0 3px;font-size:11px;line-height:1.25}
+html body #panel .uxPerson .toggle-line{margin:var(--ui-gap) 0;gap:var(--ui-gap)}
+html body #panel .uxPerson .toggle-line p{margin:2px 0}
+html body #panel .uxPerson .uxInner>.btn,html body #panel .uxPerson .uxInner .btn.full,html body #panel .takeAll,html body #panel #groupTask+.btn{min-height:var(--ui-control);padding:5px 7px}
+html body #panel #groupTask+.btn{margin-top:var(--ui-gap)}
+html body #panel[data-layout=farm] .sheetPage .btn.full,html body #panel .marketEdit .btn{padding:5px 7px;min-height:var(--ui-control);font-size:12px;line-height:1.2}
 html body #panel[data-layout=farm] .sheetPage .uxPrimary{margin-top:5px}
 html body #panel .upgradeQuote .cost-line{padding:0;margin-top:4px;line-height:1.15}
 html body #panel .upgradeQuote .badge{padding:3px 5px}
-html body #panel .sheetPage .mini-grid{gap:5px}
+html body #panel .sheetPage .mini-grid{gap:var(--ui-gap);margin:0}
 html body #panel .sheetPage .stat{padding:5px 7px;line-height:1.15}
 html body #panel .sheetPage .stat .value{font-size:15px;margin-bottom:2px}
 html body #panel .sheetPage .stat span{font-size:11px;line-height:1.2}
-html body #panel .dispatch{height:48px;padding:4px 6px;margin:5px 0}
-html body #panel .sheetPage .recipe{padding:6px 7px 3px;margin:5px 0 0}
+html body #panel .dispatch{min-height:48px;padding:4px 6px;margin:var(--ui-gap) 0}
+html body #panel .sheetPage .recipe{padding:6px 7px 3px;margin:var(--ui-gap) 0 0}
 html body #panel .recipe .badge{padding:2px 5px;flex-shrink:0}
 .recipeFlow,.recipeFlow>div{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;max-width:100%}
 .recipeFlow{margin:4px 0}
@@ -776,15 +756,15 @@ html body #panel .recipeFlow .ingredient{padding:2px 4px;white-space:normal;over
 html body #panel .recipeFlow .farmArt{height:15px;width:15px}
 html body #panel .recipe .uxFold{margin:3px 0}
 html body #panel[data-layout=farm] .sheetPage .recipe .uxFold>.btn.full{min-height:31px;padding:3px 6px;font-size:11.5px}
-html body #panel .recipe .uxRow{margin:4px 0 0;gap:4px;flex-wrap:nowrap}
-html body #panel .recipe .uxRow .btn{min-height:36px;font-size:12px}
+html body #panel .recipe .uxRow{margin:var(--ui-gap) 0 0;gap:var(--ui-gap);flex-wrap:nowrap}
+html body #panel .recipe .uxRow .btn{min-height:var(--ui-control);font-size:12px;padding:4px}
 html body #panel .recipe .ruleSpace{height:auto;min-height:16px;overflow:visible}
 html body #panel[data-layout=farm] .recipe .ruleSpace .note{margin:0;padding:2px 0 0;line-height:14px}
 html body #panel .marketEdit{margin:5px 0 7px;font-size:12px}
 html body #panel .marketEdit label{display:block;font-size:11px;line-height:1.25;margin:5px 0 3px}
 html body #panel .marketEdit .keepRow{display:grid;grid-template-columns:32% 1fr;gap:6px}
 html body #panel .market-limit-row{min-height:40px;margin:0;padding:3px 0;border-top:1px solid #77431c40;font-size:12px;line-height:1.25;gap:5px}
-html body #panel .market-limit-row .btn{flex:none;padding:3px 8px;font-size:11px;min-height:34px}
+html body #panel .market-limit-row .btn{flex:none;padding:3px 8px;font-size:11px;min-height:var(--ui-control)}
 html body #panel .autoField{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:center;gap:4px;font-size:11px;line-height:1.2}
 html body #panel .note+.autoField{margin-top:7px}
 html body #panel .sheetPage .ingredients:empty{display:none}
@@ -814,11 +794,11 @@ html body #panel .sheetPage .ingredients:empty{display:none}
 .towerBody .row{flex-wrap:wrap;row-gap:3px}
 .towerBody .mini-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style>
-<style>.officeBody{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font-size:.86rem;padding:4px 0}
+<style>.officeBody{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-gap);font-size:13px;padding:0}
 
 .workList{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .workTools{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-html body #panel .folio .workTools .btn{min-width:0;font-size:clamp(11px,3vw,14px);padding:3px;min-height:36px}
+html body #panel .folio .workTools .btn{min-width:0;font-size:12px;padding:4px;min-height:var(--ui-control)}
 .workSection{border:1px solid var(--rim);border-radius:7px;background:linear-gradient(#fff4c72b,#81390115);box-shadow:inset 0 1px #fff3b655,0 1px 2px #4e25062e}
 .officeGroupRow{display:flex}
 #panel .workPick{appearance:none;display:flex;align-items:center;text-align:left;gap:7px;min-width:0;min-height:40px;padding:4px 7px;background:transparent;border:0;color:var(--ink);font:inherit;cursor:pointer}
@@ -827,12 +807,19 @@ html body #panel .folio .workTools .btn{min-width:0;font-size:clamp(11px,3vw,14p
 .workPick small{white-space:nowrap;color:var(--quietInk);font-size:.88em;font-weight:500}
 #panel .workArrow{width:39px;justify-content:center;border-left:1px solid #92582866;font-size:17px}
 #panel .workChild{width:100%;padding-left:17px;border-top:1px solid #88582161;background:#62300410}
-.workPick i{flex:none;display:grid;place-items:center;width:20px;height:20px;border:1px solid #643915;box-shadow:inset 0 2px 3px #39180359,0 1px #fff4bf77;border-radius:5px;background:#a267364d;color:#fff4bb;font:bold 16px/1 system-ui}
-.workPick[aria-checked=true] i{background:linear-gradient(#629340,#365d2d)}
+.workPick i,.crewPick i{flex:none;display:grid;place-items:center;width:20px;height:20px;border:1px solid #643915;box-shadow:inset 0 2px 3px #39180359,0 1px #fff4bf77;border-radius:5px;background:#a267364d;color:#fff4bb;font:bold 16px/1 system-ui}
+.workPick[aria-checked=true] i,.crewPick[aria-pressed=true] i{background:linear-gradient(#629340,#365d2d)}
 .workPick[aria-checked=mixed] i{background:#a25e21}
 .officeBody .card,.officeSummary{padding:9px}
 .officeBody label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
-.officeBody select{width:100%;min-width:0;font:inherit;min-height:40px;padding-block:6px}
+html body #panel[data-layout=farm] .sheetPage .officeBody>:is(.toggle-line,.note,.topgap,.card,.mini-grid){margin:0}
+html body #panel .officeBody .row{flex-wrap:wrap;row-gap:3px}
+html body #panel .officeBody .toggle-line{min-height:44px}
+html body #panel .uxPerson>.crewPick{display:grid;place-items:center;min-width:38px;width:38px;min-height:46px;padding:0;background:transparent;color:inherit}
+html body #panel .uxPerson .uxFold>.btn{min-height:46px}
+html body #panel .uxPerson>.crewPick i{font-style:normal}
+html body #panel .uxPerson .uxInner{min-width:0}
+html body #panel .officeBody label{font-size:12px}
 .sheetTabs:has([data-p*="batch"]) .btn{font-size:clamp(10px,2.95vw,14px);padding-inline:2px;min-width:0}
 html body #panel .folio .sheetTabs:has([data-p*="batch"])>button.btn{font-size:clamp(10px,2.95vw,14px);padding-inline:2px;min-width:0}
 /* Layer choices stay attached to the existing zoom rail. */
@@ -876,28 +863,69 @@ html body #stage #dock .progress-bar{transition:width .22s linear}
 @media(prefers-reduced-motion:reduce){html body #stage #dock .progress-bar{transition:none}}
 /* Keep the card rhythm compact: only actual supply rows are rendered. */
 html body #panel .orderBoard{overflow-anchor:none}
-html body #panel .orderBoard .ticket{grid-template-rows:34px auto 39px;align-content:start}
+html body #panel .orderBoard .ticket{grid-template-rows:minmax(34px,auto) auto var(--ui-control);align-content:start;container-type:inline-size}
 html body #panel .orderBoard .ticketHead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;min-height:0;padding-bottom:3px}
-html body #panel .orderBoard .ticketHead>b{min-width:0;line-height:1.05;overflow-wrap:normal}
+html body #panel .orderBoard .ticketHead>b{min-width:0;line-height:1.05;overflow-wrap:anywhere}
 html body #panel .orderBoard .ticketHead>span{white-space:normal;text-align:right;line-height:1.15;max-width:126px}
-html body #panel .orderBoard .ticketGoods{display:grid;grid-auto-rows:28px;gap:0;align-items:stretch}
-html body #panel .orderBoard .supplyLine{grid-template-columns:minmax(0,1fr) auto minmax(0,32%);gap:4px;min-height:0;line-height:1.13}
+html body #panel .orderBoard .ticketGoods{display:grid;grid-auto-rows:minmax(28px,auto);gap:0;align-items:stretch}
+html body #panel .orderBoard .supplyLine{grid-template-columns:minmax(0,1fr) max-content minmax(0,29%);gap:5px;min-height:0;line-height:1.13}
 html body #panel .orderBoard .supplyLine>span{min-width:0}
 html body #panel .orderBoard .supplyLine>.supplyName{display:flex;align-items:center;gap:3px}
 html body #panel .orderBoard .supplyName>i{font-style:normal;flex:none;white-space:nowrap}
-html body #panel .orderBoard .supplyName>span{min-width:0;line-height:1.13;text-align:left;font-size:inherit;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+html body #panel .orderBoard .supplyName>span{min-width:0;line-height:1.13;text-align:left;font-size:inherit;overflow-wrap:anywhere}
 html body #panel .orderBoard .supplyName sup{font-size:8px;vertical-align:top}
 
 html body #panel .orderBoard .supplyLine>b{white-space:nowrap;font-size:10px}
 html body #panel .orderBoard .ticketActions{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:6px}
-html body #panel .orderBoard .ticketActions:has(>.btn:only-child){grid-template-columns:minmax(0,1fr)}
-html body #panel .orderBoard .ticketActions>.btn{width:100%;height:39px;min-height:39px;min-width:0;line-height:1.12}
+html body #panel .orderBoard .ticketActions>.btn{width:100%;height:var(--ui-control);min-height:var(--ui-control);min-width:0;line-height:1.12}
+html body #panel .orderBoard .ticketActions>.btn:last-child{font-size:11px;padding-inline:2px;white-space:nowrap}
 html body #panel .orderBoard .ticketActions>.btn:first-child{font-size:clamp(10px,2.9vw,12px);padding-inline:3px}
 @media(max-width:360px){
  html body #panel .orderBoard .ticketHead>span{max-width:106px}
- html body #panel .orderBoard .ticketActions{grid-template-columns:minmax(0,1fr) 62px}
+ html body #panel .orderBoard .ticketActions{grid-template-columns:minmax(0,1fr) 67px}
  html body #panel .orderBoard .supplyLine>b{font-size:9.5px}
 }
+/* Shared dimensions for action groups and form controls. */
+:root{
+ --ui-gap:6px;--ui-section:12px;--ui-control:40px;
+ --ui-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 7'%3E%3Cpath fill='none' stroke='%23502d13' stroke-width='1.8' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+ --rail-grip:#76401e;--rail-track:#55260630
+}
+html[data-theme=dark]{
+ --ui-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 7'%3E%3Cpath fill='none' stroke='%23ffe2b0' stroke-width='1.8' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+ --rail-grip:#e3a860;--rail-track:#27120566
+}
+@container (max-width:290px){
+ html body #panel .orderBoard .supplyLine{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:1px 5px;padding:2px 0}
+ html body #panel .orderBoard .supplyLine>.supplyName{grid-row:1/3;grid-column:1}
+ html body #panel .orderBoard .supplyLine>b,html body #panel .orderBoard .supplyLine>span:last-child{grid-column:2;justify-self:end}
+ html body #panel .orderBoard .ticketHead>span{max-width:102px}
+}
+@media(max-width:980px){
+ html body #nav .nav-btn [data-count]{top:2px;right:2px;min-width:15px;line-height:15px;font-size:10px;padding:0 3px;text-align:center;pointer-events:none}
+ html body #nav .nav-btn:has([data-count]:not([hidden])) svg{translate:-7px 0}
+ html body #nav .nav-btn[data-p*=production]:has([data-count]:not([hidden])) svg{translate:0 0}
+}
+@media(max-width:390px){
+ html body #nav .nav-btn [data-count]{font-size:9px;min-width:14px;line-height:14px;padding:0 2px;right:1px;letter-spacing:-.4px}
+ html body #nav .nav-btn:has([data-count]:not([hidden])) svg{translate:-9px 1px;width:19px;height:19px}
+ html body #nav .nav-btn span{letter-spacing:-.28px}
+}
+html body #panel .slots::-webkit-scrollbar{display:none}
+.queuePan{position:relative;display:none;height:15px;cursor:pointer;touch-action:none;user-select:none}
+.queuePan.show{display:block}
+.queuePan:before,.queuePan i{position:absolute;top:5px;left:0;height:5px;border-radius:4px;pointer-events:none}
+.queuePan:before{content:'';right:0;background:var(--rail-track);box-shadow:inset 0 1px 2px #30160545,0 1px #fff3}
+.queuePan i{background:var(--timber),var(--rail-grip);cursor:grab}
+.queuePan:active i{filter:brightness(1.14)}
+html body #panel .uxSell #sellRange{display:block;appearance:none;-webkit-appearance:none;background:transparent;width:100%;min-width:0;height:26px;margin:0;padding:0;cursor:pointer;accent-color:var(--rail-grip)}
+#sellRange::-webkit-slider-runnable-track{height:7px;border-radius:6px;background:var(--rail-track);border:1px solid var(--wood-edge);box-shadow:inset 0 1px 2px #30160566,0 1px #fff4}
+#sellRange::-moz-range-track{height:6px;border-radius:6px;background:var(--rail-track);border:1px solid var(--wood-edge);box-shadow:inset 0 1px 2px #30160566,0 1px #fff4}
+#sellRange::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:21px;height:21px;border-radius:50%;margin-top:-8px;background:var(--timber),linear-gradient(#ffe69d,#d18836);border:2px solid #74411f;box-shadow:inset 0 1px #fff9,0 1px 2px #3b190b66}
+#sellRange::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:var(--timber),linear-gradient(#ffe69d,#d18836);border:2px solid #74411f;box-shadow:inset 0 1px #fff9,0 1px 2px #3b190b66}
+#farmHint{position:fixed;z-index:110;pointer-events:none;width:max-content;max-width:min(290px,calc(100vw - 16px));overflow-wrap:anywhere;box-sizing:border-box;padding:7px 10px;border:1px solid var(--wood-edge);border-radius:7px;background:var(--timber),linear-gradient(var(--wood-light),var(--wood));background-size:240px 48px,auto;box-shadow:inset 0 0 0 1px var(--wood-highlight),0 3px 8px #2b130769;color:var(--wood-text);font:600 12px/1.35 system-ui,sans-serif}
+#farmHint[hidden]{display:none}
+
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="art-plant" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M12 9V20M4 21Q12 16 20 21"/></symbol><symbol id="art-wheat" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="none" d="M12 5V22"/><ellipse fill="#ffbf38" cx="12" cy="5" rx="2" ry="4"/><path fill="#ffbf38" d="M12 13q-7 0 -7 -6q7 1 7 6q7 0 7 -6q-7 1 -7 6"/><path fill="#ffbf38" d="M12 18q-7 0 -7 -6q7 1 7 6q7 0 7 -6q-7 1 -7 6"/></symbol><symbol id="art-carrot" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ff872d" d="M3 22Q5 3 14 8Q23 15 3 22Z"/><path fill="none" d="M7 13L10 15M6 17L7 18"/><path fill="#72ae43" d="M14 9L13 2L17 5L22 2L20 8L22 11L16 12Z"/></symbol><symbol id="art-corn" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="12" cy="11" rx="6" ry="10"/><path fill="none" d="M10 4V15M14 4V15M7 7H17M7 11H17"/><path fill="#72ae43" d="M12 22Q3 22 2 9Q10 13 12 18Q15 12 22 10Q20 22 12 22Z"/></symbol><symbol id="art-potato" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#dba451" d="M3 12C9 -1 23 3 21 12S6 24 3 18Z"/><path fill="none" d="M8 12H9M14 8H15M15 15H16M6 16H7"/></symbol><symbol id="art-strawberry" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ed513d" d="M3 10Q3 3 12 6Q22 4 21 10Q18 20 12 22Q5 19 3 10"/><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M7 12H8M13 11H14M12 16H13M17 13H18"/></symbol><symbol id="art-tomato" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ed513d" cx="12" cy="13" rx="10" ry="8"/><path fill="#72ae43" d="M12 2L14 6 20 6 15 9 13 12 10 9 4 8 9 5Z"/></symbol><symbol id="art-pumpkin" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M10 9L9 2H13L15 9Z"/><ellipse fill="#de6725" cx="12" cy="14" rx="11" ry="7"/><ellipse fill="#ff9824" cx="12" cy="14" rx="6" ry="8"/><ellipse fill="#ffbf38" cx="12" cy="14" rx="2" ry="7"/></symbol><symbol id="art-herbs" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M12 9V22"/><path fill="#72ae43" d="M12 18Q3 18 2 11Q10 10 12 18Q14 10 22 11Q21 18 12 18"/></symbol><symbol id="art-fertilizer" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><path fill="#72ae43" d="M12 19Q5 12 16 11Q17 18 12 19Z"/></symbol><symbol id="art-flour" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><ellipse fill="#fff0c8" cx="12" cy="15" rx="5" ry="4"/></symbol><symbol id="art-feed" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><ellipse fill="#ffbf38" cx="10" cy="15" rx="2" ry="2"/><ellipse fill="#ffbf38" cx="14" cy="16" rx="2" ry="2"/><ellipse fill="#ffbf38" cx="13" cy="13" rx="2" ry="2"/></symbol><symbol id="art-egg" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M5 15C5 9 9 2 12 2S19 9 19 15A7 7 0 1 1 5 15"/><path fill="none" d="M8 14L9 10"/></symbol><symbol id="art-bread" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#eb9d36" d="M2 14Q4 5 15 5C28 6 22 19 9 20Q1 21 2 14Z"/><path fill="none" d="M6 9L9 13M11 6L14 10M16 5L19 8"/></symbol><symbol id="art-pastry" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 19Q1 3 12 5Q23 3 22 19L16 14H8Z"/><path fill="#ea8e2c" d="M6 5Q12 2 18 5L15 15H9Z"/><path fill="none" d="M2 12L7 10M17 10L22 12"/></symbol><symbol id="art-milk" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#f7f5da" d="M9 3H15V8L18 11V21H6V11L9 8Z"/><path fill="#77bed1" d="M6 12H18V18H6Z"/><path fill="#ed513d" d="M8 2H16V5H8Z"/></symbol><symbol id="art-cream" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#fff0c8" cx="12" cy="11" rx="9" ry="5"/><path fill="#77bed1" d="M2 11H22Q20 21 12 21Q4 21 2 11"/></symbol><symbol id="art-cheese" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 12L15 4L22 10V19H2Z"/><path fill="#ffe77d" d="M2 12L15 4L22 10Z"/><ellipse fill="#da7d24" cx="8" cy="16" rx="1.5" ry="1.5"/><ellipse fill="#da7d24" cx="16" cy="14" rx="2" ry="2"/></symbol><symbol id="art-apple" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ed513d" d="M12 7C-2 0 2 26 12 21C22 26 26 0 12 7Z"/><path fill="none" d="M12 7L10 2"/><path fill="#72ae43" d="M12 6Q15 1 20 2Q19 7 12 6"/></symbol><symbol id="art-honey" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M6 4H18L17 8Q23 21 17 21H7Q1 21 7 8Z"/><path fill="#ffbf38" d="M6 10H18L19 18H5Z"/><path fill="#b9703b" d="M5 3H19V6H5Z"/></symbol><symbol id="art-jam" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M6 4H18L17 8Q23 21 17 21H7Q1 21 7 8Z"/><path fill="#c93659" d="M6 10H18L19 18H5Z"/><path fill="#ed513d" d="M5 3H19L21 8L16 7L13 9L10 7L4 8Z"/></symbol><symbol id="art-wool" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#fff0c8" cx="12" cy="12" rx="9" ry="9"/><path fill="none" d="M5 7Q16 10 17 19M3 11Q11 13 13 21M10 8L15 4M14 11L19 6M16 15L21 11"/></symbol><symbol id="art-cloth" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#6bafa8" d="M2 7L16 3 22 8 20 18 6 22 2 18Z"/><path fill="none" d="M2 7L7 12 22 8M7 12L6 22M4 15L7 17 20 13"/></symbol><symbol id="art-fish" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#77bed1" d="M2 12Q8 1 18 10L22 6V18L18 14Q8 23 2 12Z"/><path fill="none" d="M7 11H8M10 8Q14 12 10 16"/></symbol><symbol id="art-tools" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 6L10 2L22 7V18H2Z"/><path fill="none" d="M2 10H22M10 9V13H14V9M7 4L16 7"/></symbol><symbol id="art-map" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fce0a7" d="M2 5L9 2L16 5L22 2V19L16 22L9 19L2 22Z"/><path fill="#72ae43" d="M9 2L16 5V22L9 19Z"/><ellipse fill="#ed513d" cx="13" cy="10" rx="3" ry="3"/></symbol><symbol id="art-cup" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M6 3H18Q18 15 12 15Q6 15 6 3M12 15V19H17V22H7V19H12"/><path fill="none" d="M6 5H2Q2 12 8 12M18 5H22Q22 12 16 12"/></symbol><symbol id="art-book" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M2 4Q8 2 12 6Q16 2 22 4V20Q16 18 12 22Q8 18 2 20Z"/><path fill="none" d="M12 6V22M5 8L9 9M5 12L9 13M15 9L19 8M15 13L19 12"/></symbol><symbol id="art-village" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="7" cy="8" rx="4" ry="4"/><ellipse fill="#fff0c8" cx="17" cy="8" rx="4" ry="4"/><path fill="#72ae43" d="M1 21Q1 12 7 12Q13 12 13 21Z"/><path fill="#77bed1" d="M11 21Q11 12 17 12Q23 12 23 21Z"/></symbol><symbol id="art-growth" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M2 21V15H7V21M10 21V11H15V21M18 21V7H22V21"/><path fill="none" d="M2 11L9 5L12 7L19 2H14"/></symbol><symbol id="art-factory" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#dfa763" d="M2 21V10L9 6V10L16 6V10H17V2H21V21Z"/><path fill="none" d="M5 15H7M11 15H13M17 15H19"/></symbol><symbol id="art-lock" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="none" d="M7 10V6A5 5 0 0 1 17 6V10"/><path fill="#ffbf38" d="M4 10H20V21H4Z"/><path fill="none" d="M12 14V17"/></symbol><symbol id="art-hand" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffc987" d="M6 13V5Q8 2 10 5V11V3Q12 0 14 3V11V5Q17 2 17 6V12V8Q20 6 20 10V16Q18 23 12 22Q7 22 2 12Q2 9 6 13Z"/></symbol><symbol id="art-sun" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="12" cy="12" rx="6" ry="6"/><path fill="none" d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4"/></symbol><symbol id="art-wave" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#77bed1" d="M1 16Q6 17 10 8Q16 0 23 10Q12 8 22 17V21H1Z"/></symbol><symbol id="art-pine" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#b9703b" d="M10 15H14V23H10Z"/><path fill="#72ae43" d="M12 1L4 11H7L2 18H22L17 11H20Z"/></symbol><symbol id="art-flower" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fa927a" d="M8 8C5 0 19 0 16 8C25 4 25 18 16 15C21 24 11 24 11 18C6 25 0 17 6 14C0 13 1 4 8 8Z"/><ellipse fill="#ffbf38" cx="12" cy="12" rx="4" ry="4"/></symbol><symbol id="art-coins" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="#ffb628"/><circle cx="12" cy="12" r="7" stroke="#b65a14" fill="#e88a18"/><path d="M12 5.8l1.9 3.9 4.2.6-3 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3-3 4.2-.6Z" fill="#fff394" stroke="none"/><path d="M4.6 10A8 8 0 0 1 11 4" stroke="#fffacc" fill="none"/></symbol><symbol id="art-wood" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path fill="#985127" d="M2 14L14 3Q21 2 22 10L10 21Z"/><path d="M5 14L16 5M10 17l10-9" stroke="#e49548"/><ellipse cx="7" cy="17" rx="5" ry="5" fill="#ffcd7b"/><circle cx="7" cy="17" r="2" fill="#da8348" stroke="#a25127"/><path d="M9 10Q14 9 15 16" stroke="#fff0b0" fill="none"/></symbol><symbol id="art-stone" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M1 16l5-9 10-4 6 8 1 7-6 3H6Z" fill="#9198a3"/><path d="M2 16l7-1 6-10-9 3Z" fill="#e5e9ef" stroke="none"/><path d="M9 15l8 5 5-3-1-6-4-1Z" fill="#596577" stroke="none"/><path d="M6 9l5-2" stroke="white"/></symbol><symbol id="art-water" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1C9 7 4 10 4 15a8 8 0 0 0 16 0c0-5-5-8-8-14Z" fill="#4fc9f7" stroke="#155381"/><path d="M6 16q9 6 12-4Q20 21 12 21Q7 21 6 16" fill="#2882d6" stroke="none"/><path d="M8 14l3-5" stroke="white" stroke-width="2.4"/></symbol><symbol id="art-storage" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l10-5 10 5v11l-10 5-10-5Z" fill="#dc873a"/><path d="M2 7l10-5 10 5-10 5Z" fill="#ffda87"/><path d="M12 12v11l10-5V7Z" fill="#a95427"/><path d="M6 5l10 5v5l3-1V9L9 4Z" fill="#ffe5ae" stroke-width=".8"/><path d="M5 13l4 2" stroke="#ffe0a2"/></symbol><symbol id="art-fire" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8Q0 21 12 22Q23 21 21 11L17 14Q19 6 10 1Q12 8 8 12Z" fill="#f35d29"/><path d="M8 17l4-7 4 7q0 4-4 4t-4-4" stroke="none" fill="#ffd34a"/></symbol><symbol id="art-breakdown" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M19 3a6 6 0 0 0-8 7L2 18l4 4 9-9q8 1 7-8l-5 5-3-3Z" fill="#d0dbe1"/><path d="M5 19l7-7" stroke="#617687"/></symbol><symbol id="art-harvest" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11q2-9 8-2 2-9 7-4 6 2 3 8" fill="#93b739"/><circle cx="8" cy="10" r="4" fill="#f96838"/><circle cx="16" cy="11" r="4" fill="#ffbc24"/><path d="M2 12h20l-3 9H5Z" fill="#d58b39"/><path d="M5 15h14M7 18h10" stroke="#ffda80"/></symbol><symbol id="art-weed" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20Q1 19 2 6q11 1 10 14Q9 4 22 3q0 16-10 17Z" fill="#92c549"/><path d="M12 22v-5l6-9M11 17l-5-6" fill="none" stroke="#45652a"/></symbol><symbol id="art-idle" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9l7 1 3 12H5Z" fill="#ffda89"/><path d="M11 22v-4h3v4" fill="#835236"/><path d="M12 10L3 6l3-4ZM12 10l5-9 4 3ZM12 10l10 4-3 4ZM12 10l-6 9-4-4Z" fill="#fff4cc"/><circle cx="12" cy="10" r="2.2" fill="#c56c33"/></symbol><symbol id="art-crew" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22q0-9 8-9t8 9Z" fill="#32918c"/><circle cx="12" cy="11" r="6.5" fill="#ffc187"/><path d="M2 9l4-2 2-5h8l2 5 4 2Z" fill="#ffd264"/><path d="M7 6h10" stroke="#237366"/><path d="M9 12h.3m5 0h.3m-4.4 2q2 2 4 0" fill="none"/></symbol><symbol id="art-house" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v12H4Z" fill="#ffe39c"/><path d="M1 11L12 2l11 9-3 2-8-6-8 6Z" fill="#df5726"/><path d="M9 22v-8h6v8" fill="#ab6234"/></symbol><symbol id="art-orders" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="18" rx="2" fill="#d18747"/><path d="M7 6h10v13H7Z" fill="#fff3c0"/><rect x="9" y="2" width="6" height="5" rx="1" fill="#ffcf56"/><path d="M9 13l2 2 4-5" fill="none" stroke="#42814d" stroke-width="2"/></symbol></svg>
@@ -905,15 +933,15 @@ html body #panel .orderBoard .ticketActions>.btn:first-child{font-size:clamp(10p
   <header class="header">
     <div class="brand"><div class="brand-mark"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 27V13" stroke="#e4dd97" stroke-width="2" stroke-linecap="round"/><path d="M16 20C5 21 3 12 5 8c8-1 12 4 11 12Z" fill="#b9cb8b"/><path d="M16 14C14 7 21 3 28 4c1 8-4 13-12 10Z" fill="#e4df9a"/><path d="m8 12 8 8m7-12-7 6" stroke="#6f9566" stroke-width="1.4"/></svg></div><div><div class="brand-name" id="farmName">Луговая долина</div></div></div>
     <div id="hud" class="hud"></div>
-    <div class="header-tools"><button class="icon-btn" id="themeBtn" data-action="toggleTheme" aria-label="Тема" title="Сменить тему"></button><button class="icon-btn" id="settingsBtn" data-action="settings" aria-label="Настройки" title="Сохранение и настройки"></button></div>
+    <div class="header-tools"><button class="icon-btn" id="themeBtn" data-action="toggleTheme" aria-label="Тема" data-hint="Сменить тему"></button><button class="icon-btn" id="settingsBtn" data-action="settings" aria-label="Настройки" data-hint="Сохранение и настройки"></button></div>
   </header>
   <main class="workspace">
     <nav class="rail" aria-label="Разделы фермы" id="nav"></nav>
     <section class="stage" id="stage" aria-label="Игровой мир">
       <canvas id="world" tabindex="0" aria-label="Ферма. Нажмите на объект для действий. Перетаскивание перемещает карту."></canvas>
       <div class="stage-top"><div class="world-heading" role="button" tabindex="0" data-action="nav" data-p='{"section":"map"}'><h2 id="landTitle">Домашний луг</h2><div class="small muted" id="landSubtitle">Участок 0 · 0 — плодородное начало</div></div><div class="weather row" id="weather"></div></div>
-      <div class="stage-controls"><button data-action="zoom" data-p='{"factor":1.2}' title="Приблизить" aria-label="Приблизить">+</button><button data-action="home" title="К дому" aria-label="К дому">⌂</button><button data-action="zoom" data-p='{"factor":0.833333}' title="Отдалить" aria-label="Отдалить">−</button>
-<button id="mapLayers" type="button" aria-label="Слои карты" title="Слои карты" data-action="mapLayers" aria-controls="layerMenu" aria-expanded="false">
+      <div class="stage-controls"><button data-action="zoom" data-p='{"factor":1.2}' data-hint="Приблизить" aria-label="Приблизить">+</button><button data-action="home" data-hint="К дому" aria-label="К дому">⌂</button><button data-action="zoom" data-p='{"factor":0.833333}' data-hint="Отдалить" aria-label="Отдалить">−</button>
+<button id="mapLayers" type="button" aria-label="Слои карты" data-hint="Слои карты" data-action="mapLayers" aria-controls="layerMenu" aria-expanded="false">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
 </button>
 <div id="layerMenu" class="tool-pill" role="group" aria-label="Слои карты" hidden>
@@ -931,6 +959,7 @@ html body #panel .orderBoard .ticketActions>.btn:first-child{font-size:clamp(10p
   </main>
 </div>
 <div id="modalRoot" class="modal-root hide"></div>
+<div id="farmHint" role="tooltip" hidden></div>
 <div id="networkGate" class="modal-root hide" style="z-index:95" role="alert"><div class="pause-card"><h2>Связь с фермой</h2><p id="networkMessage" class="note"></p><button class="btn full topgap" data-action="networkReconnect">Переподключиться</button><button class="btn full topgap" id="offlineCopy" data-action="exportNetworkRecovery" hidden>Скачать копию</button></div></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <div id="loading" class="loading-screen"><div class="loading-sprout">🌱</div><h1>Луговая долина</h1><p class="small muted">Готовим землю для вашей истории…</p></div>
@@ -7821,9 +7850,9 @@ const paths={
  inventory:'M3 7l9-4 9 4-9 5-9-5v12l9 3 9-3V7M12 12v10', more:'M5 11h1v2H5zM12 11h1v2h-1zM19 11h1v2h-1z', moon:'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z'
 };
 function ico(k,n=22){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(paths[k]||paths.leaf)+'"/></svg>';}
-function btn(label,action,p={},cls='',disabled=false,reason=''){if(state&&FC.WORK_LABELS[action]&&p.id&&state.workOrders?.some(j=>j.target===p.id&&!j.site&&(!['repair','extinguish'].includes(action)||['repair','extinguish'].includes(j.action)))){disabled=true;reason='Поручение уже выдано';}return '<button class="btn '+cls+'" data-action="'+h(action)+'" data-p="'+h(JSON.stringify(p))+'"'+(disabled?' disabled':'')+(disabled&&reason?' title="'+h(reason)+'"':'')+'>'+label+'</button>';}
+function btn(label,action,p={},cls='',disabled=false,reason=''){if(state&&FC.WORK_LABELS[action]&&p.id&&state.workOrders?.some(j=>j.target===p.id&&!j.site&&(!['repair','extinguish'].includes(action)||['repair','extinguish'].includes(j.action)))){disabled=true;reason='Поручение уже выдано';}return '<button class="btn '+cls+'" data-action="'+h(action)+'" data-p="'+h(JSON.stringify(p))+'"'+(disabled?' disabled':'')+(disabled&&reason?' data-hint="'+h(reason)+'" aria-description="'+h(reason)+'"':'')+'>'+label+'</button>';}
 function cost(c,check=true){return '<span class="cost">'+Object.entries(c||{}).filter(([k,v])=>v>0).map(([k,v])=>'<span data-ui-key="cost:'+h(k)+'" class="'+(check&&(k==='coins'?state.coins:(state.items[k]||0))<v?'missing':'')+'">'+(k==='coins'?mark('coins'):productArt(k))+' '+fmt(v)+'</span>').join('')+'</span>';}
-function goods(c,check=false){return '<div class="ingredients">'+Object.entries(c||{}).filter(([k,v])=>v>0).map(([k,v])=>'<span data-ui-key="goods:'+h(k)+'" class="ingredient '+(check&&(state.items[k]||0)<v?'missing':'')+'" title="'+h(FC.ITEMS[k]?.name||k)+'">'+(productArt(k))+' '+fmt(v)+' '+h(FC.ITEMS[k]?.name||k)+'</span>').join('')+'</div>';}
+function goods(c,check=false){return '<div class="ingredients">'+Object.entries(c||{}).filter(([k,v])=>v>0).map(([k,v])=>'<span data-ui-key="goods:'+h(k)+'" class="ingredient '+(check&&(state.items[k]||0)<v?'missing':'')+'" data-hint="'+h(FC.ITEMS[k]?.name||k)+'">'+(productArt(k))+' '+fmt(v)+' '+h(FC.ITEMS[k]?.name||k)+'</span>').join('')+'</div>';}
 function note(t,err=false){return '<p class="note '+(err?'danger':'')+'">'+h(t)+'</p>';}
 function header(title){return '<div class="row spread"><div><h2>'+h(title)+'</h2></div><button class="icon-btn panel-close" data-action="hidePanel" aria-label="Закрыть панель">'+ico('close',19)+'</button></div>';}
 function sectionTitle(t,side=''){return '<div data-ui-key="heading:'+h(t)+'" class="section-title"><h3>'+h(t)+'</h3><span class="small">'+h(side)+'</span></div>';}
@@ -7878,7 +7907,7 @@ function setMapLayer(key,remember=false){
  if(!layerNames.has(key))key='actions';
  world.layerMode=key;world._pinSet=null;world._pinHits=[];world._needsDraw=true;
  const opener=$('mapLayers'),name='Слои карты · '+layerNames.get(key);
- opener.title=name;opener.setAttribute('aria-label',name);
+ opener.dataset.hint=name;opener.setAttribute('aria-label',name);
  for(const el of mapLayerButtons)el.setAttribute('aria-pressed',String(JSON.parse(el.dataset.p).key===key));
  if(remember){savePreferences({mapLayer:key});wakeFrame()}
 }
@@ -8230,12 +8259,12 @@ function renderOrders(part){
    const got=o.delivered[k]||0,stock=state.items[k]||0,need=n-got;
    deliver+=Math.min(need,stock);
    const name=FC.ITEMS[k]?.name||k,shortName=k.endsWith('_select')?FC.ITEMS[k.slice(0,-7)]?.name||name:name;
-   return '<div class="supplyLine"><span class="supplyName" title="'+h(name)+'"><i>'+productArt(k)+'</i><span>'+h(shortName)+'</span></span><b>Сдано '+fmt(got)+' / '+fmt(n)+'</b><span class="'+(stock>=need?'enough':'short')+'">'+(!need?'✓ Сдано':'На складе '+fmt(stock))+'</span></div>'
+   return '<div class="supplyLine"><span class="supplyName" data-hint="'+h(name)+'"><i>'+productArt(k)+'</i><span>'+h(shortName)+'</span></span><b>Сдано '+fmt(got)+' / '+fmt(n)+'</b><span class="'+(stock>=need?'enough':'short')+'">'+(!need?'✓ Сдано':'На складе '+fmt(stock))+'</span></div>'
   }).join('');
   const replace=o.kind!=='tutorial'&&!sent;
   return '<section class="ticket '+(full?'ready':'')+'" data-ui-key="slot'+i+'" data-slot="'+i+'"><div class="ticketHead"><b>'+mark('orders')+(full?'✓ ':'')+titles[o.kind]+'</b><span>'+mark('coins')+' '+fmt(o.reward)+'　+'+fmt(o.xp)+' опыта</span></div><div class="ticketGoods">'+rows+'</div>'+
    '<div class="ticketActions">'+btn(full?'Выполнить заказ':deliver?'Передать часть · '+fmt(deliver):'Не хватает товаров','order',{id:o.id},full?'finish':deliver?'partial':'',!deliver,'Пополните запасы на складе')+
-   (replace?btn('Сменить','skipOrder',{id:o.id},'ghost'):'')+'</div></section>'
+   btn('Сменить','skipOrder',{id:o.id},'ghost',!replace,o.kind==='tutorial'?'Сначала выполните первый заказ':'Часть товаров уже передана. Завершите поставку.')+'</div></section>'
   }))
  }).join('')+'</div>'
 }
@@ -8277,7 +8306,7 @@ function overview(){
  const p=plots(),s=shops(),crew=state.workers,issues=attention(),trouble=crew.filter(problem).length;
  const labels={fire:'Пожары',breakdown:'Поломки',water:'Полив',harvest:'Урожай',weed:'Сорняки',idle:'Простой'};
  const actions=Object.entries(issues).map(([k,list])=>btn('<span>'+mark(k)+'<b>'+fmt(list.length)+'</b></span><small>'+labels[k]+'</small>','uxJump',{k},list.length?(['fire','breakdown'].includes(k)?'danger':'activeStat'):'ghost',!list.length,'Всё в порядке')).join('');
- let out=sectionTitle('Состояние фермы')+'<div class="uxGrid issues">'+actions+'</div>';
+ let out='<div class="farmOverview">'+sectionTitle('Состояние фермы')+'<div class="uxGrid issues">'+actions+'</div>';
  const cell=(key,name,detail,a,p,alert=false)=>btn('<span>'+mark(key)+name+'</span><small>'+detail+'</small>',a,p,alert?'danger':'ghost');
  out+=sectionTitle('Хозяйство')+'<div class="uxGrid two farmStats">'+
  cell('crew','Помощники · '+crew.length,trouble?'Проблемы · '+trouble:'Свободны · '+crew.filter(free).length,trouble?'uxCrew':'workers',trouble?{v:'bad'}:{},!!trouble)+
@@ -8288,7 +8317,7 @@ function overview(){
  out+=btn('Готово товаров · '+fmt(ready),'uxProd',{v:'ready'},'full compactLine'+(ready?' available':''),!ready,'В цехах пока нет готовых товаров');
  out+=sectionTitle('Работы на грядках', '')+btn('Выделить грядки на карте','uxSelect',{},'full compactLine',!p.length)+'<div class="uxGrid two chores">'+Object.entries({plant:'Посадить',water:'Полить',harvest:'Собрать',weed:'Прополоть'}).map(([a,label])=>{const n=p.filter(b=>eligible(b,a)).length;return btn(label+' · '+n,'uxAll',{a},'ghost',!n,'Нет подходящих грядок')}).join('')+'</div>';
  out+=fold('jobs','Поручения · '+state.workOrders.length,()=>workCards(state.workOrders)||note('Нет поручений'));
- return out+btn('Сбор дикоросов','forage',{cx:selectedLand.cx,cy:selectedLand.cy},'ghost full compactLine')
+ return out+btn('Сбор дикоросов','forage',{cx:selectedLand.cx,cy:selectedLand.cy},'ghost full compactLine')+'</div>'
 }
 
 function enterUI(el,kind='sheet'){
@@ -8403,7 +8432,7 @@ function indicators(){
  for(const w of state.workers)if(problem(w))incidents++;
  for(const o of state.orders)if(!o.completed&&doneOrder(o))orders++;
  const counts={farm:incidents,production:waiting,inventory:FC.freeSpace(state)<1?'!':0,orders,more:0};
- for(const el of $('nav').querySelectorAll('[data-count]')){const v=counts[el.dataset.count];const hide=!v||!!visitState;if(el.hidden!==hide)el.hidden=hide;const display=String(v||'');if(el.textContent!==display)el.textContent=display}
+ for(const el of $('nav').querySelectorAll('[data-count]')){const v=counts[el.dataset.count];const hide=!v||!!visitState;if(el.hidden!==hide)el.hidden=hide;const display=v>99?'99+':String(v||'');if(el.textContent!==display)el.textContent=display}
 }
 
 let sellPaint=0;
@@ -8532,7 +8561,7 @@ function applyTheme(){
     b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(theme==='dark'?paths.sun:paths.moon)+'"/></svg>';
     b.setAttribute('aria-label',theme==='dark'?'Светлая тема':'Тёмная тема');
     b.setAttribute('aria-pressed',theme==='dark'?'true':'false');
-    b.title=theme==='dark'?'Включить светлую тему':'Включить тёмную тему';
+    b.dataset.hint=theme==='dark'?'Включить светлую тему':'Включить тёмную тему';
   }
   if(world&&world.setTheme)world.setTheme(theme);
 }
@@ -8552,7 +8581,7 @@ function restoreActionFeedback(){
  const node=document.createElement('p');node.dataset.actionFeedback='';node.className='action-feedback'+(actionFeedback.error?' is-error':'');node.setAttribute('role',actionFeedback.error?'alert':'status');node.textContent=actionFeedback.msg;
  const d=actionFeedback.control;
  const control=d&&[...root.querySelectorAll('[data-action],[data-change]')].find(n=>(n.dataset.action||'')===d.action&&(n.dataset.p||'')===d.p&&(n.dataset.change||'')===d.change&&(n.dataset.id||'')===d.id&&(n.dataset.key||'')===d.key);
- if(control){const block=control.closest('.row,.toggle-line,.ticketActions,.workLine')||control;block.after(node);}else root.prepend(node);
+ if(control){const block=control.closest('.row,.toggle-line,.ticketActions,.workLine,.chores')||control;block.after(node);}else root.prepend(node);
 }
 function setActionFeedback(msg,error=false,origin=feedbackOrigin){
  if(!msg)return;
@@ -8619,6 +8648,7 @@ if(FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy)){reportAction('Дождите
  }else{reportAction(r.msg||'Действие сейчас недоступно.',true);chirp(false);}render(true);return r;}
 function showPanel(){if(!visible())previousPanelScope='';const entering=!visible();layoutPending=true;clearTimeout(settleTimer);settleTimer=setTimeout(measureLater,220);clearActionFeedback();$('dock').hidden=true;document.body.classList.remove('wideMap');$('panel').classList.remove('mobile-hidden');$('panel').inert=false;panelLeave?.cancel();if(entering)enterUI($('panel'));syncBack(); }
 function hidePanel(){
+ ux.queueView?.dispose();ux.queueView=null;
  const wasOpen=visible(),closing=wasOpen&&innerWidth<981;
  mountedRows=[];
  if(wasOpen&&previousPanelScope){ux.scroll.set(previousPanelScope,$('panelBody').scrollTop);if(previousPanelScope.startsWith('build::'))storeBuildOffsets()}
@@ -8678,6 +8708,7 @@ function uiKey(node){
 }
 function uiShape(node){return node.nodeType===1?node.namespaceURI+':'+node.tagName+':'+(node.getAttribute('class')||'').split(' ')[0]:String(node.nodeType);}
 function patchUIElement(live,next){
+  if(live===ux.queueView?.bar && next.dataset?.uiKey==='queuePan')return;
   if(live.isEqualNode(next))return;
   if(live.nodeType!==1){if(live.nodeValue!==next.nodeValue)live.nodeValue=next.nodeValue;return;}
   if(live.closest?.('#hud')&&live.classList.contains('narrow'))next.classList.add('narrow');
@@ -8753,8 +8784,8 @@ const icons=new Map();
 const mark=k=>{if(!icons.has(k))icons.set(k,'<svg aria-hidden="true" class="farmArt" viewBox="0 0 24 24"><use href="#art-'+k+'"/></svg>');return icons.get(k)};
 function hudRow(rs,used,cap,need){
  const num=(n,m)=>'<span class="meterPair"><span>'+hudFmt(n)+'</span><i>/</i><span>'+hudFmt(m)+'</span></span>';
- return rs.map(([id,label,n])=>'<button class="resource res-'+id+'" data-action="inventory" title="'+label+' · '+(id==='storage'?fmt(used)+' / '+fmt(cap):fmt(n))+'"><span class="resource-ico">'+mark(id)+'</span><span class="resBox"><span class="resource-value">'+(id==='storage'?num(used,cap):hudFmt(n))+'</span><span class="resource-label">'+label+'</span></span></button>').join('')+
- '<button class="level-chip" data-action="nav" data-p=\'{"section":"development"}\' title="Уровень '+state.level+' · '+fmt(state.xp)+' / '+fmt(need)+' опыта"><span class="level-medal">'+fmt(state.level)+'</span><span class="xpDetails"><span class="small">Уровень '+fmt(state.level)+'</span><span class="xp-track"><span class="xp-fill" style="width:'+Math.min(100,state.xp/need*100)+'%"></span></span>'+num(state.xp,need)+'</span></button>'
+ return rs.map(([id,label,n])=>'<button class="resource res-'+id+'" data-action="inventory" aria-label="'+label+' · '+(id==='storage'?fmt(used)+' / '+fmt(cap):fmt(n))+'" data-hint="'+label+' · '+(id==='storage'?fmt(used)+' / '+fmt(cap):fmt(n))+'"><span class="resource-ico">'+mark(id)+'</span><span class="resBox"><span class="resource-value">'+(id==='storage'?num(used,cap):hudFmt(n))+'</span><span class="resource-label">'+label+'</span></span></button>').join('')+
+ '<button class="level-chip" data-action="nav" data-p=\'{"section":"development"}\' aria-label="Уровень '+state.level+' · '+fmt(state.xp)+' / '+fmt(need)+' опыта" data-hint="Уровень '+state.level+' · '+fmt(state.xp)+' / '+fmt(need)+' опыта"><span class="level-medal">'+fmt(state.level)+'</span><span class="xpDetails"><span class="small">Уровень '+fmt(state.level)+'</span><span class="xp-track"><span class="xp-fill" style="width:'+Math.min(100,state.xp/need*100)+'%"></span></span>'+num(state.xp,need)+'</span></button>'
 }
 function fitMeters(){
  const rows=Array.from(document.querySelectorAll('#hud .resource-value,#hud .xpDetails'),el=>({el,pair:el.querySelector('.meterPair')}));
@@ -8788,12 +8819,12 @@ let oldGold,weatherStamp,weatherIcons;function updateHUD(){
        const [id,label,n]=rs[i],btn=root.children[i],storage=id==='storage';
        const title=label+' · '+(storage?n:fmt(n));
 
-       if(btn.title!==title)btn.title=title;
+       if(btn.dataset.hint!==title){btn.dataset.hint=title;btn.setAttribute('aria-label',title)}
        if(storage)pair(btn.querySelector('.meterPair'),used,cap);
        else set(btn.querySelector('.resource-value'),hudFmt(n));
       }
       const chip=root.lastElementChild,title='Уровень '+state.level+' · '+fmt(state.xp)+' / '+fmt(need)+' опыта';
-      if(chip.title!==title)chip.title=title;
+      if(chip.dataset.hint!==title){chip.dataset.hint=title;chip.setAttribute('aria-label',title)}
       set(chip.querySelector('.level-medal'),fmt(state.level));set(chip.querySelector('.small'),'Уровень '+fmt(state.level));
       pair(chip.querySelector('.meterPair'),state.xp,need);
       const fill=chip.querySelector('.xp-fill'),percent=Math.min(100,state.xp/need*100)+'%';
@@ -8817,7 +8848,7 @@ let oldGold,weatherStamp,weatherIcons;function updateHUD(){
   if(modalOpen)updateUITimers($('modalRoot'));
 }
 let previousFarmName='';
-function updateFarmName(){const name=visitState?.farmName||state.farmName||FC.DEFAULT_FARM_NAME;if(name===previousFarmName)return;previousFarmName=name;$('farmName').textContent=name;$('farmName').title=name;document.title='Ферма: '+name;}
+function updateFarmName(){const name=visitState?.farmName||state.farmName||FC.DEFAULT_FARM_NAME;if(name===previousFarmName)return;previousFarmName=name;$('farmName').textContent=name;$('farmName').dataset.hint=name;document.title='Ферма: '+name;}
 function autoCompleteFirstSteps(s){
   if(!s||s.level<10||s.tutorial>=4)return false;
   s.tutorial=4;return true;
@@ -8829,7 +8860,7 @@ function render(force=false,refreshHud=true){
   if(autoCompleteFirstSteps(state))scheduleSave();
   updateFarmName();if(refreshHud)updateHUD();
   if(state.level>lastLevel){markLevelUp();lastLevel=state.level;}
-  if(force){updateMarkup($('nav'),navs.map(([id,label])=>'<button class="nav-btn '+(visible()&&section===id?'active':'')+'" data-action="nav" data-p="'+h(JSON.stringify({section:id}))+'" title="'+h(label)+'"'+(visitState&&id!=='farm'?' disabled':'')+'>'+ico(id)+'<span>'+(id==='map'?'Карта<br>земель':label)+'</span><i hidden data-count="'+id+'"></i></button>').join('')+'<div class="rail-bottom"><button class="icon-btn" data-action="save" aria-label="Сохранить" title="Сохранить сейчас">'+ico('save',19)+'</button><span id="saveDot" class="save-dot '+(saveState==='error'?'bad':'')+'" title="'+h(saveMessage)+'"></span><span class="rail-version">ДОЛИНА · 1.0</span></div>');}
+  if(force){updateMarkup($('nav'),navs.map(([id,label])=>'<button class="nav-btn '+(visible()&&section===id?'active':'')+'" data-action="nav" data-p="'+h(JSON.stringify({section:id}))+'" data-hint="'+h(label)+'"'+(visitState&&id!=='farm'?' disabled':'')+'>'+ico(id)+'<span>'+label+'</span><i hidden data-count="'+id+'"></i></button>').join('')+'<div class="rail-bottom"><button class="icon-btn" data-action="save" aria-label="Сохранить" data-hint="Сохранить сейчас">'+ico('save',19)+'</button><span id="saveDot" class="save-dot '+(saveState==='error'?'bad':'')+'" data-hint="'+h(saveMessage)+'"></span><span class="rail-version">ДОЛИНА · 1.0</span></div>');}
   renderDock();syncBack();indicators();if(!visible())return;  if(!force&&(performance.now()-lastPointer<350||$('panel').classList.contains('mobile-hidden')))return;
   renderPanel(!force&&!refreshHud);
 }
@@ -8925,6 +8956,53 @@ function watchScroll(el){
  scrollViews.set(el,{refresh,dispose,flush(){cancelAnimationFrame(frame);changes.takeRecords();paint()}});
  el.addEventListener('load',refresh,true);refresh()
 }
+// The queue scrolls natively. Only the visible workshop owns an indicator.
+function syncQueueBar(root){
+ const row=section==='farm'&&selectedId?root.querySelector('.slots'):null;
+ if(ux.queueView&&row!==ux.queueView.row){ux.queueView.dispose();ux.queueView=null}
+ if(!row)return;
+ const bar=row.nextElementSibling;
+ if(!bar?.classList.contains('queuePan'))return;
+ if(ux.queueView?.bar===bar){
+  if(ux.queueView.count!==row.childElementCount||!window.ResizeObserver)ux.queueView.refresh();
+  return
+ }
+ ux.queueView?.dispose();
+ const grip=bar.firstElementChild;
+ let frame=0,drag=null,range=0,travel=0,dirty=true;
+ function paint(){
+  frame=0;
+  if(!row.isConnected)return;
+  if(dirty){
+   const w=row.clientWidth,total=row.scrollWidth;
+   range=w>0?Math.max(0,total-w):0;
+   bar.classList.toggle('show',range>1);
+   const length=range?Math.min(w,Math.max(26,w*w/total)):0;
+   travel=w-length;grip.style.width=length+'px';dirty=false
+  }
+  if(range>1)grip.style.transform='translateX('+Math.max(0,Math.min(travel,row.scrollLeft*travel/range))+'px)'
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(paint)}
+ function refresh(){if(ux.queueView?.bar!==bar)return;ux.queueView.count=row.childElementCount;dirty=true;schedule()}
+ function move(e){if(drag?.id===e.pointerId&&travel>0)row.scrollLeft=(e.clientX-drag.left)*range/travel}
+ function start(e){
+  if(e.button!==0||range<=1)return;
+  e.preventDefault();bar.setPointerCapture(e.pointerId);
+  const r=grip.getBoundingClientRect(),on=e.clientX>=r.left&&e.clientX<=r.right;
+  drag={id:e.pointerId,left:bar.getBoundingClientRect().left+(on?e.clientX-r.left:r.width/2)};
+  move(e)
+ }
+ function end(){drag=null}
+ const resize=window.ResizeObserver?new ResizeObserver(refresh):null;resize?.observe(row);
+ row.addEventListener('scroll',schedule,{passive:true});
+ bar.addEventListener('pointerdown',start);bar.addEventListener('pointermove',move);bar.addEventListener('lostpointercapture',end);
+ ux.queueView={row,bar,refresh,dispose(){
+  cancelAnimationFrame(frame);resize?.disconnect();row.removeEventListener('scroll',schedule);
+  bar.removeEventListener('pointerdown',start);bar.removeEventListener('pointermove',move);bar.removeEventListener('lostpointercapture',end)
+ }};
+ refresh()
+}
+
 function shadeOverflow(immediate=false){
  watchScroll(pane);
  if(immediate)scrollViews.get(pane).flush()
@@ -9056,6 +9134,7 @@ function renderPanel(passive=false){
 
  }previousPanelBody=body;previousPanelScope=scope;shadeOverflow(changed);}
   updateUITimers(root);restoreActionFeedback();
+  syncQueueBar(root);
 }
 function renderJournal(){
   const steps=['Посадите пшеницу на грядке','Полейте посаженную пшеницу','Соберите первый урожай','Выполните первый заказ'],t=state.tutorial||0;
@@ -9184,7 +9263,7 @@ function officePanel(o){
  (plan.length?btn('Отменить очередь','officeStop',{id},'ghost full'):'');
  if(ux.tab==='auto'){
   const toggles=[['extinguish','Тушить пожары'],['repair','Ремонтировать здания'],['outside','Звать с других участков'],['interrupt','Прерывать работу при пожаре']];
-  return issues.map(b=>{
+  return block(issues.map(b=>{
    const job=FC.pendingWork(state,b).find(j=>['repair','extinguish'].includes(j.action)),fire=b.incident.type==='fire',a=fire?'extinguish':'repair',price=FC.incidentCost(b,a,state);
    const t=fire&&FC.towerAt(state,b),tank=t?.level>=7?t.tank-FC.towerHeld(state,t):0;
    const missing=Object.entries(price).some(([k,v])=>v>(k==='coins'?state.coins:(state.items[k]||0)+(k==='water'?tank:0)));
@@ -9194,7 +9273,7 @@ function officePanel(o){
   }).join('')+
   toggles.map(([key,label])=>'<div class="toggle-line"><div><b class="small">'+label+'</b><p class="tiny muted">'+({extinguish:'Сначала запас башни с ур. 7, затем склад',repair:'Нужны монеты, дерево и камень',outside:'Помощники со всей фермы',interrupt:'Сначала помощник доставит груз'})[key]+'</p></div><button class="toggle '+(FC.serviceOn(o,key)?'on':'')+'" data-action="officeToggle" data-p="'+h(JSON.stringify({id,key}))+'" aria-pressed="'+FC.serviceOn(o,key)+'" aria-label="'+label+'"></button></div>').join('')+
   note('После тушения нужен ремонт. Оплаченные поручения выполнятся даже после отключения автоматики.')+
-  note('Скорость +'+speed+'% · Экономия '+FC.serviceDiscount(o)+'% · Защита после ремонта '+secs(FC.CARE.incidentProtection*(1+Math.min(24,o.level-1)/24)));
+  note('Скорость +'+speed+'% · Экономия '+FC.serviceDiscount(o)+'% · Защита после ремонта '+secs(FC.CARE.incidentProtection*(1+Math.min(24,o.level-1)/24))));
  }
  if(ux.tab==='batch'){
   if(o.level===1)return block(note('Улучшите контору до уровня 2, чтобы запускать массовые работы.')+btn('Улучшить контору','uxTab',{key:'tab',v:'upgrade'},'full'));
@@ -9289,7 +9368,7 @@ function renderPlot(b){
     out+='<p class="note topgap">'+h(FC.VARIETIES[p.variety]?.name||'Обычный сорт')+' · Осталось собрать: '+fmt(p.remaining)+' из '+fmt(p.yield)+(p.harvestItem?.endsWith('_select')?' · ★ Отборное качество':'')+'</p>';out+=sectionTitle(ready?'Урожай созрел':p.watered?'Посев растёт':'Ожидает полива')+'<div class="card '+(ready?'gold':'soft')+'"><div class="row spread"><span><b>'+productArt(c.id)+' '+h(c.name)+'</b></span><span class="badge '+(ready?'gold':'')+'">'+(ready?'Готово':p.watered?remaining(p.end):'Нужна вода')+'</span></div>'+(p.watered?progress(p.end,p.start):'')+(p.watered?'<p class="note">'+(p.fertilized?''+mark('herbs')+' Удобрение внесено. Рост ускорен.':''+mark('water')+' Полито. Скорость зависит от ухода и сорняков.')+'</p>':note('Без воды растения не растут. Полейте грядку или дождитесь дождя.'))+'<div class="row topgap">'+btn(''+mark('water')+' Поручить полив','water',{id:b.id},'secondary grow',!!p.watered||ready)+btn(''+mark('wheat')+' Поручить сбор','harvest',{id:b.id},'gold grow',!ready)+'</div>'+btn(p.fertilized?''+mark('herbs')+' Удобрение внесено':''+mark('herbs')+' Удобрить · 1 шт.','fertilize',{id:b.id},'secondary full topgap',!p.watered||ready||!!p.fertilized||!(state.items.fertilizer>0))+note('Удобрение: '+fmt(state.items.fertilizer||0)+' на складе. Одна порция сокращает оставшееся время на '+Math.round(FC.TUNING.fertilizerReduction*100)+'%. Купить можно у снабженца.')+'</div>';
     if(ready&&FC.freeSpace(state)<1)out+='<div class="topgap">'+note('Склад полон. Урожай останется здесь — продайте товары или расширьте склад.',true)+'</div>';
   }else{
-    out+=sectionTitle('Что посадим?')+'<div class="crop-grid">'+Object.entries(FC.CROPS).filter(([,v])=>v.unlock<=state.level).map(([id,c])=>{const q=FC.cropPreview(state,b,id);return '<button class="crop-option" data-action="plant" data-p="'+h(JSON.stringify({id:b.id,crop:id}))+'"'+(!q.available||FC.pendingCount(state,b)?' disabled':'')+' title="'+h(q.reason||c.name)+'"><span class="emoji">'+productArt(c.id)+'</span><b>'+h(c.name)+'</b><small>'+(state.level<c.unlock?''+mark('lock')+' Уровень '+c.unlock:''+mark('coins')+' '+fmt(q.cost)+' · '+secs(q.duration))+'</small><small>Урожай '+fmt(q.yield)+' · '+fmt(q.price)+' за шт.</small></button>';}).join('')+'</div>'+note('Если монеты закончились, базовая пшеница доступна бесплатно. Сбор дикоросов также помогает восстановиться.');
+    out+=sectionTitle('Что посадим?')+'<div class="crop-grid">'+Object.entries(FC.CROPS).filter(([,v])=>v.unlock<=state.level).map(([id,c])=>{const q=FC.cropPreview(state,b,id);return '<button class="crop-option" data-action="plant" data-p="'+h(JSON.stringify({id:b.id,crop:id}))+'"'+(!q.available||FC.pendingCount(state,b)?' disabled':'')+' data-hint="'+h(q.reason||c.name)+'"><span class="emoji">'+productArt(c.id)+'</span><b>'+h(c.name)+'</b><small>'+(state.level<c.unlock?''+mark('lock')+' Уровень '+c.unlock:''+mark('coins')+' '+fmt(q.cost)+' · '+secs(q.duration))+'</small><small>Урожай '+fmt(q.yield)+' · '+fmt(q.price)+' за шт.</small></button>';}).join('')+'</div>'+note('Если монеты закончились, базовая пшеница доступна бесплатно. Сбор дикоросов также помогает восстановиться.');
 const locked=Object.values(FC.CROPS).filter(v=>v.unlock>state.level);if(locked.length)out+=fold('lateCrops','Откроются позже',()=>locked.map(v=>note(v.name+' · ур. '+v.unlock)).join(''));}
 
 
@@ -9305,11 +9384,11 @@ let out='';if(ux.tab==='auto'){  out+='<div class="autoField"><label for="autoRe
   out+='<div class="dispatch"><div><b>Готово · '+fmt(outCount)+' / '+fmt(st.storage)+'</b><small>'+ (label||'Пока пусто')+'</small></div>'+
    (delivery?btn('Отменить вывоз','cancelWork',{id:delivery.id},'ghost'):btn('Забрать','collect',{id:b.id},'secondary',!outCount||!!b.incident,'Сейчас нет продукции для вывоза'))+'</div>';
   out+=sectionTitle('Очередь',b.queue.length+' / '+st.queue);
-  out+='<div class="slots" data-ui-key="slots">'+Array.from({length:Math.max(st.queue,b.queue.length)},(_,i)=>{
+  out+='<div class="slots" tabindex="0" role="group" aria-label="Очередь производства" data-ui-key="slots">'+Array.from({length:Math.max(st.queue,b.queue.length)},(_,i)=>{
    const q=b.queue[i];
    if(!q)return btn('<b>＋</b><small>Свободно</small>','uxRecipes',{i},'ghost emptySlot');
    return '<div class="jobSlot" data-ui-key="slot'+i+'"><b>'+h(q.name||FC.RECIPES[q.recipe]?.name||'Партия')+'</b><span>'+remaining(q.end)+'</span>'+progress(q.end,q.start,'gold')+'</div>'
-  }).join('')+'</div>';
+  }).join('')+'</div><div class="queuePan" data-ui-key="queuePan" aria-hidden="true"><i></i></div>';
   const source=FC.towerAt(state,b);
   if(FC.towerOn(source,'supply')&&FC.BUILDINGS[b.type].recipes.some(k=>FC.RECIPES[k].inputs.water))
     out+=note('Вода из башни · доступно '+fmt(FC.availableInput(state,b,'water')-(state.items.water||0))+'. Остальное со склада.');
@@ -9391,7 +9470,7 @@ out+=part('team',tabs('team',{all:'Все '+state.workers.length,free:'Своб�
  if(ux.workers.size)out+='<select id="groupTask">'+tasks.map(([v,n])=>'<option value="'+v+'">'+h(n)+'</option>').join('')+'</select>'+btn('Назначить · '+ux.workers.size,'uxTask',{},'full topgap');
 
   if(!state.workers.length)return out+'<div class="empty"><span class="emoji">'+mark('crew')+'</span>Первый помощник начнёт поливать посадки, собирать урожай и переносить товары. Его работа будет видна на карте.</div>';
-out+=(ux.team==='all'?state.workers:displayed('crew'+ux.team,state.workers,ux.team==='free'?free:problem)).map(w=>part('worker'+w.id,cardHTML(w,JSON.stringify([w.id,w.name,w.status,w.task,w.priority,w.weeding,w.buildingId,w.unpaid,w.resident,w.completed,ux.workers.has(w.id),ux.fold.has('w'+w.id),FC.layoutRevision(state),FarmBalance.stamp]),()=>'<div class="uxPerson"> '+btn(ux.workers.has(w.id)?'✓':'○','uxWorker',{id:w.id},'ghost')+fold('w'+w.id,h(w.name)+'<small>'+h(w.status||'Ожидает')+'</small>',()=>btn('Показать на карте','uxLocate',{id:w.id},'ghost full')+'<div><label class="form-label">Основная задача</label><select data-change="worker" data-id="'+h(w.id)+'" data-key="task">'+tasks.map(([id,label])=>'<option value="'+id+'"'+(w.task===id?' selected':'')+'>'+label+'</option>').join('')+'</select><label class="form-label">Рабочая зона</label><select data-change="worker" data-id="'+h(w.id)+'" data-key="buildingId"><option value="">Всё хозяйство</option>'+workBuildings.map(b=>'<option value="'+h(b.id)+'"'+(w.buildingId===b.id?' selected':'')+'>'+h(FC.BUILDINGS[b.type].name)+' · '+b.x+'/'+b.y+'</option>').join('')+'</select><label class="form-label">Приоритет работника</label><select data-change="worker" data-id="'+h(w.id)+'" data-key="priority">'+[[1,'Обычный'],[2,'Высокий'],[3,'Первоочередной']].map(([n,t])=>'<option value="'+n+'"'+(w.priority===n?' selected':'')+'>'+t+'</option>').join('')+'</select><div class="toggle-line"><div><b class="small">Прополка</b><p class="tiny muted">Для режима «Любая работа»</p></div><button class="toggle '+(w.weeding!==false?'on':'')+'" data-action="workerWeeding" data-p="'+h(JSON.stringify({id:w.id}))+'" aria-label="Прополка помощником" aria-pressed="'+(w.weeding!==false)+'"></button></div><p class="note">'+(w.resident?'Постоянный житель · без зарплаты':'1 монета / игровую минуту')+(w.unpaid?' · работа приостановлена: нет монет':'')+'</p>'+(w.resident?'':btn('Отпустить помощника','fireWorker',{id:w.id},'ghost full topgap'))+'<p class="note topgap">Завершено задач: '+fmt(w.completed||0)+'</p></div>')+'</div>'))).join('');
+out+=(ux.team==='all'?state.workers:displayed('crew'+ux.team,state.workers,ux.team==='free'?free:problem)).map(w=>part('worker'+w.id,cardHTML(w,JSON.stringify([w.id,w.name,w.status,w.task,w.priority,w.weeding,w.buildingId,w.unpaid,w.resident,w.completed,ux.workers.has(w.id),ux.fold.has('w'+w.id),FC.layoutRevision(state),FarmBalance.stamp]),()=>'<div class="uxPerson"> '+('<button type="button" class="crewPick" data-action="uxWorker" data-p="'+h(JSON.stringify({id:w.id}))+'" aria-label="Выбрать помощника · '+h(w.name)+'" aria-pressed="'+ux.workers.has(w.id)+'"><i aria-hidden="true">'+(ux.workers.has(w.id)?'✓':'')+'</i></button>')+fold('w'+w.id,h(w.name)+'<small>'+h(w.status||'Ожидает')+'</small>',()=>btn('Показать на карте','uxLocate',{id:w.id},'ghost full')+'<div><label class="form-label">Основная задача</label><select data-change="worker" data-id="'+h(w.id)+'" data-key="task">'+tasks.map(([id,label])=>'<option value="'+id+'"'+(w.task===id?' selected':'')+'>'+label+'</option>').join('')+'</select><label class="form-label">Рабочая зона</label><select data-change="worker" data-id="'+h(w.id)+'" data-key="buildingId"><option value="">Всё хозяйство</option>'+workBuildings.map(b=>'<option value="'+h(b.id)+'"'+(w.buildingId===b.id?' selected':'')+'>'+h(FC.BUILDINGS[b.type].name)+' · '+b.x+'/'+b.y+'</option>').join('')+'</select><label class="form-label">Приоритет работника</label><select data-change="worker" data-id="'+h(w.id)+'" data-key="priority">'+[[1,'Обычный'],[2,'Высокий'],[3,'Первоочередной']].map(([n,t])=>'<option value="'+n+'"'+(w.priority===n?' selected':'')+'>'+t+'</option>').join('')+'</select><div class="toggle-line"><div><b class="small">Прополка</b><p class="tiny muted">Для режима «Любая работа»</p></div><button class="toggle '+(w.weeding!==false?'on':'')+'" data-action="workerWeeding" data-p="'+h(JSON.stringify({id:w.id}))+'" aria-label="Прополка помощником" aria-pressed="'+(w.weeding!==false)+'"></button></div><p class="note">'+(w.resident?'Постоянный житель · без зарплаты':'1 монета / игровую минуту')+(w.unpaid?' · работа приостановлена: нет монет':'')+'</p>'+(w.resident?'':btn('Отпустить помощника','fireWorker',{id:w.id},'ghost full topgap'))+'<p class="note topgap">Завершено задач: '+fmt(w.completed||0)+'</p></div>')+'</div>'))).join('');
   return out+fold('workHelp','Как работают помощники',()=>note('Ручные поручения имеют приоритет; задача и рабочая зона задают автоматическую работу. Дорожки ускоряют ходьбу: дерево +20%, камень +35%, кирпич +50%. При наличии пути помощник выбирает более быстрый маршрут. С диспетчерской суммарное ускорение передвижения ограничено ×3.'));
 }
 function renderStockSummary(){
@@ -9681,11 +9760,50 @@ document.addEventListener('focusin',e=>{
  const field=e.target;if(!field.matches('input:not([type=range]):not([type=checkbox]),textarea,select')||innerWidth>980)return;
  setTimeout(()=>{if(field===document.activeElement)field.scrollIntoView({block:'nearest',inline:'nearest'})},300)
 });
-document.addEventListener('pointerdown',e=>{
- lastPointer=performance.now();
- const hint=e.target.closest('button:disabled[title]');
- if(hint?.title&&hint.closest('#panel,#dock,#modalRoot'))toast(hint.title,true)
-},true);
+// One tooltip for the whole UI. No listeners on individual cards.
+(()=>{
+ const tip=$('farmHint');
+ let owner=null,delay,expire;
+ function dismissHint(){
+  if(!owner)return;
+  clearTimeout(delay);clearTimeout(expire);owner=null;tip.hidden=true
+ }
+ function show(el,wait,duration){
+  dismissHint();if(!el?.dataset.hint)return;
+  owner=el;
+  delay=setTimeout(()=>{
+   if(owner!==el||!el.isConnected||!el.dataset.hint)return dismissHint();
+   const r=el.getBoundingClientRect(),vp=window.visualViewport;
+   const x=vp?.offsetLeft||0,y=vp?.offsetTop||0,w=vp?.width||innerWidth,h=vp?.height||innerHeight;
+   if(!r.width||!r.height||r.bottom<y||r.top>y+h)return dismissHint();
+   tip.style.maxWidth=Math.min(290,Math.max(1,w-16))+'px';
+   tip.textContent=el.dataset.hint;tip.hidden=false;
+   const tw=tip.offsetWidth,th=tip.offsetHeight,up=r.top-8-th;
+   tip.style.left=Math.max(x+8,Math.min(x+w-tw-8,(r.left+r.right-tw)/2))+'px';
+   tip.style.top=Math.max(y+8,Math.min(y+h-th-8,up>=y+8?up:r.bottom+8))+'px';
+   expire=setTimeout(dismissHint,duration)
+  },wait)
+ }
+ document.addEventListener('pointerover',e=>{
+  if(e.pointerType==='touch')return;
+  const el=e.target.closest?.('[data-hint]');if(el&&el!==owner)show(el,370,5800)
+ },true);
+ document.addEventListener('pointerout',e=>{
+  if(e.pointerType!=='touch'&&owner&&!owner.contains(e.relatedTarget))dismissHint()
+ },true);
+ document.addEventListener('pointerdown',e=>{
+  lastPointer=performance.now();dismissHint();
+  const el=e.target.closest?.('[data-hint]');
+  if(el?.matches('button:disabled,.supplyName,.ingredient'))show(el,0,2400)
+ },true);
+ document.addEventListener('focusin',e=>{if(e.target.matches('[data-hint]:focus-visible'))show(e.target,380,5000)});
+ document.addEventListener('focusout',e=>{if(e.target===owner)dismissHint()});
+ document.addEventListener('keydown',dismissHint,true);
+ document.addEventListener('scroll',dismissHint,{capture:true,passive:true});
+ window.addEventListener('resize',dismissHint);
+ window.addEventListener('blur',dismissHint);
+})();
+
 document.addEventListener('input',e=>{if(e.target.id==='marketKeep'&&selectedId){marketEditors.set(selectedId,{item:$('marketItem').value,keep:e.target.value});}if(e.target.id==='farmNameInput'){$('farmNameCount').textContent=Array.from(FC.normalizeFarmName(e.target.value)).length;$('farmNameError').textContent='';e.target.removeAttribute('aria-invalid');}});
 document.addEventListener('change',e=>{
   const t=e.target,a=t.dataset.change;feedbackOrigin=t;clearActionFeedback();if(t.id==='marketItem'&&(selectedId||ux.market)){const b=by(selectedId||ux.market);uiDrafts.delete($('marketKeep'));marketEditors.set(selectedId||ux.market,{item:t.value,keep:b?.settings.limits?.[t.value]??$('marketKeep')?.value??20});if($('marketKeep'))$('marketKeep').value=marketEditors.get(selectedId||ux.market).keep;renderPanel();return;}if(!a||!state)return;
@@ -9849,7 +9967,7 @@ telegramApp?.onEvent?.('deactivated',pauseView);
 telegramApp?.onEvent?.('activated',resumeView);
 function saveStatus(kind,msg){
   saveState=kind;saveMessage=msg;updateSettingsSaveStatus();
-  const warning=kind==='error'||kind==='warning';const dot=$('saveDot');if(dot){dot.classList.toggle('bad',warning);dot.title=msg;}
+  const warning=kind==='error'||kind==='warning';const dot=$('saveDot');if(dot){dot.classList.toggle('bad',warning);dot.dataset.hint=msg;}
 }
 window.addEventListener('unhandledrejection',event=>{console.error('Unhandled asynchronous error:',event.reason);});
 window.addEventListener('error',e=>{if(!state){const loading=$('loading');if(!loading)return;loading.innerHTML='<h1>Не удалось открыть ферму</h1><p>'+h(e.message)+'</p><p class="note">Попробуйте открыть файл в актуальном браузере.</p>';}else{saveStatus('error','Ошибка игры: '+e.message+'. Экспортируйте JSON, чтобы сохранить текущую ферму.');}});
