@@ -926,6 +926,9 @@ html body #panel .uxSell #sellRange{display:block;appearance:none;-webkit-appear
 #farmHint{position:fixed;z-index:110;pointer-events:none;width:max-content;max-width:min(290px,calc(100vw - 16px));overflow-wrap:anywhere;box-sizing:border-box;padding:7px 10px;border:1px solid var(--wood-edge);border-radius:7px;background:var(--timber),linear-gradient(var(--wood-light),var(--wood));background-size:240px 48px,auto;box-shadow:inset 0 0 0 1px var(--wood-highlight),0 3px 8px #2b130769;color:var(--wood-text);font:600 12px/1.35 system-ui,sans-serif}
 #farmHint[hidden]{display:none}
 
+.netDetails{margin:6px 0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.netDetails summary{cursor:pointer;font-weight:700;padding:5px 0}
+.netRow{padding:5px 0;border-top:1px solid var(--shade)}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="art-plant" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M12 9V20M4 21Q12 16 20 21"/></symbol><symbol id="art-wheat" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="none" d="M12 5V22"/><ellipse fill="#ffbf38" cx="12" cy="5" rx="2" ry="4"/><path fill="#ffbf38" d="M12 13q-7 0 -7 -6q7 1 7 6q7 0 7 -6q-7 1 -7 6"/><path fill="#ffbf38" d="M12 18q-7 0 -7 -6q7 1 7 6q7 0 7 -6q-7 1 -7 6"/></symbol><symbol id="art-carrot" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ff872d" d="M3 22Q5 3 14 8Q23 15 3 22Z"/><path fill="none" d="M7 13L10 15M6 17L7 18"/><path fill="#72ae43" d="M14 9L13 2L17 5L22 2L20 8L22 11L16 12Z"/></symbol><symbol id="art-corn" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="12" cy="11" rx="6" ry="10"/><path fill="none" d="M10 4V15M14 4V15M7 7H17M7 11H17"/><path fill="#72ae43" d="M12 22Q3 22 2 9Q10 13 12 18Q15 12 22 10Q20 22 12 22Z"/></symbol><symbol id="art-potato" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#dba451" d="M3 12C9 -1 23 3 21 12S6 24 3 18Z"/><path fill="none" d="M8 12H9M14 8H15M15 15H16M6 16H7"/></symbol><symbol id="art-strawberry" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ed513d" d="M3 10Q3 3 12 6Q22 4 21 10Q18 20 12 22Q5 19 3 10"/><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M7 12H8M13 11H14M12 16H13M17 13H18"/></symbol><symbol id="art-tomato" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ed513d" cx="12" cy="13" rx="10" ry="8"/><path fill="#72ae43" d="M12 2L14 6 20 6 15 9 13 12 10 9 4 8 9 5Z"/></symbol><symbol id="art-pumpkin" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M10 9L9 2H13L15 9Z"/><ellipse fill="#de6725" cx="12" cy="14" rx="11" ry="7"/><ellipse fill="#ff9824" cx="12" cy="14" rx="6" ry="8"/><ellipse fill="#ffbf38" cx="12" cy="14" rx="2" ry="7"/></symbol><symbol id="art-herbs" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M12 9Q3 10 3 3Q11 2 12 9Q13 1 21 3Q20 10 12 9"/><path fill="none" d="M12 9V22"/><path fill="#72ae43" d="M12 18Q3 18 2 11Q10 10 12 18Q14 10 22 11Q21 18 12 18"/></symbol><symbol id="art-fertilizer" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><path fill="#72ae43" d="M12 19Q5 12 16 11Q17 18 12 19Z"/></symbol><symbol id="art-flour" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><ellipse fill="#fff0c8" cx="12" cy="15" rx="5" ry="4"/></symbol><symbol id="art-feed" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#d69b58" d="M7 3L17 3 15 8Q27 22 12 22Q-3 22 9 8Z"/><path fill="none" d="M8 8H16"/><ellipse fill="#ffbf38" cx="10" cy="15" rx="2" ry="2"/><ellipse fill="#ffbf38" cx="14" cy="16" rx="2" ry="2"/><ellipse fill="#ffbf38" cx="13" cy="13" rx="2" ry="2"/></symbol><symbol id="art-egg" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M5 15C5 9 9 2 12 2S19 9 19 15A7 7 0 1 1 5 15"/><path fill="none" d="M8 14L9 10"/></symbol><symbol id="art-bread" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#eb9d36" d="M2 14Q4 5 15 5C28 6 22 19 9 20Q1 21 2 14Z"/><path fill="none" d="M6 9L9 13M11 6L14 10M16 5L19 8"/></symbol><symbol id="art-pastry" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 19Q1 3 12 5Q23 3 22 19L16 14H8Z"/><path fill="#ea8e2c" d="M6 5Q12 2 18 5L15 15H9Z"/><path fill="none" d="M2 12L7 10M17 10L22 12"/></symbol><symbol id="art-milk" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#f7f5da" d="M9 3H15V8L18 11V21H6V11L9 8Z"/><path fill="#77bed1" d="M6 12H18V18H6Z"/><path fill="#ed513d" d="M8 2H16V5H8Z"/></symbol><symbol id="art-cream" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#fff0c8" cx="12" cy="11" rx="9" ry="5"/><path fill="#77bed1" d="M2 11H22Q20 21 12 21Q4 21 2 11"/></symbol><symbol id="art-cheese" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 12L15 4L22 10V19H2Z"/><path fill="#ffe77d" d="M2 12L15 4L22 10Z"/><ellipse fill="#da7d24" cx="8" cy="16" rx="1.5" ry="1.5"/><ellipse fill="#da7d24" cx="16" cy="14" rx="2" ry="2"/></symbol><symbol id="art-apple" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ed513d" d="M12 7C-2 0 2 26 12 21C22 26 26 0 12 7Z"/><path fill="none" d="M12 7L10 2"/><path fill="#72ae43" d="M12 6Q15 1 20 2Q19 7 12 6"/></symbol><symbol id="art-honey" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M6 4H18L17 8Q23 21 17 21H7Q1 21 7 8Z"/><path fill="#ffbf38" d="M6 10H18L19 18H5Z"/><path fill="#b9703b" d="M5 3H19V6H5Z"/></symbol><symbol id="art-jam" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M6 4H18L17 8Q23 21 17 21H7Q1 21 7 8Z"/><path fill="#c93659" d="M6 10H18L19 18H5Z"/><path fill="#ed513d" d="M5 3H19L21 8L16 7L13 9L10 7L4 8Z"/></symbol><symbol id="art-wool" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#fff0c8" cx="12" cy="12" rx="9" ry="9"/><path fill="none" d="M5 7Q16 10 17 19M3 11Q11 13 13 21M10 8L15 4M14 11L19 6M16 15L21 11"/></symbol><symbol id="art-cloth" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#6bafa8" d="M2 7L16 3 22 8 20 18 6 22 2 18Z"/><path fill="none" d="M2 7L7 12 22 8M7 12L6 22M4 15L7 17 20 13"/></symbol><symbol id="art-fish" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#77bed1" d="M2 12Q8 1 18 10L22 6V18L18 14Q8 23 2 12Z"/><path fill="none" d="M7 11H8M10 8Q14 12 10 16"/></symbol><symbol id="art-tools" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M2 6L10 2L22 7V18H2Z"/><path fill="none" d="M2 10H22M10 9V13H14V9M7 4L16 7"/></symbol><symbol id="art-map" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fce0a7" d="M2 5L9 2L16 5L22 2V19L16 22L9 19L2 22Z"/><path fill="#72ae43" d="M9 2L16 5V22L9 19Z"/><ellipse fill="#ed513d" cx="13" cy="10" rx="3" ry="3"/></symbol><symbol id="art-cup" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffbf38" d="M6 3H18Q18 15 12 15Q6 15 6 3M12 15V19H17V22H7V19H12"/><path fill="none" d="M6 5H2Q2 12 8 12M18 5H22Q22 12 16 12"/></symbol><symbol id="art-book" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0c8" d="M2 4Q8 2 12 6Q16 2 22 4V20Q16 18 12 22Q8 18 2 20Z"/><path fill="none" d="M12 6V22M5 8L9 9M5 12L9 13M15 9L19 8M15 13L19 12"/></symbol><symbol id="art-village" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="7" cy="8" rx="4" ry="4"/><ellipse fill="#fff0c8" cx="17" cy="8" rx="4" ry="4"/><path fill="#72ae43" d="M1 21Q1 12 7 12Q13 12 13 21Z"/><path fill="#77bed1" d="M11 21Q11 12 17 12Q23 12 23 21Z"/></symbol><symbol id="art-growth" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#72ae43" d="M2 21V15H7V21M10 21V11H15V21M18 21V7H22V21"/><path fill="none" d="M2 11L9 5L12 7L19 2H14"/></symbol><symbol id="art-factory" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#dfa763" d="M2 21V10L9 6V10L16 6V10H17V2H21V21Z"/><path fill="none" d="M5 15H7M11 15H13M17 15H19"/></symbol><symbol id="art-lock" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="none" d="M7 10V6A5 5 0 0 1 17 6V10"/><path fill="#ffbf38" d="M4 10H20V21H4Z"/><path fill="none" d="M12 14V17"/></symbol><symbol id="art-hand" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffc987" d="M6 13V5Q8 2 10 5V11V3Q12 0 14 3V11V5Q17 2 17 6V12V8Q20 6 20 10V16Q18 23 12 22Q7 22 2 12Q2 9 6 13Z"/></symbol><symbol id="art-sun" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse fill="#ffbf38" cx="12" cy="12" rx="6" ry="6"/><path fill="none" d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4"/></symbol><symbol id="art-wave" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#77bed1" d="M1 16Q6 17 10 8Q16 0 23 10Q12 8 22 17V21H1Z"/></symbol><symbol id="art-pine" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#b9703b" d="M10 15H14V23H10Z"/><path fill="#72ae43" d="M12 1L4 11H7L2 18H22L17 11H20Z"/></symbol><symbol id="art-flower" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path fill="#fa927a" d="M8 8C5 0 19 0 16 8C25 4 25 18 16 15C21 24 11 24 11 18C6 25 0 17 6 14C0 13 1 4 8 8Z"/><ellipse fill="#ffbf38" cx="12" cy="12" rx="4" ry="4"/></symbol><symbol id="art-coins" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="#ffb628"/><circle cx="12" cy="12" r="7" stroke="#b65a14" fill="#e88a18"/><path d="M12 5.8l1.9 3.9 4.2.6-3 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3-3 4.2-.6Z" fill="#fff394" stroke="none"/><path d="M4.6 10A8 8 0 0 1 11 4" stroke="#fffacc" fill="none"/></symbol><symbol id="art-wood" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path fill="#985127" d="M2 14L14 3Q21 2 22 10L10 21Z"/><path d="M5 14L16 5M10 17l10-9" stroke="#e49548"/><ellipse cx="7" cy="17" rx="5" ry="5" fill="#ffcd7b"/><circle cx="7" cy="17" r="2" fill="#da8348" stroke="#a25127"/><path d="M9 10Q14 9 15 16" stroke="#fff0b0" fill="none"/></symbol><symbol id="art-stone" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M1 16l5-9 10-4 6 8 1 7-6 3H6Z" fill="#9198a3"/><path d="M2 16l7-1 6-10-9 3Z" fill="#e5e9ef" stroke="none"/><path d="M9 15l8 5 5-3-1-6-4-1Z" fill="#596577" stroke="none"/><path d="M6 9l5-2" stroke="white"/></symbol><symbol id="art-water" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1C9 7 4 10 4 15a8 8 0 0 0 16 0c0-5-5-8-8-14Z" fill="#4fc9f7" stroke="#155381"/><path d="M6 16q9 6 12-4Q20 21 12 21Q7 21 6 16" fill="#2882d6" stroke="none"/><path d="M8 14l3-5" stroke="white" stroke-width="2.4"/></symbol><symbol id="art-storage" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l10-5 10 5v11l-10 5-10-5Z" fill="#dc873a"/><path d="M2 7l10-5 10 5-10 5Z" fill="#ffda87"/><path d="M12 12v11l10-5V7Z" fill="#a95427"/><path d="M6 5l10 5v5l3-1V9L9 4Z" fill="#ffe5ae" stroke-width=".8"/><path d="M5 13l4 2" stroke="#ffe0a2"/></symbol><symbol id="art-fire" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8Q0 21 12 22Q23 21 21 11L17 14Q19 6 10 1Q12 8 8 12Z" fill="#f35d29"/><path d="M8 17l4-7 4 7q0 4-4 4t-4-4" stroke="none" fill="#ffd34a"/></symbol><symbol id="art-breakdown" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M19 3a6 6 0 0 0-8 7L2 18l4 4 9-9q8 1 7-8l-5 5-3-3Z" fill="#d0dbe1"/><path d="M5 19l7-7" stroke="#617687"/></symbol><symbol id="art-harvest" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11q2-9 8-2 2-9 7-4 6 2 3 8" fill="#93b739"/><circle cx="8" cy="10" r="4" fill="#f96838"/><circle cx="16" cy="11" r="4" fill="#ffbc24"/><path d="M2 12h20l-3 9H5Z" fill="#d58b39"/><path d="M5 15h14M7 18h10" stroke="#ffda80"/></symbol><symbol id="art-weed" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20Q1 19 2 6q11 1 10 14Q9 4 22 3q0 16-10 17Z" fill="#92c549"/><path d="M12 22v-5l6-9M11 17l-5-6" fill="none" stroke="#45652a"/></symbol><symbol id="art-idle" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9l7 1 3 12H5Z" fill="#ffda89"/><path d="M11 22v-4h3v4" fill="#835236"/><path d="M12 10L3 6l3-4ZM12 10l5-9 4 3ZM12 10l10 4-3 4ZM12 10l-6 9-4-4Z" fill="#fff4cc"/><circle cx="12" cy="10" r="2.2" fill="#c56c33"/></symbol><symbol id="art-crew" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22q0-9 8-9t8 9Z" fill="#32918c"/><circle cx="12" cy="11" r="6.5" fill="#ffc187"/><path d="M2 9l4-2 2-5h8l2 5 4 2Z" fill="#ffd264"/><path d="M7 6h10" stroke="#237366"/><path d="M9 12h.3m5 0h.3m-4.4 2q2 2 4 0" fill="none"/></symbol><symbol id="art-house" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v12H4Z" fill="#ffe39c"/><path d="M1 11L12 2l11 9-3 2-8-6-8 6Z" fill="#df5726"/><path d="M9 22v-8h6v8" fill="#ab6234"/></symbol><symbol id="art-orders" viewBox="0 0 24 24" stroke="#57321b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="18" rx="2" fill="#d18747"/><path d="M7 6h10v13H7Z" fill="#fff3c0"/><rect x="9" y="2" width="6" height="5" rx="1" fill="#ffcf56"/><path d="M9 13l2 2 4-5" fill="none" stroke="#42814d" stroke-width="2"/></symbol></svg>
@@ -2127,7 +2130,8 @@ function nearestHarvestWarehouse(s,w,boost,slots){
   return best?{b:best.b,path:best.path.slice(),time:best.time,room:roomLeft}:null;
 }
 function reachableTasks(group,nav,s,labels,origin){
- if(group.region===origin&&group.labels===labels)return group.cells;
+ if(group.labels!==labels){group.labels=labels;group.regions=new Map()}
+ if(group.regions.has(origin))return group.regions.get(origin);
  const sectors=new Map();
  for(let i=0;i<group.items.length;i++){
   const t=group.items[i],b=t.b;
@@ -2137,7 +2141,7 @@ function reachableTasks(group,nav,s,labels,origin){
   zone.x=Math.min(zone.x,b.x);zone.y=Math.min(zone.y,b.y);zone.r=Math.max(zone.r,b.x);zone.d=Math.max(zone.d,b.y);
   t.ordinal=i;zone.items.push(t);
  }
- group.labels=labels;group.region=origin;return group.cells=[...sectors.values()]
+ const cells=[...sectors.values()];group.regions.set(origin,cells);return cells
 }
 const taskRanks={water:0,harvest:1,well:2,weed:3};
 const shiftCache=new WeakMap();
@@ -2146,6 +2150,21 @@ function byPriority(list){
  if(prev&&prev.workers.length===list.length&&list.every((w,i)=>prev.workers[i]===w&&prev.priority[i]===w.priority))return prev.order;
  const order=list.slice().sort((a,b)=>(b.priority||1)-(a.priority||1));
  shiftCache.set(list,{workers:list.slice(),priority:list.map(w=>w.priority),order});return order;
+}
+// Preserve the original tie-break order. Only structural filters live beyond a tick.
+function candidateSites(nav,w){
+ if(w.buildingId){
+  const restricted=nav.restricted??=new Map();
+  if(!restricted.has(w.buildingId)){
+   if(restricted.size>=128)restricted.delete(restricted.keys().next().value);
+   restricted.set(w.buildingId,nav.workSites.filter(b=>b.id===w.buildingId||b.type==='well'))
+  }
+  return restricted.get(w.buildingId)
+ }
+ if(w.task==='weed'||w.task==='harvest')return nav.byType.get('plot')||[];
+ if(w.task==='water')return nav.waterSites??=nav.workSites.filter(b=>b.type==='plot'||b.type==='well');
+ if(w.task==='feed')return nav.feedSites??=nav.workSites.filter(b=>BUILDINGS[b.type].recipes.length);
+ return nav.workSites
 }
 function workerTick(s,dt){
  // Share availability only within one simulation step, until an action changes stock.
@@ -2164,8 +2183,10 @@ function workerTick(s,dt){
  const field=dispatchField(s),boost=field.boost;
  const batch=new Set();
  if(s.harvestBatch)for(const id of s.harvestBatch)if(ripePlot(s,buildingById(s,id)))batch.add(id);
- const reserved=new Set();
- for(const w of s.workers)if(w.target&&w.action!=='home'&&w.action!=='marketReturn')reserved.add(w.target+':'+w.action);
+ const reserved=new Set(),assigned=new Map();
+ for(const w of s.workers){
+  if(w.target&&w.action!=='home'&&w.action!=='marketReturn')reserved.add(w.target+':'+w.action)
+ }
  const clear=w=>{reserved.delete(w.target+':'+w.action);if(w.towerId&&!sum(w.cargo))delete w.towerId;w.target=null;w.action=null;w.path=[];delete w.workUntil;};
  const route=(w,b,action,path=findPath(s,w,b,boost,!w.target&&action!=='home'&&!sum(w.cargo)?(action==='repair'||action==='extinguish'?10:w.priority||1):false,true))=>{if(path===PATH_PENDING)throw PATH_PENDING;if(!path)return false;w.target=b.id;w.action=action;w.path=path;w.atHome=false;delete w.workUntil;w.status=action==='home'?'Идёт домой':action==='marketReturn'?'Несёт груз на склад':action==='marketDeliver'?'Несёт товары на рынок':action==='marketPickup'?'Идёт за излишками':(WORK_LABELS[action]||'Работа')+' · идёт к объекту';const j=workOrderIndex(s).byId.get(w.orderId);if(j)j.status=w.name+': '+w.status;return true;};
  const sendCargo=w=>{const warehouse=nearestHarvestWarehouse(s,w,boost,storage());if(!warehouse){w.status='Ждёт места на доступном складе · груз сохранён';const j=workOrderIndex(s).byId.get(w.orderId);if(j)j.status=w.name+': '+w.status;w.waitUntil=s.time+TUNING.workerIdleSeconds;return false;}return route(w,warehouse.b,'marketReturn',warehouse.path);};
@@ -2175,16 +2196,17 @@ function workerTick(s,dt){
  const scheduleWater=w=>{
   if(!towers||!['all','water','transport'].includes(w.task))return false;
   if(!destinations){
-   const claimed=new Set(s.workers.filter(v=>v.towerId).map(v=>v.towerId));
+   const claimed=new Set();for(const v of s.workers)if(v.towerId)claimed.add(v.towerId);
    destinations=towers.filter(t=>!claimed.has(t.id)&&needsTowerDelivery(s,t))
   }
   for(const t of destinations){
    if(!t||w.buildingId&&w.buildingId!==t.id||!needsTowerDelivery(s,t))continue;
+   if(!canApproach(s,w,t))continue;
    let source=null,distance=Infinity;
    for(const well of buildingsOfType(s,'well')){
     if(!built(s,well)||well.incident||officeSector(well)===officeSector(t))continue;
     const d=Math.abs(w.x-well.x)+Math.abs(w.y-well.y)+Math.abs(t.x-well.x)+Math.abs(t.y-well.y);
-    if(d<distance&&canApproach(s,w,well)&&canApproach(s,w,t)){distance=d;source=well}
+    if(d<distance&&canApproach(s,w,well)){distance=d;source=well}
    }
    if(source&&route(w,source,'towerFill')){
     w.towerId=t.id;w.status='Идёт к колодцу за водой для башни';
@@ -2202,9 +2224,8 @@ function workerTick(s,dt){
  };
 
  const finishOrder=w=>{const j=workOrderIndex(s).byId.get(w.orderId);if(j&&!sum(j.remaining))cancelWork(s,j,false);delete w.orderId;};
- const pendingOrders=new Set(),preferred=serviceAssignments(s,clear);
- const assigned=new Map();
- for(const v of s.workers)if(v.orderId)assigned.set(v.orderId,v);
+ const pendingOrders=new Set(),preferred=s.workOrders.length?serviceAssignments(s,clear):null;
+ if(s.workOrders.length)for(const v of s.workers)if(v.orderId)assigned.set(v.orderId,v);
  const release=w=>{if(w.orderId){assigned.delete(w.orderId);delete w.orderId}};
  const schedule=w=>{
   if(sum(w.cargo)){
@@ -2216,8 +2237,9 @@ function workerTick(s,dt){
   const index=workOrderIndex(s);
   const jobs=index.byPriority??=[...s.workOrders].sort((a,b)=>Number(b.action==='extinguish')-Number(a.action==='extinguish')||Number(['repair','extinguish'].includes(b.action))-Number(['repair','extinguish'].includes(a.action))||a.created-b.created);
   const assignOrders=emergency=>{
+   if(!jobs.length)return false;
    const list=emergency?(index.urgent??=jobs.filter(j=>j.action==='repair'||j.action==='extinguish')):(index.normal??=jobs.filter(j=>j.action!=='repair'&&j.action!=='extinguish'));
-   for(const j of list){if(j.office&&preferred.get(j.id)!==w)continue;const owner=assigned.get(j.id);if((owner&&owner!==w&&owner.orderId===j.id)||pendingOrders.has(j.id))continue;if(['harvest','collect','well','forage','clear'].includes(j.action)&&!storageReady){j.status='Ждёт места на доступном складе';continue;}const b=buildingById(s,j.target);if(!b)continue;const site=j.site?{...j.site,id:b.id}:b;pendingOrders.add(j.id);if(route(w,site,j.action)){release(w);w.orderId=j.id;assigned.set(j.id,w);j.status=w.name+': '+w.status;return true;}pendingOrders.delete(j.id);j.status='Нет прохода к месту работы';}return false;};
+   for(const j of list){if(j.office&&preferred?.get(j.id)!==w)continue;const owner=assigned.get(j.id);if((owner&&owner!==w&&owner.orderId===j.id)||pendingOrders.has(j.id))continue;if(['harvest','collect','well','forage','clear'].includes(j.action)&&!storageReady){j.status='Ждёт места на доступном складе';continue;}const b=buildingById(s,j.target);if(!b)continue;const site=j.site?{...j.site,id:b.id}:b;pendingOrders.add(j.id);if(route(w,site,j.action)){release(w);w.orderId=j.id;assigned.set(j.id,w);j.status=w.name+': '+w.status;return true;}pendingOrders.delete(j.id);j.status='Нет прохода к месту работы';}return false;};
   if(assignOrders(true))return true;
   if(w.unpaid)return false;
   for(const id of batch){const b=buildingById(s,id);if(storageReady&&b&&!index.byTarget.has(id)&&!reserved.has(id+':harvest')&&canApproach(s,w,b)){
@@ -2225,14 +2247,16 @@ function workerTick(s,dt){
   }}
   if(assignOrders(false))return true;
   if(towers&&scheduleWater(w))return true;
-  const marketKey=w.task+':'+(w.buildingId||'');
+  if(w.task==='market'||w.task==='transport'||w.task==='all'){
+  const marketKey=w.buildingId||'';
   if(!markets.has(marketKey))markets.set(marketKey,marketJob(s,w));
   const job=markets.get(marketKey);if(job)for(const warehouse of buildingsOfType(s,'warehouse'))if(built(s,warehouse)&&route(w,warehouse,'marketPickup')){w.marketId=job.market.id;return true;}
-  const key=w.task+':'+(w.weeding!==false);
+  }
+  const key=w.task+':'+(w.weeding!==false)+':'+(w.buildingId||'');
   let choices=tasks.get(key);
   if(!choices){
    const groups=new Map();
-   for(const b of navigationIndex(s).workSites){
+   for(const b of candidateSites(navigationIndex(s),w)){
     const action=taskFor(s,w,b,room);
     if(!action||!storageReady&&['harvest','collect','well'].includes(action))continue;
     const rank=taskRanks[action]??4,priority=b.settings.priority||1,k=rank+':'+priority;
@@ -2868,10 +2892,16 @@ function officeAction(s,action,p){
  o.plan=q.jobs;runOffice(s,o);
  return okay('План улучшений принят');
 }
-function runOffice(s,o){
+const officeWait=new WeakMap();
+function runOffice(s,o,running){
  if(!o.plan?.length)return;
- const jobs=[],sector=officeSector(o),nav=navigationIndex(s);
- let sort=false,last=-1,slots=o.level-officeRunning(s,o).length,instant=0,reason='';
+ const nav=navigationIndex(s);
+ let slots=o.level-(running??officeRunning(s,o).length);
+ const old=officeWait.get(o);
+ if(slots<=0&&old?.plan===o.plan&&old.length===o.plan.length&&old.nav===nav&&old.upgrades===s.stats.upgrades&&old.level===o.level)return;
+ officeWait.delete(o);
+ const jobs=[],sector=officeSector(o);
+ let sort=false,last=-1,instant=0,reason='';
  for(const j of o.plan){
   const b=nav.byId.get(j.id);
   if(!b||!officeEligible(b)||officeSector(b)!==sector)continue;
@@ -2885,6 +2915,7 @@ function runOffice(s,o){
   if(jobs.length){
    if(jobs.length!==o.plan.length)o.plan=jobs
   }else delete o.plan;
+  if(o.plan)officeWait.set(o,{plan:o.plan,length:o.plan.length,nav,upgrades:s.stats.upgrades,level:o.level});
   officeMessages.set(o,'');return
  }
  const prices=new Map();
@@ -2925,7 +2956,18 @@ function officeTick(s){
   const r=queueWork(s,a,{id:b.id});
   if(r.ok)workOrderIndex(s).byId.get(r.orderId).office=o.id;
  }
- for(const o of offices)if(o.plan?.length&&built(s,o))runOffice(s,o);
+ // Count active upgrades in one pass for all offices, only if plans exist.
+ let running;
+ for(const o of offices)if(o.plan?.length&&built(s,o)){
+  if(!running){
+   running=new Map();
+   for(const b of nav.active||s.buildings){
+    const id=b.upgrade?.office;
+    if(id)running.set(id,1+(running.get(id)||0))
+   }
+  }
+  runOffice(s,o,running.get(o.id)||0)
+ }
 }
 // Allocate emergency jobs once per dispatch. Keep loaded couriers and their orders intact.
 function serviceAssignments(s,clear){
@@ -4224,7 +4266,7 @@ return [paintIncident,workPuff];
     }
     const bx=growth?1.4:bar?2:20,bw=w-bx-(growth?1.4:2),bh=growth?3.5:4.2;
     if(bar||withMeter)round(c,bx,(h-bh-1)/2,bw,bh+1,(bh+1)/2,'#432610');
-    art={canvas,w,h,bx,bw,bh};if(pinImages.size>=96)pinImages.clear();
+    art={canvas,w,h,bx,bw,bh};if(pinImages.size>=96)pinImages.delete(pinImages.keys().next().value);
     pinImages.set(key,art);return art
   }
   // Connectivity is orthogonal and confined to one 16×16 plot.
@@ -4463,7 +4505,7 @@ return [paintIncident,workPuff];
       this._smallModels?.clear();this._modelCache?.clear();this._bakeryCache?.clear();
       if(this._bedLayer)this._bedLayer.image.width=this._bedLayer.image.height=0;
       this._bedLayer=null;this._bedCamera=null;
-      this._workerParts?.clear();
+      this._workerParts?.clear();this._plotBases?.clear();this._pinRows?.clear();
       this._livestockLayers?.clear();this._plantFrames?.clear();this._plantAtlas=null;this._terrainDetailCache?.clear();
       this._sortedScenery=null;this._occluders=null;this._landCache.clear();
       this._workerMotion=null;this._gaits?.clear();this._spriteRects=null;
@@ -4473,6 +4515,9 @@ return [paintIncident,workPuff];
     releaseBackground(){
       this._zoomUntil=0;this._zoomFrame=null;this._assetScale=0;
       this._resetScene();
+      pinImages.clear();
+      this._workerIndex.clear();this._index.clear();this._byId.clear();this._indexStamp=-1;
+      this._fenceNeighbors?.clear();
       trimImages(performance.now(),this,true);
     }
     sceneChanges(s,clock){
@@ -7273,8 +7318,8 @@ const check=parseHead(await cloud('getItem',HEAD));if((check?.revision||null)!==
 const next={format:'meadow-valley-cloud',version:1,revision:meta.generation,current:meta,previous};commitAttempted=true;await cloud('setItem',HEAD,JSON.stringify(next));head=next;revision=next.revision;active=meta;if(sequence===saveSequence)cache(snapshot,false);else{const pending=cached();if(pending?.dirty)cache(pending.state,true,revision);}lastError='';emit('saved','Прогресс сохранён в Telegram.');
 const obsolete=latest?.previous;if(obsolete&&obsolete.generation!==previous?.generation)try{await cloud('removeItems',keys(obsolete));}catch(_){}return true;
 }catch(error){if(!commitAttempted&&written.length)try{await cloud('removeItems',written);}catch(_){}throw error;}}
-function save(state){
- const snapshot=clone(state),sequence=++saveSequence;
+function save(state,immutable=false){
+ const snapshot=immutable?state:clone(state),sequence=++saveSequence;
  if(loaded)cache(snapshot,true);
  queue=queue.catch(()=>false).then(async()=>{
   try{
@@ -7326,10 +7371,33 @@ const api=(document.querySelector('meta[name="farm-social-api"]')?.content||'').
 let enabled=false,ready=true,busy=false,revision=0,session='',provider=null,replace=null,status=()=>{},nativeSave=null,queue=Promise.resolve(),lastBackup=0,failedWrite=null,recovery=null,leaseAt=0;
 // Heartbeats and writes share the same serial queue. Stop input before the
 // server's 45 s presence lease is at risk, without declaring an untested outage.
-const HEARTBEAT_MS=10000,VERIFY_MS=33000,SAVE_GAP_MS=1400;
+const HEARTBEAT_MS=10000,VERIFY_MS=33000,SAVE_GAP_MS=1400,BACKGROUND_MS=20000,BACKUP_MS=240000;
+let lastCommitAt=0,probeSupported=false,lastInputAt=0,confirmedWall=0;
+function confirmContact(saved=false){
+ leaseAt=performance.now();confirmedWall=Date.now();
+ if(saved)lastCommitAt=leaseAt
+}
+// Some WebViews stop their monotonic clock during device sleep.
+function leaseAge(){return Math.max(performance.now()-leaseAt,Date.now()-confirmedWall)}
+const telemetry={lastSave:0,lastFault:null,retries:0,requests:[],faults:0};
+
 let checkingLease=false,backupBusy=false,lastBenefits=-Infinity,sessionProtocol=1;
 let sessionKey='',takeoverSupported=false,errorCode='',pendingResumes=0;const copy=v=>JSON.parse(JSON.stringify(v));
 const network={get enabled(){return enabled;},get ready(){return ready&&!checkingLease&&pendingResumes===0;},get busy(){return busy;},get configured(){return !!api&&!!tg()?.initData;},get recoveryAvailable(){return !!(recovery||rejected);},get hasJournal(){return !!rejected;},get hasSnapshot(){return !!recovery;},get sessionConflict(){return network.isSessionConflict(errorCode);},id:null,error:'',rules:null,benefits:{neighbors:0,dogs:[]},balanceSupported:false,roadsSupported:false,gateRoadsSupported:false};
+// Local, bounded diagnostics. Never keep payloads, headers or session identifiers.
+network.diagnostics=()=>({...telemetry,requests:telemetry.requests.slice(),queued:checkpoint?.entries?.length||0});
+function traceRequest(path,started,response,encoded,error,data){
+ if(!path.startsWith('/api/session/')&&path!=='/api/raids'&&path!=='/api/dogs/feed')return;
+ const rec={at:Date.now(),route:path.split('?')[0].split('/').pop(),ms:Math.round(performance.now()-started),
+  worker:response?.headers?.get?.('X-Farm-Ms')??null,bytes:encoded?new TextEncoder().encode(encoded).byteLength:0,
+  http:response?.status||0,code:error?(error.code||error.reason||'NETWORK'):'',storage:data?.storage||''};
+ telemetry.requests.unshift(rec);if(telemetry.requests.length>8)telemetry.requests.pop();
+ if(error){
+  telemetry.lastFault=rec;telemetry.faults++;
+  try{if(sessionKey)localStorage.setItem(sessionKey+'_netlog',JSON.stringify(rec))}catch(_){}
+ }
+ if(!error&&['save','recover','reset'].includes(rec.route))telemetry.lastSave=rec.at;
+}
 function emit(){root.dispatchEvent(new CustomEvent('farm-network',{detail:{ready:network.ready,busy,error:network.error}}));}
 network.isSessionConflict=code=>code==='ACTIVE_SESSION'||code==='SESSION_REPLACED';
 let retryTimer=0,retryCount=0,connecting=null,retryNeeded=false,failedSnapshot=null,retryAfter=0;
@@ -7343,12 +7411,12 @@ function recoverSoon(){
  retryTimer=setTimeout(()=>{
   retryTimer=0;
   if(!retryNeeded||document.hidden||ready||busy||network.sessionConflict)return;
-  retryCount++;void network.reconnect();
+  retryCount++;telemetry.retries++;void network.reconnect();
  },delay);
 }
 function temporary(e){
  return e.transport===true||[408,429,502,503,504,520,521,522,523,524].includes(e.status)||
-  (e.status===500&&(!e.code||e.code==='SERVER_ERROR'));
+  (e.status===500&&(!e.code||(e.code==='SERVER_ERROR'||e.code==='DATABASE_ERROR')));
 }
 function offline(error){
  stopRetry();
@@ -7380,11 +7448,12 @@ function retryHint(e,response){
 }
 async function request(path,body,encoded,timeoutMs=15000){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),timeoutMs);
+ const started=performance.now();let response,data,failure;
  try{
  const stamp=FarmBalance.stamp,separator=path.includes('?')?'&':'?';
- let response,data;
+ if(body)encoded??=JSON.stringify(body);
  try{
-  response=await fetch(api+path+separator+'farmProtocol=2&tower=1&balanceStamp='+stamp,{method:body?'POST':'GET',headers:{Authorization:'tma '+tg().initData,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:encoded??JSON.stringify(body)}:{}),signal:controller.signal,referrerPolicy:'no-referrer'});
+  response=await fetch(api+path+separator+'farmProtocol=2&tower=1&diff=1&balanceStamp='+stamp,{method:body?'POST':'GET',headers:{Authorization:'tma '+tg().initData,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:encoded}:{}),signal:controller.signal,referrerPolicy:'no-referrer'});
 
   data=await response.json();
   if(!data||typeof data!=='object')throw new SyntaxError('Некорректный ответ');
@@ -7406,9 +7475,10 @@ async function request(path,body,encoded,timeoutMs=15000){
  }
  if(data.rules)network.rules=data.rules;
  if(!response.ok){const e=new Error(data.error||'Сервер временно недоступен.');e.code=data.code;e.status=response.status;throw retryHint(e,response);}return data;
- }finally{clearTimeout(timeout);}
+ }catch(e){failure=e;throw e}
+ finally{clearTimeout(timeout);try{traceRequest(path,started,response,encoded,failure,data)}catch(_){}}
 }
-function remember(s){const snapshot=JSON.stringify(s);recovery=JSON.parse(snapshot);try{localStorage.setItem(sessionKey+'_recovery',snapshot);}catch(_){} }
+function remember(s){const snapshot=recovery=JSON.stringify(s);try{localStorage.setItem(sessionKey+'_recovery',snapshot);}catch(_){} }
 let lastScheduled;
 function enqueue(fn){const task=lastScheduled=queue.catch(()=>{}).then(fn);queue=task.catch(()=>{});return task;}
 let acknowledged=null,prepared=null;
@@ -7454,7 +7524,7 @@ function editList(prev,value){
  for(let i=survivors;i<value.length;i++){const item=copy(value[i]);add.push(item);list.push(item)}
  return {list,survivors,edit:{count:prev.length,drop,add}}
 }
-function saveDelta(before,live,full=false){
+function saveDelta(before,live,full=false,orderBase=null){
  let edits;
  const snapshot={...before},set=Object.create(null),rows=Object.create(null),remove=[];
  for(const k of Object.keys(before))if(live[k]===undefined){remove.push(k);delete snapshot[k]}
@@ -7462,6 +7532,11 @@ function saveDelta(before,live,full=false){
   const value=live[key];let prev=before[key];
   if(value===undefined||value===prev)continue;
   if((key==='buildings'||key==='workers')&&Array.isArray(prev)&&Array.isArray(value)){
+   if(orderBase&&value.length===prev.length&&key==='workers'){
+    snapshot.workers=orderBase.snapshot.workers;
+    if(orderBase.patch.rows.workers)rows.workers=orderBase.patch.rows.workers;
+    continue
+   }
    const changes=[];let list,limit=value.length;
    if(value.length!==prev.length||rowEdits&&prev.length&&value.length&&prev[prev.length-1].id!==value[value.length-1].id){
     const op=rowEdits&&editList(prev,value);
@@ -7512,10 +7587,12 @@ function forgetCheckpoint(){
  }catch(_){}
 }
 function emptyPatch(p){return !p.edits&&!p.remove.length&&!Object.keys(p.rows).length&&!Object.keys(p.set).length}
-function checkpointNow(live,exact=false,full=false){
+function checkpointNow(live,exact=false,full=false,order=false){
  if(!network.id||!live)return;
  const audit=full||performance.now()>=auditAt;
- prepared=!failedWrite&&acknowledged?.revision===revision?{base:acknowledged,live,audit,...saveDelta(acknowledged.state,live,audit)}:null;
+ const reuse=order&&!audit&&prepared?.base===acknowledged&&prepared?.live===live&&prepared?.snapshot.time===live.time&&
+  prepared.patch.version===1&&!Object.hasOwn(prepared.patch.set,'workers')?prepared:null;
+ prepared=!failedWrite&&acknowledged?.revision===revision?{base:acknowledged,live,audit,...saveDelta(acknowledged.state,live,audit,reuse)}:null;
  if(!failedWrite&&prepared&&emptyPatch(prepared.patch)&&actionSeq===confirmedSeq&&!checkpoint){prepared=null;return}
  const first=failedWrite||{revision,key:crypto.randomUUID(),...(prepared?{patch:prepared.patch}:{state:copy(live)})};
  const entries=[{revision:first.revision,key:first.key,...(first.patch?{patch:first.patch}:{state:first.state})}];
@@ -7531,9 +7608,9 @@ network.beforeExit=()=>{if(enabled&&provider&&ready&&!busy)checkpointNow(provide
 network.actionsConfirmed=()=>actionSeq===confirmedSeq;
 network.actionVersion=()=>actionSeq;
 network.invalidatePrepared=()=>{prepared=null};
-network.recordAction=()=>{
+network.recordAction=action=>{
  if(!enabled)return;
- actionSeq++;checkpointNow(provider());
+ lastInputAt=performance.now();actionSeq++;checkpointNow(provider(),false,false,action==='order'||action==='skipOrder');
 };
 async function reconcile(data){
  const log=checkpoint;
@@ -7556,8 +7633,12 @@ async function reconcile(data){
   if(entry.revision!==data.revision)break;
   try{
    const route=Object.hasOwn(data,'lastWrite')?'/api/session/recover':'/api/session/save';
-   const reply=await request(route,{...entry,session,farm:log.farm,parent:pos?first.key:null});
+   const final=probeSupported&&pos===log.entries.length-1;
+   const reply=await request(route,{...entry,session,farm:log.farm,parent:pos?first.key:null,returnState:final});
    if(reply.id!==data.id||reply.revision!==entry.revision+1)throw new Error('Не удалось сверить версию фермы.');
+   if(final&&reply.state&&reply.lastWrite===entry.key&&FC.validateLoaded(reply.state).ok){
+    forgetCheckpoint();return {...data,...reply}
+   }
    data={...data,revision:reply.revision};changed=true;
   }catch(e){
    if(e.code==='STALE_STATE'){
@@ -7588,8 +7669,8 @@ async function recoverSession(data){
 
 // Never replay gameplay. A retry sends exactly the same bytes and write key.
 // A failed ping has no game-side effects and gets the same bounded retry policy.
-async function sendSession(payload,ping=false){
- const light=ping&&sessionProtocol>=2&&performance.now()-lastBenefits<50000;
+async function sendSession(payload,ping=false,resuming=false){
+ const light=ping&&sessionProtocol>=2&&(payload.probe||performance.now()-lastBenefits<50000);
  const encoded=JSON.stringify(payload),path=ping?'/api/session/ping'+(light?'?light=1':''):'/api/session/save';
  const deadline=performance.now()+20000,delays=[750,1800,3500,5500];
  for(let attempt=0;;attempt++){
@@ -7603,27 +7684,27 @@ async function sendSession(payload,ping=false){
   }catch(e){
    e.ping=ping;
    const now=performance.now(),delay=Math.max(delays[attempt]||0,(e.retryAt||0)-now);
-   if(!temporary(e)||!ready||network.suspended||document.hidden||attempt>=delays.length||now+delay+500>deadline)throw e;
-   status('warning',ping?'Повторяем проверку связи…':'Ожидаем подтверждения сохранения…');
+   if(!temporary(e)||(!ready&&!resuming)||network.suspended||document.hidden||attempt>=delays.length||now+delay+500>deadline)throw e;
+   telemetry.retries++;status('warning',ping?'Повторяем проверку связи…':'Ожидаем подтверждения сохранения…');
    await new Promise(resolve=>setTimeout(resolve,delay));
-   if(!ready||network.suspended||document.hidden||performance.now()>=deadline)throw e
+   if((!ready&&!resuming)||network.suspended||document.hidden||performance.now()>=deadline)throw e
   }
  }
 }
 // The server has already committed. Keep at most one optional Telegram
 // backup in flight and wait for a quiet moment before copying a large farm.
 function backupWhenQuiet(snapshot,seq){
- if(!nativeSave||backupBusy||network.suspended||document.hidden||performance.now()-lastBackup<30000)return;
+ if(!nativeSave||backupBusy||network.suspended||document.hidden||performance.now()-lastBackup<BACKUP_MS)return;
  backupBusy=true;
  setTimeout(async()=>{
   try{
-   if(network.suspended||document.hidden||!ready||busy||failedWrite||!nativeSave||seq!==actionSeq||
+   if(network.suspended||document.hidden||!ready||busy||failedWrite||!nativeSave||seq!==actionSeq||performance.now()-lastInputAt<1100||
       acknowledged&&snapshot!==acknowledged.state)return;
    lastBackup=performance.now();
-   await nativeSave(snapshot)
+   await nativeSave(snapshot,true)
   }catch(_){status('warning','На сервере сохранено. Резервная копия Telegram пока не обновлена.')}
   finally{backupBusy=false}
- },650)
+ },1250)
 }
 async function write(live,key=crypto.randomUUID(),base=revision){
  const payload={session,revision:base,key};
@@ -7639,14 +7720,14 @@ async function write(live,key=crypto.randomUUID(),base=revision){
   prepared=null;snapshot=next.snapshot;payload.patch=next.patch;
   if(!busy&&!failedWrite&&!checkpoint&&actionSeq===confirmedSeq&&emptyPatch(next.patch)){
    await sendSession({session,revision:base},true);
-   leaseAt=performance.now();status('saved','Связь с фермой подтверждена.');return true;
+   confirmContact(true);status('saved','Связь с фермой подтверждена.');return true;
   }
  }else payload.state=snapshot=copy(live);
  const seq=actionSeq;
  failedWrite=payload;failedSnapshot=snapshot;
  if((seq!==confirmedSeq||checkpoint)&&checkpoint?.entries[0]?.key!==payload.key)checkpointNow(live,true);
  const data=await sendSession(payload);revision=data.revision;network.id=data.id;failedWrite=null;failedSnapshot=null;confirmedSeq=seq;
- acknowledged=revision===base+1?{revision,state:snapshot}:null;leaseAt=performance.now();
+ acknowledged=revision===base+1?{revision,state:snapshot}:null;confirmContact(true);
  if(actionSeq===seq)forgetCheckpoint();
  else checkpointNow(live);
 
@@ -7667,7 +7748,8 @@ network.bootstrap=async(local,allowCreate=true,takeover=false)=>{
  try{
   session=sessionStorage.getItem(sessionKey)||crypto.randomUUID();
   sessionStorage.setItem(sessionKey,session);
-  recovery=JSON.parse(localStorage.getItem(sessionKey+'_recovery')||'null');
+  recovery=localStorage.getItem(sessionKey+'_recovery');
+  try{telemetry.lastFault=JSON.parse(localStorage.getItem(sessionKey+'_netlog')||'null')}catch(_){}
   rejected=JSON.parse(localStorage.getItem(sessionKey+'_rejected')||'null');
  }catch(_){session=session||crypto.randomUUID()}
  // Existing farms never upload a seed. Only the authenticated worker may request it.
@@ -7675,7 +7757,7 @@ network.bootstrap=async(local,allowCreate=true,takeover=false)=>{
  const features=data.features||(await request('/api/health')).features;
  if(features?.farmExpansion!==FC.CARE_VERSION||!['farmCare','raids','roads','gateRoads','balance'].every(k=>features[k]===1))
   throw new Error('Обновите Cloudflare Worker из комплекта игры. Сохранение не изменено.');
- rowEdits=features.rowEdits===1;sessionProtocol=features.sessionProtocol||1;
+ probeSupported=features.receiptProbe===1;rowEdits=features.rowEdits===1;sessionProtocol=features.sessionProtocol||1;
  takeoverSupported=features.sessionTakeover===1;
  network.towerSupported=features.tower===1;network.officeSupported=features.office===1;network.resetSupported=features.farmReset===1;
  network.balanceSupported=network.roadsSupported=network.gateRoadsSupported=true;
@@ -7689,7 +7771,7 @@ network.bootstrap=async(local,allowCreate=true,takeover=false)=>{
  bootError=null;
  try{data=await recoverSession(data)}catch(e){if(!temporary(e))throw e;bootError=e}
  const valid=FC.validateLoaded(data.state);if(!valid.ok)throw new Error('Серверное сохранение не прошло проверку: '+valid.msg);
- acceptSnapshot(data);revision=data.revision;network.id=data.id;network.rules=data.rules;ready=!bootError;leaseAt=performance.now();return data.state;
+ acceptSnapshot(data);revision=data.revision;network.id=data.id;network.rules=data.rules;ready=!bootError;confirmContact(true);return data.state;
 };
 network.install=(getState,setState,onStatus)=>{
  if(!enabled)return;provider=getState;replace=setState;status=onStatus||status;nativeSave=FarmSaves.save.bind(FarmSaves);
@@ -7729,48 +7811,76 @@ network.install=(getState,setState,onStatus)=>{
  root.addEventListener('online',()=>{
   if(retryNeeded&&!document.hidden&&!ready&&!busy&&!network.sessionConflict)void network.reconnect();
  });
- // A throttled WebView can deliver several expired timers in one turn.
- // Elapsed time requests a real check. Only a failed request triggers recovery.
+ // Pings do not build a snapshot, touch storage or advance the farm revision.
+ let pingPending=false;
+ function heartbeat(){
+  if(pingPending)return;
+  pingPending=true;
+  void enqueue(async()=>{
+   try{
+    if(!ready||busy||connecting||network.suspended||document.hidden||leaseAge()<HEARTBEAT_MS)return;
+    await sendSession({session,revision},true);
+    confirmContact();status('saved','Связь с фермой подтверждена.')
+   }catch(e){offline(e)}
+   finally{
+    pingPending=false;
+    if(checkingLease&&ready){checkingLease=false;network.error='';emit()}
+   }
+  })
+ }
  setInterval(()=>{
   if(network.suspended||document.hidden||!ready||busy||pendingResumes||connecting)return;
-  const age=performance.now()-leaseAt;
-  if(age<HEARTBEAT_MS)return;
-  if(age>=VERIFY_MS&&!checkingLease){
-   checkingLease=true;network.error='Проверяем связь с фермой…';emit()
-  }
-  if(!sending&&(!pendingSave||checkingLease))void FarmSaves.save(provider(),true);
+  const now=performance.now(),age=leaseAge();
+  if(age>=VERIFY_MS&&!checkingLease){checkingLease=true;network.error='Проверяем связь с фермой…';emit()}
+  if(sending||pingPending)return;
+  if(pendingSave){if(checkingLease)pendingSave.wake?.();return}
+  if(now-lastCommitAt>=BACKGROUND_MS)void FarmSaves.save(provider(),true);
+  else if(age>=HEARTBEAT_MS)heartbeat()
  },1000);
  network.resume=()=>{
-  if(document.hidden||network.sessionConflict||pendingResumes)return;
-  // Pause input immediately, but let previously queued saves reach the server.
+  if(document.hidden||network.sessionConflict||pendingResumes||connecting)return;
+  // A short switch to Telegram is still inside the confirmed lease.
+  if(ready&&!busy&&!checkingLease&&!failedWrite&&!checkpoint&&actionSeq===confirmedSeq&&leaseAge()<HEARTBEAT_MS)return;
   pendingResumes++;emit();
-  void network.reconnect().finally(()=>{pendingResumes--;emit();});
+  void network.reconnect().finally(()=>{pendingResumes--;emit()});
  };
 };
+// A receipt probe returns no gameplay data. Only reuse the journal if the server
+// still has the exact base revision or a known parent on this very session.
+async function reopen(takeover){
+ const log=checkpoint;
+ if(!takeover&&probeSupported&&network.id&&log?.farm===network.id&&log.entries?.length&&log.entries.length<=2){
+  const first=log.entries[0];
+  const head=await sendSession({session,revision,probe:true},true,true);
+  const known=head.revision===first.revision||log.entries.some(e=>e.key===head.lastWrite&&e.revision+1===head.revision);
+  if(known&&head.revision<first.revision+log.entries.length){
+   const data=await reconcile({revision:head.revision,lastWrite:head.lastWrite,id:network.id});
+   if(data.state)return data
+  }
+ }
+ return recoverSession(await openSession(null,takeover))
+}
 network.reconnect=(takeover=false)=>{
  if(connecting)return connecting;
  if(!enabled||network.sessionConflict!==takeover)return Promise.resolve();
- stopRetry();
+ const transient=retryNeeded;stopRetry();
  connecting=enqueue(async()=>{
   if(network.sessionConflict!==takeover)return;
-  // A return from the background only needs a lease check when the last
-  // write has a receipt. A conflict or outstanding journal always goes through open.
-  const resume=ready&&!takeover&&!failedWrite&&!checkpoint&&actionSeq===confirmedSeq&&acknowledged?.revision===revision;
-  stopRetry();ready=false;busy=true;network.error='Подключаемся к ферме…';emit();
+  // An acknowledged resume uses the same bounded retry policy as a heartbeat.
+  const resume=(ready||transient)&&!takeover&&!failedWrite&&!checkpoint&&actionSeq===confirmedSeq&&acknowledged?.revision===revision;
+  stopRetry();checkingLease=false;ready=false;busy=true;network.error='Подключаемся к ферме…';emit();
   try{
    if(resume){
     try{
-     const r=await request('/api/session/ping',{session,revision},null,6500);
-     if(r.ok!==true)throw Object.assign(new Error('Не удалось подтвердить сессию.'),{transport:true});
-     ready=true;retryCount=0;errorCode='';network.error='';leaseAt=performance.now();return
+     await sendSession({session,revision},true,true);
+     ready=true;retryCount=0;errorCode='';network.error='';confirmContact();return
     }catch(e){if(e.code!=='STALE_STATE')throw e}
    }
-   // Open first, even if the previous save never received a response.
-   const data=await recoverSession(await openSession(null,takeover));
-   failedWrite=null;failedSnapshot=null;confirmedSeq=actionSeq;
+   const data=await reopen(takeover);
    const valid=FC.validateLoaded(data.state);if(!valid.ok)throw new Error(valid.msg);
+   failedWrite=null;failedSnapshot=null;confirmedSeq=actionSeq;
    acceptSnapshot(data);revision=data.revision;network.id=data.id;replace(data.state);
-   ready=true;retryCount=0;errorCode='';network.error='';leaseAt=performance.now();status('saved','Связь восстановлена.');network.showWarning();
+   ready=true;retryCount=0;errorCode='';network.error='';confirmContact(true);status('saved','Связь восстановлена.');network.showWarning();
   }catch(e){offline(e)}finally{busy=false;emit()}
  }).finally(()=>{connecting=null;recoverSoon()});
  return connecting;
@@ -7787,29 +7897,44 @@ network.resetFarm=()=>enqueue(async()=>{
   if(!valid.ok||data.revision!==revision+1||data.id!==network.id)throw new Error('Проверьте состояние фермы после переподключения.');
   acceptSnapshot(data);revision=data.revision;forgetCheckpoint();confirmedSeq=actionSeq;failedWrite=null;failedSnapshot=null;recovery=rejected=null;
   try{localStorage.removeItem(sessionKey+'_recovery');localStorage.removeItem(sessionKey+'_rejected')}catch(_){}
-  replace(data.state,true);leaseAt=lastBackup=performance.now();network.error='';
+  replace(data.state,true);confirmContact(true);lastBackup=performance.now();network.error='';
   void Promise.resolve(nativeSave(data.state)).then(ok=>{if(ok===false)status('warning','Новая ферма на сервере. Резервную копию пока не удалось обновить.')}).catch(()=>{lastBackup=0});
   return true;
  }catch(e){offline(e);return false}
- finally{busy=false;emit()}
+ finally{busy=false;emit();recoverSoon()}
 });
 network.balanceRequest=request;
 network.social=()=>request('/api/social');network.invite=()=>request('/api/social/invite');network.preview=id=>request('/api/raids/preview?id='+encodeURIComponent(id));
 network.neighbor=(action,data)=>request('/api/social/'+action,data);
 network.acceptLaunch=async()=>{if(!enabled)return;const param=new URLSearchParams(tg().initData).get('start_param')||'';if(param.startsWith('n_'))await network.neighbor('accept',{code:param.slice(2)});};
-network.raid=(id,victimRevision,key=crypto.randomUUID())=>enqueue(async()=>{
- if(!ready||busy)throw new Error('Дождитесь подключения к серверу.');busy=true;network.error='Проводим набег…';emit();
- try{
-  await write(provider());
-  const body={id,victimRevision,key,session,revision};let data;
-  try{data=await request('/api/raids',body);}catch(e){if(!e.status)data=await request('/api/raids',body);else throw e;}
-  revision=data.revision;acceptSnapshot(data);replace(data.state);leaseAt=performance.now();lastBackup=performance.now();void nativeSave(data.state);return data.loot;
- }catch(e){if(!e.status||e.code==='STALE_STATE'||e.code==='SESSION_REPLACED')offline(e);throw e;}
- finally{busy=false;network.error=ready?'':network.error;emit();}
-});
-network.feedDog=id=>enqueue(async()=>{if(!ready||busy)throw new Error('Дождитесь подключения к серверу.');busy=true;network.error='Кормим собаку…';emit();try{await write(provider());const payload={id,session,revision,key:crypto.randomUUID()};let data;try{data=await request('/api/dogs/feed',payload);}catch(e){if(!e.status)data=await request('/api/dogs/feed',payload);else throw e;}revision=data.revision;acceptSnapshot(data);replace(data.state);leaseAt=performance.now();return true;}catch(e){if(!e.status||e.code==='STALE_STATE'||e.code==='SESSION_REPLACED')offline(e);throw e;}finally{busy=false;network.error=ready?'':network.error;emit();}});
+// Both operations commit server-side. On an uncertain response retry with
+// the original request key and revision, never run the action a second time.
+function serverAction(path,fields,message){
+ return enqueue(async()=>{
+  if(!ready||busy)throw new Error('Дождитесь подключения к серверу.');
+  busy=true;network.error=message;emit();
+  try{
+   await write(provider());
+   const body={...fields,session,revision};
+   let data;
+   try{data=await request(path,body)}
+   catch(e){
+    if(e.status||network.suspended||document.hidden)throw e;
+    telemetry.retries++;data=await request(path,body)
+   }
+   revision=data.revision;acceptSnapshot(data);replace(data.state);confirmContact(true);
+   if(path==='/api/raids'){lastBackup=performance.now();void nativeSave(data.state);return data.loot}
+   return true
+  }catch(e){
+   if(failedWrite||!e.status||temporary(e)||e.code==='STALE_STATE'||e.code==='SESSION_REPLACED')offline(e);
+   throw e
+  }finally{busy=false;if(ready)network.error='';emit();recoverSoon()}
+ })
+}
+network.raid=(id,victimRevision,key=crypto.randomUUID())=>serverAction('/api/raids',{id,victimRevision,key},'Проводим набег…');
+network.feedDog=id=>serverAction('/api/dogs/feed',{id,key:crypto.randomUUID()},'Кормим собаку…');
 network.exportRecovery=(journal=false)=>{
- if(!journal&&recovery){FarmSaves.exportJSON(recovery);return}
+ if(!journal&&recovery){FarmSaves.exportJSON(JSON.parse(recovery));return}
  if(!rejected)return;
  const url=URL.createObjectURL(new Blob([JSON.stringify(rejected)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='farm-pending.json';document.body.appendChild(a);a.click();a.remove();
@@ -7981,7 +8106,7 @@ function quickCard(b){
  return '<div class="quickInfo"><b>'+title+'</b>'+(extra?'<span>'+extra+'</span>':'')+'</div>'+quickMeter(b)+wrap(out+btn('Подробнее','uxDetails',p,'ghost')+btn('✕','uxClose',{},'ghost'))
 }
 function renderDock(){
- const el=$('dock'),b=selectedId&&by(selectedId);
+ const el=$('dock'),b=selectedId&&!visible()&&by(selectedId);
  const hidden=!!(visitState||placement||visible()||!(ux.follow||arranging||ux.multi||ux.quick&&b));
  if(!hidden||placement||visitState||visible()&&innerWidth<981||modalOpen)showMapLayers(false);
  if(hidden!==el.hidden)el.hidden=hidden;
@@ -8427,12 +8552,12 @@ function moreUX(action,p){
 }
 function indicators(){
  let incidents=0,waiting=0;
- for(const b of shops()){if(b.incident)incidents++;if(idle(b))waiting++}
+ for(const b of shops()){if(b.incident)incidents++;else if(idle(b))waiting++}
  let orders=0;
  for(const w of state.workers)if(problem(w))incidents++;
  for(const o of state.orders)if(!o.completed&&doneOrder(o))orders++;
  const counts={farm:incidents,production:waiting,inventory:FC.freeSpace(state)<1?'!':0,orders,more:0};
- for(const el of $('nav').querySelectorAll('[data-count]')){const v=counts[el.dataset.count];const hide=!v||!!visitState;if(el.hidden!==hide)el.hidden=hide;const display=v>99?'99+':String(v||'');if(el.textContent!==display)el.textContent=display}
+ for(const el of (counterNodes??=$('nav').querySelectorAll('[data-count]'))){const v=counts[el.dataset.count];const hide=!v||!!visitState;if(el.hidden!==hide)el.hidden=hide;const display=v>99?'99+':String(v||'');if(el.textContent!==display)el.textContent=display}
 }
 
 let sellPaint=0;
@@ -8544,7 +8669,7 @@ async function previewRaid(id){const quote=await FarmNet.preview(id);if(!quote.a
  openModal('Забрать добычу?',note('Золото: '+fmt(quote.coins)+' · Грядок: '+quote.plots.length)+goods(quote.items)+note('После набега защита: '+secs(quote.rules.protectionMs/1000)+'. Повторная кража у этого соседа: через '+secs(quote.rules.pairCooldownMs/1000)+'.'),'Забрать',()=>{void executeRaid(id,quote.victimRevision);});
 }
 async function executeRaid(id,victimRevision){try{const loot=await FarmNet.raid(id,victimRevision);if(visitProfile?.id===id){const data=await FarmSocial.farm(id);data.raid=await FarmNet.preview(id);visitProfile=data;visitState=data.snapshot;world.refresh();render(true);}openModal('Добыча получена',note('Золото: '+fmt(loot.coins)+' · Грядок: '+loot.plots)+goods(loot.items));neighborsState.data=null;}catch(e){reportAction(e.message,true);}}
-function applyNetworkState(next,fresh=false){if(fresh){resetMode();section="farm";hidePanel();ux.scroll.clear();marketEditors.clear();selectedLand={cx:0,cy:0}}FC.migrateCare(next);state=next;lastLevel=next.level;world?.refresh();if(fresh)world?.home();if(selectedId&&!next.buildings.some(b=>b.id===selectedId))selectedId=null;previousHud='';previousFarmName='';render(true);updateLandTitle();}
+function applyNetworkState(next,fresh=false){if(fresh){resetMode();section="farm";hidePanel();ux.scroll.clear();marketEditors.clear();stockCards.clear();counterNodes=null;selectedLand={cx:0,cy:0}}FC.migrateCare(next);state=next;lastLevel=next.level;world?.refresh();if(fresh)world?.home();if(selectedId&&!next.buildings.some(b=>b.id===selectedId))selectedId=null;previousHud='';previousFarmName='';render(true);updateLandTitle();}
 window.addEventListener('farm-save-warning',e=>toast(e.detail));
 window.addEventListener('farm-network',()=>{const gate=$('networkGate'),blocked=FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy);gate.classList.toggle('hide',!blocked);$('networkMessage').textContent=FarmNet.error||'Подключаемся к серверу…';$('offlineCopy').hidden=!blocked||!FarmNet.recoveryAvailable||FarmNet.busy;const retry=gate.querySelector('button');retry.disabled=FarmNet.busy;retry.textContent=FarmNet.sessionConflict?'Повторить':'Переподключиться';
  if(!blocked){lastFrame=performance.now();wakeFrame()}
@@ -8607,8 +8732,8 @@ function updateSettingsSaveStatus(){
 let pendingSince=null;
 let orderNotice=0;
 const criticalActions=new Set(['build','move','clear','demolish','land','upgrade','hire','fire','sell','buy','research','order','skipOrder','officeStart','officeCancel','officeToggle','towerSetting','harvestAll','cancelWork','renameFarm','specialize','marketLimit','enqueue']);
-function scheduleSave(critical=false){
- if(critical)FarmNet.recordAction();else FarmNet.invalidatePrepared();
+function scheduleSave(critical=false,action){
+ if(critical)FarmNet.recordAction(action);else FarmNet.invalidatePrepared();
  clearTimeout(saveTimer);
  const now=performance.now();pendingSince??=now;
  const flush=()=>{pendingSince=null;FarmSaves.save(state)};
@@ -8630,7 +8755,8 @@ function perform(action,p={},quiet=false){if(!state)return;
   }
 if(FarmNet.enabled&&(!FarmNet.ready||FarmNet.busy)){reportAction('Дождитесь подтверждения сервера.',true);return {ok:false};}if(visitState){reportAction('Вы осматриваете чужую ферму.',true);return {ok:false};}let r;try{r=FC.act(state,action,p);}catch(e){console.error(e);r={ok:false,msg:'Действие не выполнено: '+e.message};}if(r.ok){clearActionFeedback();chirp();
  if(action==='build'&&p.type==='plot')world.noteBuilt(by(r.id));
- if(['build','move','demolish','clear','land','hire','fire'].includes(action))world.refresh?.();scheduleSave(criticalActions.has(action));
+ if(action==='demolish')marketEditors.delete(p.id);
+ if(['build','move','demolish','clear','land','hire','fire'].includes(action))world.refresh?.();scheduleSave(criticalActions.has(action),action);
  if((FC.WORK_LABELS[action]&&['farm','map','inventory'].includes(section))||['feedDog','upgrade','land','demolish','harvestAll'].includes(action)){
   dismiss();toast(r.queued?'Поручение принято':r.msg||'Готово');return r
  }
@@ -8803,8 +8929,8 @@ function requestMeterFit(){
 window.addEventListener('resize',requestMeterFit);
 
 let oldGold,weatherStamp,weatherIcons;function updateHUD(){
-  if(visitState){previousHud='';ux.hudSize=null;$('settingsBtn').disabled=true;updateMarkup($('hud'),'<div class="visit-hud"><b>В гостях · '+h(visitState.farmName)+'</b><span>Уровень '+fmt(visitState.level)+'</span></div>');return;}
-  $('settingsBtn').disabled=false;
+  if(visitState){previousHud='';ux.hudSize=null;if(!$('settingsBtn').disabled)$('settingsBtn').disabled=true;updateMarkup($('hud'),'<div class="visit-hud"><b>В гостях · '+h(visitState.farmName)+'</b><span>Уровень '+fmt(visitState.level)+'</span></div>');return;}
+  if($('settingsBtn').disabled)$('settingsBtn').disabled=false;
   const used=FC.used(state),cap=FC.capacity(state),need=FC.levelNeed(state.level);
   const hudKey=[state.coins,state.items.wood,state.items.stone,state.items.water,used,cap,state.level,state.xp,need].join('|');
   if(previousHud!==hudKey){
@@ -8844,10 +8970,9 @@ let oldGold,weatherStamp,weatherIcons;function updateHUD(){
   updateMarkup($('weather'),'<span class="weather-ico">'+w[0]+'</span><div><b class="small" style="display:block">'+w[1]+'</b>'+(ev?'<span class="small muted">'+secs(state.event.until-state.time)+'</span>':'')+'</div>');
   }
   if(!$('dock').hidden&&!modalOpen)updateUITimers($('dock'));
-  if(visible()&&!modalOpen)updateUITimers($('panelBody'));
-  if(modalOpen)updateUITimers($('modalRoot'));
+  if(modalOpen)updateUITimers($('modalRoot'));else if(visible())updateUITimers($('panelBody'));
 }
-let previousFarmName='';
+let previousFarmName='',navStamp='',counterNodes=null;
 function updateFarmName(){const name=visitState?.farmName||state.farmName||FC.DEFAULT_FARM_NAME;if(name===previousFarmName)return;previousFarmName=name;$('farmName').textContent=name;$('farmName').dataset.hint=name;document.title='Ферма: '+name;}
 function autoCompleteFirstSteps(s){
   if(!s||s.level<10||s.tutorial>=4)return false;
@@ -8856,12 +8981,12 @@ function autoCompleteFirstSteps(s){
 function render(force=false,refreshHud=true){
   if(force&&world){world._needsDraw=true;world._pinSet=null}
   if(!state)return;
-
   if(autoCompleteFirstSteps(state))scheduleSave();
   updateFarmName();if(refreshHud)updateHUD();
   if(state.level>lastLevel){markLevelUp();lastLevel=state.level;}
-  if(force){updateMarkup($('nav'),navs.map(([id,label])=>'<button class="nav-btn '+(visible()&&section===id?'active':'')+'" data-action="nav" data-p="'+h(JSON.stringify({section:id}))+'" data-hint="'+h(label)+'"'+(visitState&&id!=='farm'?' disabled':'')+'>'+ico(id)+'<span>'+label+'</span><i hidden data-count="'+id+'"></i></button>').join('')+'<div class="rail-bottom"><button class="icon-btn" data-action="save" aria-label="Сохранить" data-hint="Сохранить сейчас">'+ico('save',19)+'</button><span id="saveDot" class="save-dot '+(saveState==='error'?'bad':'')+'" data-hint="'+h(saveMessage)+'"></span><span class="rail-version">ДОЛИНА · 1.0</span></div>');}
-  renderDock();syncBack();indicators();if(!visible())return;  if(!force&&(performance.now()-lastPointer<350||$('panel').classList.contains('mobile-hidden')))return;
+  const key=(visible()?section:'')+'|'+!!visitState;
+  if(force&&key!==navStamp){navStamp=key;counterNodes=null;updateMarkup($('nav'),navs.map(([id,label])=>'<button class="nav-btn '+(visible()&&section===id?'active':'')+'" data-action="nav" data-p="'+h(JSON.stringify({section:id}))+'" data-hint="'+h(label)+'"'+(visitState&&id!=='farm'?' disabled':'')+'>'+ico(id)+'<span>'+label+'</span><i hidden data-count="'+id+'"></i></button>').join('')+'<div class="rail-bottom"><button class="icon-btn" data-action="save" aria-label="Сохранить" data-hint="Сохранить сейчас">'+ico('save',19)+'</button><span id="saveDot" class="save-dot '+(saveState==='error'?'bad':'')+'" data-hint="'+h(saveMessage)+'"></span><span class="rail-version">ДОЛИНА · 1.0</span></div>');}
+  renderDock();syncBack();indicators();if(!visible())return;  if(!force&&performance.now()-lastPointer<350)return;
   renderPanel(!force&&!refreshHud);
 }
 const pane=$('panelBody');
@@ -9594,10 +9719,21 @@ document.addEventListener('input',e=>{const path=e.target.dataset.balance;if(pat
 document.addEventListener('change',async e=>{if(e.target.id==='balanceCategory')filterBalanceRows();if(e.target.id==='balanceImportFile'){const file=e.target.files?.[0];e.target.value='';if(!file)return;try{await FarmBalance.importFile(file);showBalanceEditor();setActionFeedback('Параметры загружены в черновик. Для публикации нажмите «Применить для всех».');}catch(err){if($('balanceError'))$('balanceError').textContent=err.message;}}});
 window.addEventListener('farm-balance',()=>{if(state&&world){previousHud='';render(true);}});
 
+function connectionDetails(){
+ if(!FarmNet.enabled)return '';
+ const d=FarmNet.diagnostics(),time=t=>t?new Date(t).toLocaleTimeString('ru-RU'):'—';
+ const names={save:'Сохранение',ping:'Проверка',open:'Вход',recover:'Восстановление',reset:'Новая ферма',feed:'Кормление',raids:'Набег'};
+ const row=r=>'<div class="netRow"><b>'+h(time(r.at))+' · '+h(names[r.route]||r.route)+'</b> · '+(r.http?'HTTP '+h(r.http):'без ответа')+
+  (r.code?' · '+h(r.code):'')+'<br>Запрос '+h(r.ms)+' мс · '+h(r.bytes)+' Б · Worker '+(r.worker==null?'—':h(r.worker)+' мс')+'</div>';
+ return '<details class="card netDetails"><summary>Диагностика связи</summary><p>Последняя запись в этой сессии · '+h(time(d.lastSave))+
+  '<br>Повторов · '+d.retries+' · Ошибок · '+d.faults+'<br>Ожидают подтверждения · '+d.queued+'</p>'+
+  (d.lastFault?'<b>Последний сбой · '+h(new Date(d.lastFault.at).toLocaleDateString('ru-RU'))+'</b>'+row(d.lastFault):'')+
+  '<b>Последние запросы</b>'+d.requests.map(row).join('')+'</details>'
+}
 function showSettings(){
   const name=state.farmName||FC.DEFAULT_FARM_NAME;
   const cloudInfo=FarmNet.enabled?'<div class="card soft"><b>Сетевая ферма</b><p class="note topgap">Основной прогресс и добыча набегов хранятся на сервере. Telegram хранит резервную копию. При потере связи игра приостанавливается до подключения.</p></div>'+(FarmNet.hasSnapshot?btn('Скачать несинхронизированную копию','exportNetworkRecovery',{},'ghost full topgap'):'')+(FarmNet.hasJournal?btn('Скачать журнал изменений','exportNetworkJournal',{},'ghost full topgap'):'')+'<div class="line"></div>':FarmSaves.cloudMode?'<div class="card soft"><b>Сохранение аккаунта Telegram</b><p class="note topgap">Прогресс хранится в облаке этого бота и доступен вашему аккаунту на других устройствах. Играйте на одном устройстве за раз.</p></div>'+(FarmSaves.recoveryAvailable?btn('Скачать несинхронизированную копию','exportRecovery',{},'ghost full topgap'):'')+'<div class="line"></div>':'';
-  const body=cloudInfo+'<div class="farm-name-editor"><label for="farmNameInput"><b>Название фермы</b></label><input id="farmNameInput" class="topgap" type="text" maxlength="48" value="'+h(name)+'" autocomplete="off" aria-describedby="farmNameHint farmNameError"><p class="note topgap" id="farmNameHint">От 1 до '+FC.FARM_NAME_LIMIT+' символов · <span id="farmNameCount">'+Array.from(name).length+'</span> / '+FC.FARM_NAME_LIMIT+'. В шапке длинное название сокращается многоточием.</p><p class="note danger" id="farmNameError" role="status"></p>'+btn('Сохранить название','renameFarm',{},'secondary full topgap')+'</div><div class="line"></div><div class="toggle-line"><div><h3>Звуки фермы</h3><p class="note">Короткие звуки действий. Музыка не загружается.</p></div><button class="toggle '+(sound?'on':'')+'" data-action="toggleSound" aria-label="Звуки" aria-pressed="'+sound+'"></button></div><div class="toggle-line"><div><h3>Тёмная тема</h3><p class="note">Интерфейс, карта и все панели переключаются на ночную палитру. Выбор сохраняется в этом браузере.</p></div><button class="toggle '+(theme==='dark'?'on':'')+'" data-action="toggleTheme" aria-label="Тёмная тема" aria-pressed="'+(theme==='dark')+'"></button></div><div class="line"></div><div class="help-section"><h3>Ваша ферма сохраняется</h3><p>Автосохранение выполняется после действий и каждые 30 игровых секунд. '+(FarmNet.enabled?'Основная копия хранится на сервере; Telegram — резервная копия.':'')+(FarmNet.enabled?'':FarmSaves.cloudMode?'Основная копия хранится в Telegram, запасная — на этом устройстве.':'Копия хранится в этом браузере.')+' Экспортируйте JSON, чтобы перенести игру или сделать резервную копию.</p></div><div class="row wrap">'+btn(ico('save',17)+' Сохранить сейчас','save',{},'secondary grow')+btn('Скачать JSON','export',{},'grow')+'</div><div class="row topgap">'+btn('Импортировать JSON','import',{},'ghost full',FarmNet.enabled,'Для сетевой фермы восстановление старой копии отключено')+'</div><div class="card soft topgap"><p id="settingsSaveStatus" class="note '+(saveState==='error'||saveState==='warning'?'danger':'')+'" role="status">'+h(saveMessage||'Автосохранение включено.')+'</p></div><div class="line"></div><div class="help-section"><h3>Игровое время</h3><p>В скрытой вкладке, при закрытом файле и пока открыто окно подтверждения таймеры остановлены. Производство за время отсутствия не начисляется.</p><p class="topgap">Проведено на ферме: <b>'+secs(state.time)+'</b>. Уровень: <b>'+fmt(state.level)+'</b>.</p></div>'+btn('Начать новую ферму','newGamePreview',{},'danger full');
+  const body=cloudInfo+connectionDetails()+'<div class="farm-name-editor"><label for="farmNameInput"><b>Название фермы</b></label><input id="farmNameInput" class="topgap" type="text" maxlength="48" value="'+h(name)+'" autocomplete="off" aria-describedby="farmNameHint farmNameError"><p class="note topgap" id="farmNameHint">От 1 до '+FC.FARM_NAME_LIMIT+' символов · <span id="farmNameCount">'+Array.from(name).length+'</span> / '+FC.FARM_NAME_LIMIT+'. В шапке длинное название сокращается многоточием.</p><p class="note danger" id="farmNameError" role="status"></p>'+btn('Сохранить название','renameFarm',{},'secondary full topgap')+'</div><div class="line"></div><div class="toggle-line"><div><h3>Звуки фермы</h3><p class="note">Короткие звуки действий. Музыка не загружается.</p></div><button class="toggle '+(sound?'on':'')+'" data-action="toggleSound" aria-label="Звуки" aria-pressed="'+sound+'"></button></div><div class="toggle-line"><div><h3>Тёмная тема</h3><p class="note">Интерфейс, карта и все панели переключаются на ночную палитру. Выбор сохраняется в этом браузере.</p></div><button class="toggle '+(theme==='dark'?'on':'')+'" data-action="toggleTheme" aria-label="Тёмная тема" aria-pressed="'+(theme==='dark')+'"></button></div><div class="line"></div><div class="help-section"><h3>Ваша ферма сохраняется</h3><p>Автосохранение выполняется после действий и каждые 30 игровых секунд. '+(FarmNet.enabled?'Основная копия хранится на сервере; Telegram — резервная копия.':'')+(FarmNet.enabled?'':FarmSaves.cloudMode?'Основная копия хранится в Telegram, запасная — на этом устройстве.':'Копия хранится в этом браузере.')+' Экспортируйте JSON, чтобы перенести игру или сделать резервную копию.</p></div><div class="row wrap">'+btn(ico('save',17)+' Сохранить сейчас','save',{},'secondary grow')+btn('Скачать JSON','export',{},'grow')+'</div><div class="row topgap">'+btn('Импортировать JSON','import',{},'ghost full',FarmNet.enabled,'Для сетевой фермы восстановление старой копии отключено')+'</div><div class="card soft topgap"><p id="settingsSaveStatus" class="note '+(saveState==='error'||saveState==='warning'?'danger':'')+'" role="status">'+h(saveMessage||'Автосохранение включено.')+'</p></div><div class="line"></div><div class="help-section"><h3>Игровое время</h3><p>В скрытой вкладке, при закрытом файле и пока открыто окно подтверждения таймеры остановлены. Производство за время отсутствия не начисляется.</p><p class="topgap">Проведено на ферме: <b>'+secs(state.time)+'</b>. Уровень: <b>'+fmt(state.level)+'</b>.</p></div>'+btn('Начать новую ферму','newGamePreview',{},'danger full');
   const performanceControls='<div class="line"></div><div class="toggle-line"><div><h3>Экономичный режим</h3><p class="note">20 кадров/с и сниженное разрешение карты. Меньше нагрузка на телефон. Скорость роста и работы не меняется.</p></div><button class="toggle '+(economyMode?'on':'')+'" data-action="toggleEconomy" aria-label="Экономичный режим" aria-pressed="'+economyMode+'"></button></div>'+note('Обычный режим: до 30 кадров/с. Под мобильной панелью карта обновляется раз в секунду; под модальным окном — только при изменениях.');
   openModal('Настройки и сохранения',body+performanceControls+adminControls());
 }
