@@ -840,22 +840,21 @@ html body #stage .stage-controls{overflow:visible;z-index:3;padding:4px 3px}
 html body #stage .stage-controls>button{display:grid;place-items:center}
 html body #stage #mapLayers{position:relative}
 html body #stage #mapLayers svg{pointer-events:none}
-html body #stage #mapLayers[data-filtered]::after{content:'';position:absolute;right:calc(50% - 3.5px);top:3px;border-radius:50%;width:7px;height:7px;background:#316943;box-shadow:0 0 0 1px #ffda92,0 0 0 2px #704424}
 html body #stage #layerMenu[hidden],html body.visiting #stage #mapLayers,html body.visiting #stage #layerMenu,html body #stage.tools #mapLayers,html body #stage.tools #layerMenu{display:none!important}
 html body #stage #layerMenu{display:grid;grid-template-columns:minmax(0,1fr);position:absolute;inset:auto calc(100% + 7px) -2px auto;width:142px;min-width:0;height:auto;min-height:0;padding:6px;gap:0;pointer-events:auto;color:var(--wood-text)}
 html body #stage #layerMenu>button{font-size:14px;line-height:1.15;font-weight:700;color:var(--wood-text)!important;width:100%;height:41px;min-height:41px;text-align:left;padding:0 9px;justify-content:space-between;align-items:center;display:flex;border:1px solid transparent!important;padding-inline:12px}
-html body #stage :is(#layerMenu>button[aria-pressed=true],#mapLayers[aria-expanded=true],#mapLayers[data-filtered]){
+html body #stage :is(#layerMenu>button[aria-pressed=true],#mapLayers[aria-expanded=true]){
  background-color:var(--wood-shadow)!important;
- background-image:var(--nails),var(--timber),linear-gradient(#8e542c,#4b260f)!important;
- background-size:100% 100%,100% 100%,100% 100%,100% 100%,240px 48px,100% 100%!important;
- background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat,no-repeat!important;
+ background-image:var(--timber),linear-gradient(#8e542c,#4b260f)!important;
+ background-size:240px 48px,100% 100%!important;
+ background-repeat:repeat,no-repeat!important;
  background-origin:padding-box!important;
  box-shadow:inset 0 0 0 1px #bf8a4f,inset 0 0 5px #24100766,0 1px 2px #351b0c66!important;
  border:1px solid var(--wood-edge)!important;border-radius:5px!important;
  color:#ffe3a0!important;text-shadow:0 1px #fff2
 }
-html[data-theme="dark"] body #stage :is(#layerMenu>button[aria-pressed=true],#mapLayers[aria-expanded=true],#mapLayers[data-filtered]){
- background-color:#925f35!important;background-image:var(--nails),var(--timber),linear-gradient(#a06b3d,#80502b)!important;color:#fff3d4!important
+html[data-theme="dark"] body #stage :is(#layerMenu>button[aria-pressed=true],#mapLayers[aria-expanded=true]){
+ background-color:#925f35!important;background-image:var(--timber),linear-gradient(#a06b3d,#80502b)!important;color:#fff3d4!important
 }
 html body #stage #layerMenu>button[aria-pressed=true]::after{content:"✓";font-size:16px}
 html body #stage #layerMenu>button:active{filter:brightness(.88)}
@@ -875,22 +874,23 @@ html body #stage #dock .progress-track{height:5px;margin:5px 0 0}
 html body #stage #dock .quickInfo+.uxRow,html body #stage #dock .progress-track+.uxRow{margin-top:5px}
 html body #stage #dock .progress-bar{transition:width .22s linear}
 @media(prefers-reduced-motion:reduce){html body #stage #dock .progress-bar{transition:none}}
-/* Keep the order slots and both action columns at fixed positions. */
+/* Keep the card rhythm compact: only actual supply rows are rendered. */
 html body #panel .orderBoard{overflow-anchor:none}
 html body #panel .orderBoard .ticket{grid-template-rows:34px auto 39px;align-content:start}
 html body #panel .orderBoard .ticketHead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;min-height:0;padding-bottom:3px}
 html body #panel .orderBoard .ticketHead>b{min-width:0;line-height:1.05;overflow-wrap:normal}
 html body #panel .orderBoard .ticketHead>span{white-space:normal;text-align:right;line-height:1.15;max-width:126px}
-html body #panel .orderBoard .ticketGoods{display:grid;grid-template-rows:repeat(var(--supply-rows,3),28px);gap:0;align-items:stretch}
+html body #panel .orderBoard .ticketGoods{display:grid;grid-auto-rows:28px;gap:0;align-items:stretch}
 html body #panel .orderBoard .supplyLine{grid-template-columns:minmax(0,1fr) auto minmax(0,32%);gap:4px;min-height:0;line-height:1.13}
 html body #panel .orderBoard .supplyLine>span{min-width:0}
 html body #panel .orderBoard .supplyLine>.supplyName{display:flex;align-items:center;gap:3px}
 html body #panel .orderBoard .supplyName>i{font-style:normal;flex:none;white-space:nowrap}
-html body #panel .orderBoard .supplyName>span{min-width:0;line-height:1.13;text-align:left;font-size:inherit}
+html body #panel .orderBoard .supplyName>span{min-width:0;line-height:1.13;text-align:left;font-size:inherit;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 html body #panel .orderBoard .supplyName sup{font-size:8px;vertical-align:top}
 
 html body #panel .orderBoard .supplyLine>b{white-space:nowrap;font-size:10px}
 html body #panel .orderBoard .ticketActions{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:6px}
+html body #panel .orderBoard .ticketActions:has(>.btn:only-child){grid-template-columns:minmax(0,1fr)}
 html body #panel .orderBoard .ticketActions>.btn{width:100%;height:39px;min-height:39px;min-width:0;line-height:1.12}
 html body #panel .orderBoard .ticketActions>.btn:first-child{font-size:clamp(10px,2.9vw,12px);padding-inline:3px}
 @media(max-width:360px){
@@ -1494,16 +1494,64 @@ function orderCatalog(s){
  }
  return {list:[...out],scale:1+Math.floor(Math.sqrt(production)/2)}
 }
-function fillOrders(s){
- let active=0,catalog;
- for(const o of s.orders)if(!o.completed)active++;
- while(active<TUNING.orderCount){
-  active++;
-  const {list,scale}=catalog??=orderCatalog(s);
-  const serial=++s.orderSerial,count=serial%4===0?Math.min(3,list.length):serial%3===0?Math.min(2,list.length):1;
-  const req={};
-  let bulk=serial%4===0;for(let i=0;i<count;i++){let k=list[(Math.floor(hash(s.seed,serial,i,33)*list.length)+i)%list.length];req[k]=safe((req[k]||0)+(bulk?TUNING.bulkOrderQty:TUNING.localOrderQty)*scale);}let value=itemValue(req),premium=(s.event.type==='supply'?TUNING.supplyOrder:s.event.type==='trader'?TUNING.traderOrder:bulk?TUNING.bulkOrder:TUNING.localOrder);s.orders.push({id:id(s,'o'),name:bulk?'Большая поставка №'+serial:serial%3===0?'Заказ торговца №'+serial:'Соседский заказ №'+serial,kind:bulk?'bulk':serial%3===0?'trader':'local',requirements:req,delivered:{},reward:safe(Math.max(TUNING.orderMinGold,value*premium)),xp:safe(Math.max(TUNING.orderMinXp,value*TUNING.orderXp)),completed:false});}if(s.orders.length>20)s.orders=s.orders.filter(o=>!o.completed).concat(s.orders.filter(o=>o.completed).slice(-10));}
-function newOrder(s,p){let o=s.orders.find(o=>o.id===p.id);if(!o||o.completed)return fail('Этот заказ уже выполнен');let wouldComplete=Object.entries(o.requirements).every(([k,n])=>(s.items[k]||0)+(o.delivered[k]||0)>=n);if(wouldComplete&&s.coins+o.reward>SAFE)return fail('Перед получением награды вложите часть монет: достигнут предел точности счёта');let transferred=0;for(let[k,n]of Object.entries(o.requirements)){let q=Math.min((s.items[k]||0),n-(o.delivered[k]||0));if(q>0){removeItem(s,k,q);o.delivered[k]=(o.delivered[k]||0)+q;transferred+=q;}}if(!transferred)return fail('Пока нечего передать. Нужные товары показаны в заказе.');let complete=Object.entries(o.requirements).every(([k,n])=>(o.delivered[k]||0)>=n);if(complete){o.completed=true;addCoins(s,o.reward);addXp(s,o.xp);s.stats.orders++;s.stats.earned=safe(s.stats.earned+o.reward);if(o.kind==='tutorial'&&s.tutorial>=3)s.tutorial=4;fillOrders(s);return okay('Заказ выполнен: +'+fmt(o.reward)+' монет и +'+fmt(o.xp)+' опыта',{completed:true});}return okay('Часть поставки принята. Остальные товары можно довезти позже.',{completed:false});}
+function orderSlotSize(slot){return [1,2,3,1][slot%4]}
+function orderSlots(s){
+ const active=s.orders.filter(o=>!o.completed),used=new Map(),pending=[];
+ for(const order of active){
+  const n=order.boardSlot;
+  if(Number.isInteger(n)&&n>=0&&n<100&&!used.has(n))used.set(n,order);
+  else pending.push(order);
+ }
+ const limit=Math.max(TUNING.orderCount,active.length),free=[];
+ for(let n=0;n<100;n++)if(!used.has(n)&&(n<limit||free.length<pending.length))free.push(n);
+ const assign=(order,i)=>{used.set(free.splice(i,1)[0],order)};
+ const rest=[];
+ // First preserve all existing cards whose number of rows matches a free slot.
+ for(const order of pending){
+  const count=Object.keys(order.requirements).length;
+  const i=free.findIndex(n=>orderSlotSize(n)===count&&n<limit);
+  if(i>=0)assign(order,i);else rest.push(order);
+ }
+ for(const order of rest){
+  const count=Object.keys(order.requirements).length;
+  let best=0;
+  for(let i=1;i<free.length;i++)if(Math.abs(orderSlotSize(free[i])-count)<Math.abs(orderSlotSize(free[best])-count))best=i;
+  assign(order,best);
+ }
+ return [...used].sort((a,b)=>orderSlotSize(a[0])-orderSlotSize(b[0])||a[0]-b[0]).map(([slot,order])=>({slot,order}))
+}
+function pinOrderSlots(s){
+ const slots=orderSlots(s);
+ for(const {slot,order} of slots)order.boardSlot=slot;
+ return slots
+}
+function makeSlotOrder(s,slot,list,scale){
+ const serial=++s.orderSerial,size=orderSlotSize(slot),count=Math.min(size,list.length),bulk=size===3;
+ // Sample without replacement: a medium/large order must not accidentally
+ // collapse two requested products into one row.
+ const pool=list.slice(),req={};
+ for(let i=0;i<count;i++){
+  const index=Math.min(pool.length-1,Math.floor(hash(s.seed,serial,i,33)*pool.length));
+  const k=pool.splice(index,1)[0];req[k]=safe((bulk?TUNING.bulkOrderQty:TUNING.localOrderQty)*scale);
+ }
+ const kind=bulk?'bulk':size===2?'trader':'local',value=itemValue(req),
+ premium=s.event.type==='supply'?TUNING.supplyOrder:s.event.type==='trader'?TUNING.traderOrder:bulk?TUNING.bulkOrder:TUNING.localOrder;
+ return {id:id(s,'o'),boardSlot:slot,name:(bulk?'Большая поставка №':kind==='trader'?'Заказ торговца №':'Соседский заказ №')+serial,kind,requirements:req,delivered:{},reward:safe(Math.max(TUNING.orderMinGold,value*premium)),xp:safe(Math.max(TUNING.orderMinXp,value*TUNING.orderXp)),completed:false}
+}
+function fillOrders(s,preferredSlot){
+ const used=new Set(pinOrderSlots(s).map(({slot})=>slot));
+ let catalog;
+ while(used.size<TUNING.orderCount){
+  let slot=preferredSlot;
+  if(!Number.isInteger(slot)||slot<0||used.has(slot)){slot=0;while(used.has(slot))slot++}
+  preferredSlot=undefined;
+  const {list,scale}=catalog??=(orderCatalog(s));
+  if(!list.length)break;
+  used.add(slot);s.orders.push(makeSlotOrder(s,slot,list,scale))
+ }
+ if(s.orders.length>20)s.orders=s.orders.filter(o=>!o.completed).concat(s.orders.filter(o=>o.completed).slice(-10))
+}
+function newOrder(s,p){let o=s.orders.find(o=>o.id===p.id);if(!o||o.completed)return fail('Этот заказ уже выполнен');let wouldComplete=Object.entries(o.requirements).every(([k,n])=>(s.items[k]||0)+(o.delivered[k]||0)>=n);if(wouldComplete&&s.coins+o.reward>SAFE)return fail('Перед получением награды вложите часть монет: достигнут предел точности счёта');let transferred=0;for(let[k,n]of Object.entries(o.requirements)){let q=Math.min((s.items[k]||0),n-(o.delivered[k]||0));if(q>0){removeItem(s,k,q);o.delivered[k]=(o.delivered[k]||0)+q;transferred+=q;}}if(!transferred)return fail('Пока нечего передать. Нужные товары показаны в заказе.');let complete=Object.entries(o.requirements).every(([k,n])=>(o.delivered[k]||0)>=n);if(complete){pinOrderSlots(s);o.completed=true;addCoins(s,o.reward);addXp(s,o.xp);s.stats.orders++;s.stats.earned=safe(s.stats.earned+o.reward);if(o.kind==='tutorial'&&s.tutorial>=3)s.tutorial=4;fillOrders(s,o.boardSlot);return okay('Заказ выполнен: +'+fmt(o.reward)+' монет и +'+fmt(o.xp)+' опыта',{completed:true});}return okay('Часть поставки принята. Остальные товары можно довезти позже.',{completed:false});}
 function cropPreview(s,b,cropId){let c=CROPS[cropId];if(!b||b.type!=='plot'||!c)return {available:false,reason:'Выберите грядку и культуру',cost:0,duration:0,yield:0};let variant=VARIETIES[b.settings.variety||'classic'];if(!variant)return {available:false,reason:'Неизвестный сорт',cost:0,duration:0,yield:0};let st=statsFor(s,b),cost=safe(Math.ceil(c.cost*st.batch*variant.costMultiplier)),freeSeed=false;if(s.coins<cost&&cropId==='wheat'&&s.coins<2){cost=0;freeSeed=true;variant=VARIETIES.classic;}let land=landOf(b.x,b.y),soil=biomeAt(s,land.cx,land.cy),extra=soil==='valley'&&['carrot','potato','tomato','pumpkin'].includes(cropId)?TUNING.valleyExtra:0;let amount=safe((c.yield+extra)*st.batch);let baseDuration=Math.max(ECONOMY.minCycle,c.time/st.speed*variant.timeMultiplier/(1+neighborBonus()));if(s.event.type==='pests')baseDuration*=TUNING.pestsTime;let watered=s.event.type==='rain',duration=baseDuration,harvestItem=cropId+(variant.id==='select'?'_select':'');let reason=!built(s,b)?'Строительство ещё идёт':b.plant?'На грядке уже есть растения':s.level<c.unlock?'Культура откроется на уровне '+c.unlock:s.level<variant.unlock?'Этот сорт ещё не открыт':s.coins<cost?'Не хватает монет для посадки':'';return {cost,duration,baseDuration,yield:amount,harvestItem,variety:variant.id,price:ITEMS[harvestItem].price,profitPerMinute:(ITEMS[harvestItem].price*amount-cost)/duration*60,available:!reason,reason,freeSeed,watered,xp:safe(c.xp*st.batch),soil};}
 function actionPlant(s,p){let b=buildingById(s,p.id),pre=cropPreview(s,b,p.crop);if(!pre.available)return fail(pre.reason);b.plant={crop:p.crop,harvestItem:pre.harvestItem,variety:pre.variety,start:s.time,end:s.time+pre.duration,duration:pre.baseDuration,watered:pre.watered,fertilized:false,yield:pre.yield,remaining:pre.yield,paidCoins:pre.cost,xp:pre.xp,xpAwarded:0};s.coins-=pre.cost;b.settings.crop=p.crop;if(!b.settings.autoInitialized){b.settings.auto=true;b.settings.autoInitialized=true;}if(s.tutorial===0&&p.crop==='wheat')s.tutorial=1;if(!b.plant.watered)towerIrrigate(s,b);return okay(pre.freeSeed?'Пшеница посажена. Бесплатные семена помогли восстановить хозяйство.':CROPS[p.crop].name+': посажено',{id:b.id});}
 function startGrowth(s,c){c.watered=true;c.start=s.time;c.end=s.time+c.duration;if(s.tutorial===1)s.tutorial=2;}
@@ -2404,7 +2452,7 @@ case'clear':{let l=s.lands[landKey(p.cx,p.cy)];if(!l)return fail('Это чуж�
 case'sell':{let it=ITEMS[p.item],qty=Number(p.qty);if(!it||!Number.isSafeInteger(qty)||qty<=0)return fail('Выберите товар и количество');if((s.items[p.item]||0)<qty)return fail('На складе меньше товара');let multiplier=s.event.type==='trader'?TUNING.traderSale:1,value=safe(qty*it.price*multiplier);if(s.coins+value>SAFE)return fail('Сначала вложите часть монет: достигнут предел точности счёта');removeItem(s,p.item,qty);addCoins(s,value);s.stats.earned=safe(s.stats.earned+value);addXp(s,Math.max(0,Math.floor(value/TUNING.saleXpDivisor)));return okay('Продано: '+it.name+' ×'+fmt(qty)+' за '+fmt(value)+' монет',{coins:value});}
 case'buy':{if(p.item==='water')return fail('Поручите помощнику набрать воду в колодце');let it=ITEMS[p.item],qty=Number(p.qty);if(!it||it.buyPrice===undefined||!Number.isSafeInteger(qty)||qty<=0)return fail('Этот ресурс не продаётся у снабженца');let price=safe(qty*it.buyPrice);if(s.coins<price)return fail('Не хватает монет');if(qty>freeSpace(s))return fail('Недостаточно места на складе');s.coins-=price;addItems(s,{[p.item]:qty});return okay(it.name+': получено '+fmt(qty));}
 case'normalize':{let it=ITEMS[p.item],qty=Number(p.qty);if(!it?.base||!Number.isSafeInteger(qty)||qty<=0)return fail('Выберите отборный урожай и целое количество');if((s.items[p.item]||0)<qty)return fail('Не хватает товара');if((s.items[it.base]||0)+qty>SAFE)return fail('Достигнут предел количества товара');removeItem(s,p.item,qty);if(cropItem(it.base))trimHarvestStock(s,it.base);s.items[it.base]=(s.items[it.base]||0)+qty;return okay('Переведено в обычное качество 1:1: '+ITEMS[it.base].name+' ×'+fmt(qty));}
-case'skipOrder':{let o=s.orders.find(o=>o.id===p.id);if(!o||o.completed)return fail('Заказ уже закрыт');if(sum(o.delivered)>0)return fail('В заказ уже переданы товары. Завершите поставку.');if(o.kind==='tutorial'&&s.tutorial<4)return fail('Первый учебный заказ нельзя заменить');s.orders=s.orders.filter(x=>x.id!==o.id);fillOrders(s);return okay('Доступен новый заказ');}
+case'skipOrder':{let o=s.orders.find(o=>o.id===p.id);if(!o||o.completed)return fail('Заказ уже закрыт');if(sum(o.delivered)>0)return fail('В заказ уже переданы товары. Завершите поставку.');if(o.kind==='tutorial'&&s.tutorial<4)return fail('Первый учебный заказ нельзя заменить');pinOrderSlots(s);s.orders=s.orders.filter(x=>x.id!==o.id);fillOrders(s,o.boardSlot);return okay('Доступен новый заказ');}
 case'hire':{if(s.level<TUNING.hireUnlock)return fail('Помощники открываются на уровне '+TUNING.hireUnlock);if(paidWorkers(s).length>=workerCapacity(s))return fail('Нужно больше жилья: улучшите дом или постройте домик работников');let cost=hireCost(s);if(s.coins<cost)return fail('Для найма нужно '+fmt(cost)+' монет');let names=['Маша','Иван','Соня','Фёдор','Анна','Мирон','Полина','Лука'];let home=s.buildings.find(b=>b.type==='house'),entrance=nearestEntrance(s,home)||{x:2,y:4};s.coins-=cost;let worker={id:id(s,'w'),name:names[paidWorkers(s).length%names.length]+(paidWorkers(s).length>=names.length?' '+(1+Math.floor(paidWorkers(s).length/names.length)):''),task:'all',buildingId:null,priority:1,x:entrance.x,y:entrance.y,target:null,action:null,path:[],status:'Ищет задачу',waitUntil:s.time,completed:0,weeding:true,paidUntil:s.time+FARM_RULES.wageSeconds,unpaid:false};s.workers.push(worker);return okay('Помощник '+worker.name+' нанят. Зарплата: 1 монета за игровую минуту.',{id:worker.id});}
 case'fire':{const w=s.workers.find(w=>w.id===p.id);if(!w)return fail('Работник не найден');if(w.resident)return fail('Хозяева фермы остаются в основном доме');if(w.orderId)return fail('Сначала завершите или отмените поручение');if(sum(w.cargo))return fail('Сначала дождитесь доставки груза помощником');s.workers=s.workers.filter(a=>a.id!==w.id);return okay('Помощник отпущен. Зарплата больше не начисляется');}
 case'worker':{let w=s.workers.find(w=>w.id===p.id);markRow(w);if(!w)return fail('Работник не найден');if(p.task&&!TASKS[p.task])return fail('Неизвестная задача');if(p.buildingId&&!buildingById(s,p.buildingId))return fail('Объект не найден');if(p.priority!==undefined&&(!Number.isInteger(+p.priority)||p.priority<1||p.priority>3))return fail('Приоритет: от 1 до 3');if(p.weeding!==undefined){if(typeof p.weeding!=='boolean')return fail('Некорректный режим прополки');w.weeding=p.weeding;}if(p.task)w.task=p.task;if(p.buildingId!==undefined)w.buildingId=p.buildingId||null;if(p.priority!==undefined)w.priority=+p.priority;if(!sum(w.cargo))delete w.towerId;delete w.workUntil;w.target=null;w.path=[];w.action=null;w.waitUntil=s.time;return okay('Назначение работника сохранено');}
@@ -2465,7 +2513,7 @@ if(s.harvestBatch!==undefined){
   arr(s.harvestBatch,'Грядки общего сбора',200000);
   for(const id of s.harvestBatch)if(typeof id!=='string'||!/^b[1-9][0-9]*$/.test(id))bad('Неверная грядка общего сбора');
 }
-for(let o of s.orders){obj(o,'Заказ');uniqueId(o.id,'o');str(o.name,'Имя заказа');if(!['tutorial','bulk','trader','local'].includes(o.kind))bad('Тип заказа неизвестен');quantities(o.requirements,'Товары заказа');quantities(o.delivered,'Переданные товары');if(sum(o.requirements)<=0)bad('Пустой заказ');for(let[k,n]of Object.entries(o.delivered))if(n>(o.requirements[k]||0))bad('В заказе лишние переданные товары');num(o.reward,'Награда');num(o.xp,'Опыт заказа');bool(o.completed,'Завершение заказа');if(o.completed&&!Object.entries(o.requirements).every(([k,n])=>(o.delivered[k]||0)>=n))bad('Завершённый заказ неполон');}
+for(let o of s.orders){obj(o,'Заказ');uniqueId(o.id,'o');if(o.boardSlot!==undefined)num(o.boardSlot,'Место заказа',0,99,true);str(o.name,'Имя заказа');if(!['tutorial','bulk','trader','local'].includes(o.kind))bad('Тип заказа неизвестен');quantities(o.requirements,'Товары заказа');quantities(o.delivered,'Переданные товары');if(sum(o.requirements)<=0)bad('Пустой заказ');for(let[k,n]of Object.entries(o.delivered))if(n>(o.requirements[k]||0))bad('В заказе лишние переданные товары');num(o.reward,'Награда');num(o.xp,'Опыт заказа');bool(o.completed,'Завершение заказа');if(o.completed&&!Object.entries(o.requirements).every(([k,n])=>(o.delivered[k]||0)>=n))bad('Завершённый заказ неполон');}
 if(s.careVersion===CARE_VERSION){
  if(s.mainHouseId!==houseId)bad('Основной дом не найден');
  num(s.nextIncidentAt,'Следующее происшествие');num(s.incidentSerial,'Номер происшествия',0,SAFE,true);
@@ -2901,7 +2949,7 @@ function officeIncident(s,o){
  const area=district(s,o);
  return !!area&&(area.members.some(b=>b.incident&&incidentSites.has(b.type))||area.offices.some(b=>b.incident&&incidentSites.has(b.type)));
 }
-const FC={rowRevision,towerOn,towerSummary,towerCapacity,pumpRate,towerSprays,availableInput,towerAt,towerHeld,buildingsOfType:(s,t)=>buildingsOfType(s,t).slice(),officeIncident,officeSector,officeLevel,officeMembers,officeRunning,officeSpeed,officeDiscount,serviceDiscount,serviceOn,officeQuote,officeMessages,serviceOffice,rowPlanner,constructRow,demolishRow,validateLoaded,layoutRevision,roadLayout,orchardCells,orchardRoads,fisheryPond,fisherySite,passableAt,upgradeSurfaceSave:migrateCare,CARE_VERSION,CARE,WORK_LABELS,migrateCare,paidWorkers,mainHouse,landLimit,marketLimit,pendingWork,pendingCount,incidentCost,hireCost,biomeAt,shareBuildingCell,occupyBuildingCell,ROAD_LEVELS,roadLevel,roadUpgrade,FENCE_LEVELS,fenceLevel,fenceUpgrade,FARM_RULES,buildPreview,cottageLimit,weedStage,roadSpeed,findPath,workerMovement,warehouseFreeSpace,SOCIAL,neighborBonus,dispatchBonus,marketStats,marketJob,TUNING,VERSION,CHUNK,SAFE,DEFAULT_FARM_NAME,FARM_NAME_LIMIT,normalizeFarmName,validFarmName,WORLD_MIN,WORLD_MAX,WORLD_RADIUS,WORLD_SECTORS,inWorld,ECONOMY,BUILDINGS,CROPS,VARIETIES,ITEMS,RECIPES,BIOMES,TASKS,workerVisual,create,step,act,levelNeed,technologyLevel,technology,statsFor,upgradePreview,specializePreview,demolishPreview,cropPreview,recipesFor,batchFor,used,capacity,freeSpace,workerCapacity,landInfo,frontier,checkPlace,validate,fmt,landOf,buildingById,itemValue,overlap};root.FC=FC;if(typeof module!=='undefined'&&module.exports)module.exports=FC;
+const FC={rowRevision,orderSlots,towerOn,towerSummary,towerCapacity,pumpRate,towerSprays,availableInput,towerAt,towerHeld,buildingsOfType:(s,t)=>buildingsOfType(s,t).slice(),officeIncident,officeSector,officeLevel,officeMembers,officeRunning,officeSpeed,officeDiscount,serviceDiscount,serviceOn,officeQuote,officeMessages,serviceOffice,rowPlanner,constructRow,demolishRow,validateLoaded,layoutRevision,roadLayout,orchardCells,orchardRoads,fisheryPond,fisherySite,passableAt,upgradeSurfaceSave:migrateCare,CARE_VERSION,CARE,WORK_LABELS,migrateCare,paidWorkers,mainHouse,landLimit,marketLimit,pendingWork,pendingCount,incidentCost,hireCost,biomeAt,shareBuildingCell,occupyBuildingCell,ROAD_LEVELS,roadLevel,roadUpgrade,FENCE_LEVELS,fenceLevel,fenceUpgrade,FARM_RULES,buildPreview,cottageLimit,weedStage,roadSpeed,findPath,workerMovement,warehouseFreeSpace,SOCIAL,neighborBonus,dispatchBonus,marketStats,marketJob,TUNING,VERSION,CHUNK,SAFE,DEFAULT_FARM_NAME,FARM_NAME_LIMIT,normalizeFarmName,validFarmName,WORLD_MIN,WORLD_MAX,WORLD_RADIUS,WORLD_SECTORS,inWorld,ECONOMY,BUILDINGS,CROPS,VARIETIES,ITEMS,RECIPES,BIOMES,TASKS,workerVisual,create,step,act,levelNeed,technologyLevel,technology,statsFor,upgradePreview,specializePreview,demolishPreview,cropPreview,recipesFor,batchFor,used,capacity,freeSpace,workerCapacity,landInfo,frontier,checkPlace,validate,fmt,landOf,buildingById,itemValue,overlap};root.FC=FC;if(typeof module!=='undefined'&&module.exports)module.exports=FC;
 })(typeof globalThis!=='undefined'?globalThis:this);
 </script>
 <script>
@@ -7831,7 +7879,6 @@ function setMapLayer(key,remember=false){
  world.layerMode=key;world._pinSet=null;world._pinHits=[];world._needsDraw=true;
  const opener=$('mapLayers'),name='Слои карты · '+layerNames.get(key);
  opener.title=name;opener.setAttribute('aria-label',name);
- opener.toggleAttribute('data-filtered',key!=='actions');
  for(const el of mapLayerButtons)el.setAttribute('aria-pressed',String(JSON.parse(el.dataset.p).key===key));
  if(remember){savePreferences({mapLayer:key});wakeFrame()}
 }
@@ -8160,16 +8207,9 @@ function prodList(list,part){
  return out+(!matching.length?note('По этому фильтру объектов нет.'):'')
 }
 
-// Display order belongs to the local UI. Game and server keep their original order IDs.
+// Board ordering is part of the saved game and shared across devices.
 function boardSlots(){
- const active=state.orders.filter(o=>!o.completed);
- const saved=preferences.board,old=saved?.seed===state.seed&&Array.isArray(saved.ids)?saved.ids:[];
- if(active.length===old.length&&active.every((o,i)=>o.id===old[i]))return active;
- const left=new Map(active.map(o=>[o.id,o]));
- const slots=active.map((_,i)=>{const o=left.get(old[i]);if(o)left.delete(o.id);return o});
- const rest=left.values(),out=slots.map(o=>o||rest.next().value);
- if(old.length!==out.length||out.some((o,i)=>old[i]!==o.id))savePreferences({board:{seed:state.seed,ids:out.map(o=>o.id)}});
- return out
+ return FC.orderSlots(state).map(({order})=>order)
 }
 const cachedCards=new WeakMap();
 function cardHTML(obj,stamp,build){
@@ -8179,8 +8219,8 @@ function cardHTML(obj,stamp,build){
 }
 function renderOrders(part){
  const titles={tutorial:'Первый шаг',bulk:'Большая поставка',local:'Соседи',trader:'Торговец'};
- const orders=boardSlots(),rowsPerSlot=Math.max(3,...orders.map(o=>Object.keys(o.requirements).length));
- return '<div class="orderBoard" style="--supply-rows:'+rowsPerSlot+'">'+orders.map((o,i)=>{
+ const orders=boardSlots();
+ return '<div class="orderBoard">'+orders.map((o,i)=>{
   let stamp=[i,o.id,o.kind,o.reward,o.xp,FarmBalance.stamp].join('|');
   for(const k in o.requirements)stamp+='|'+k+':'+o.requirements[k]+':'+(o.delivered[k]||0)+':'+(state.items[k]||0);
   return part('slot'+i,cardHTML(o,stamp,()=>{
@@ -8195,7 +8235,7 @@ function renderOrders(part){
   const replace=o.kind!=='tutorial'&&!sent;
   return '<section class="ticket '+(full?'ready':'')+'" data-ui-key="slot'+i+'" data-slot="'+i+'"><div class="ticketHead"><b>'+mark('orders')+(full?'✓ ':'')+titles[o.kind]+'</b><span>'+mark('coins')+' '+fmt(o.reward)+'　+'+fmt(o.xp)+' опыта</span></div><div class="ticketGoods">'+rows+'</div>'+
    '<div class="ticketActions">'+btn(full?'Выполнить заказ':deliver?'Передать часть · '+fmt(deliver):'Не хватает товаров','order',{id:o.id},full?'finish':deliver?'partial':'',!deliver,'Пополните запасы на складе')+
-   (replace?btn('Сменить','skipOrder',{id:o.id},'ghost'):'<span aria-hidden="true"></span>')+'</div></section>'
+   (replace?btn('Сменить','skipOrder',{id:o.id},'ghost'):'')+'</div></section>'
   }))
  }).join('')+'</div>'
 }
